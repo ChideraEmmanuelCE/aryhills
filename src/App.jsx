@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import AdminAuthGate from './components/AdminAuthGate.jsx';
 const HeroScene = lazy(() => import('./components/HeroScene.jsx'));
@@ -24,6 +24,14 @@ function Reveal({ children, delay = 0, className = '' }) {
 export default function App() {
   if (window.location.pathname.startsWith('/admin')) return <AdminAuthGate />;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showHeroScene, setShowHeroScene] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
+    const update = () => setShowHeroScene(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState('2 guests');
@@ -70,7 +78,7 @@ export default function App() {
     <section className="hero">
       <div className="hero-image" />
       <div className="hero-shade" />
-      <Suspense fallback={null}><HeroScene /></Suspense>
+      {showHeroScene && <Suspense fallback={null}><HeroScene /></Suspense>}
       <div className="hero-copy">
         <motion.div className="eyebrow light" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .2 }}><span /> A QUIETER KIND OF HOTEL</motion.div>
         <motion.h1 initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: .3 }}>Find your<br/><em>higher ground.</em></motion.h1>
