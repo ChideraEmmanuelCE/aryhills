@@ -472,3 +472,34 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   }
   .hero-image, .interlude > img, .intro-photo img { transform: none !important; }
 }
+
+/* Final responsive polish */
+.nav-wrap { position: sticky; top: 0; z-index: 25; backdrop-filter: blur(18px); background: rgba(247,244,237,.94); }
+.mobile-menu { transform-origin: top center; animation: mobileMenuIn .42s cubic-bezier(.19,1,.22,1) both; border-top: 1px solid rgba(48,65,52,.1); }
+.mobile-menu button { min-height: 52px; transition: color .25s ease, padding-left .3s ease; }
+.mobile-menu button:active { color: var(--gold); padding-left: 5px; }
+@keyframes mobileMenuIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.room-grid { scroll-behavior: smooth; }
+.room-card { min-width: 0; }
+.room-image img { display: block; }
+@media (max-width: 640px) {
+  .nav-wrap { top: 0; }
+  .mobile-menu { top: 106px; max-height: calc(100svh - 106px); overflow-y: auto; overscroll-behavior: contain; }
+  .room-grid {
+    position: relative;
+    padding-right: 9%;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+  }
+  .room-card { flex-basis: min(82%, 360px); }
+  .room-image { height: clamp(245px, 72vw, 310px); }
+  .room-card:focus-within { outline: 1px solid rgba(183,157,117,.55); outline-offset: 7px; }
+  .venue-row { transition: background .35s ease; }
+}
+@media (hover: none) {
+  .room-card:hover, .experience-card:hover { transform: none; }
+  .room-card:hover .room-image img { transform: none; filter: none; }
+}
