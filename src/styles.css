@@ -487,7 +487,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .room-image img { display: block; }
 @media (max-width: 640px) {
   .nav-wrap { top: 0; }
-  .mobile-menu { top: 106px; max-height: calc(100svh - 106px); overflow-y: auto; overscroll-behavior: contain; }
+  .mobile-menu { top: 72px; max-height: calc(100svh - 72px); overflow-y: auto; overscroll-behavior: contain; }
   .room-grid {
     position: relative;
     padding-right: 9%;
