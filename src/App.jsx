@@ -17,6 +17,8 @@ const venues = [
   { title: 'Boardroom', price: '₦75,000', note: 'A focused space for meetings of up to 20 people.' },
 ];
 
+const localDate = () => { const date = new Date(); const year = date.getFullYear(); const month = String(date.getMonth() + 1).padStart(2, '0'); const day = String(date.getDate()).padStart(2, '0'); return `${year}-${month}-${day}`; };
+
 function Reveal({ children, delay = 0, className = '' }) {
   return <motion.div className={className} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: .8, delay, ease: [.22, 1, .36, 1] }}>{children}</motion.div>;
 }
@@ -47,9 +49,24 @@ export default function App() {
   const [enquiryResult, setEnquiryResult] = useState(null);
   const [enquiryError, setEnquiryError] = useState('');
   const [websiteTrap, setWebsiteTrap] = useState('');
+  useEffect(() => {
+    if (!enquiryOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event) => { if (event.key === 'Escape' && !enquiryBusy) setEnquiryOpen(false); };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener('keydown', handleKeyDown); };
+  }, [enquiryOpen, enquiryBusy]);
   const openEnquiry = (type = 'room', room = '', venue = '') => { setEnquiryType(type); setEnquiryRoom(room); setEnquiryVenue(venue); setEnquiryResult(null); setEnquiryError(''); setEnquiryOpen(true); };
   const submitEnquiry = async (event) => {
-    event.preventDefault(); setEnquiryBusy(true); setEnquiryError('');
+    event.preventDefault();
+    setEnquiryError('');
+    if (enquiryType === 'room' && (checkIn || checkOut)) {
+      if (!checkIn || !checkOut) { setEnquiryError('Please select both check-in and check-out dates, or leave both blank.'); return; }
+      if (checkIn < localDate()) { setEnquiryError('Check-in cannot be in the past.'); return; }
+      if (checkOut <= checkIn) { setEnquiryError('Check-out must be at least one day after check-in.'); return; }
+    }
+    setEnquiryBusy(true);
     try {
       const response = await fetch(import.meta.env.VITE_SUPABASE_URL + '/functions/v1/guest-enquiry', {
         method: 'POST',
@@ -71,7 +88,7 @@ export default function App() {
       <a className="wordmark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a>
       <nav>{nav.map(([label, id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}</nav>
       <button className="nav-book" onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={15}/></button>
-      <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X/> : <Menu/>}</button>
+      <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation" aria-expanded={menuOpen}>{menuOpen ? <X/> : <Menu/>}</button>
     </header>
     {menuOpen && <div className="mobile-menu">{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}<ArrowUpRight size={16}/></button>)}<button onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={16}/></button></div>}
 
@@ -92,8 +109,8 @@ export default function App() {
     <section className="booking-shell" id="booking">
       <div className="booking-intro"><span className="eyebrow">YOUR STAY, YOUR PACE</span><strong>Make room for a better stay.</strong></div>
       <div className="booking-fields">
-        <label><span>CHECK IN</span><div><CalendarDays size={16}/><input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)}/></div></label>
-        <label><span>CHECK OUT</span><div><CalendarDays size={16}/><input type="date" value={checkOut} onChange={e => setCheckOut(e.target.value)}/></div></label>
+        <label><span>CHECK IN</span><div><CalendarDays size={16}/><input type="date" min={localDate()} value={checkIn} onChange={e => { setCheckIn(e.target.value); if (checkOut && e.target.value && checkOut <= e.target.value) setCheckOut(''); }}/></div></label>
+        <label><span>CHECK OUT</span><div><CalendarDays size={16}/><input type="date" min={checkIn || localDate()} value={checkOut} onChange={e => setCheckOut(e.target.value)}/></div></label>
         <label><span>GUESTS</span><div><Users size={16}/><select value={guests} onChange={e => setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select><ChevronDown size={14}/></div></label>
         <button className="booking-submit" onClick={() => openEnquiry('room')}>Check availability <ArrowUpRight size={16}/></button>
       </div>
@@ -147,7 +164,7 @@ export default function App() {
               <label>Phone number<input required type="tel" autoComplete="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder="+234…"/></label>
               <label>Email address<input type="email" autoComplete="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder="Optional"/></label>
             </div>
-            {enquiryType === 'room' && <div className="enquiry-form-row"><label>Check-in<input type="date" min={new Date().toISOString().slice(0,10)} value={checkIn} onChange={e=>setCheckIn(e.target.value)}/></label><label>Check-out<input type="date" min={checkIn || new Date().toISOString().slice(0,10)} value={checkOut} onChange={e=>setCheckOut(e.target.value)}/></label></div>}
+            {enquiryType === 'room' && <div className="enquiry-form-row"><label>Check-in<input type="date" min={localDate()} value={checkIn} onChange={e=>{setCheckIn(e.target.value);if(checkOut&&e.target.value&&checkOut<=e.target.value)setCheckOut('');}}/></label><label>Check-out<input type="date" min={checkIn || localDate()} value={checkOut} onChange={e=>setCheckOut(e.target.value)}/></label></div>}
             {enquiryType === 'room' && <label>Guests<select value={guests} onChange={e=>setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5 guests</option></select></label>}
             <label>{enquiryType === 'event' ? 'Event details' : 'Anything else we should know?'}<textarea rows="3" maxLength="2000" value={enquiryMessage} onChange={e=>setEnquiryMessage(e.target.value)} placeholder={enquiryType === 'event' ? 'Date, number of attendees and the kind of event…' : 'Room preferences, arrival time or special requests…'}/></label>
             <label className="enquiry-honeypot" aria-hidden="true">Website<input tabIndex="-1" autoComplete="off" value={websiteTrap} onChange={e=>setWebsiteTrap(e.target.value)}/></label>
