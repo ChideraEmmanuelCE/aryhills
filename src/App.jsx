@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import AdminAuthGate from './components/AdminAuthGate.jsx';
 const HeroScene = lazy(() => import('./components/HeroScene.jsx'));
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Menu, X, Waves, Trees, Utensils, Sparkles, MapPin, Clock3, Users, BedDouble } from 'lucide-react';
@@ -20,12 +20,24 @@ const venues = [
 const localDate = () => { const date = new Date(); const year = date.getFullYear(); const month = String(date.getMonth() + 1).padStart(2, '0'); const day = String(date.getDate()).padStart(2, '0'); return `${year}-${month}-${day}`; };
 
 function Reveal({ children, delay = 0, className = '' }) {
-  return <motion.div className={className} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: .8, delay, ease: [.22, 1, .36, 1] }}>{children}</motion.div>;
+  return <motion.div
+    className={className}
+    initial={{ opacity: 0, y: 38, filter: 'blur(7px)' }}
+    whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+    viewport={{ once: true, amount: 0.18 }}
+    transition={{ duration: 1.05, delay, ease: [.19, 1, .22, 1] }}
+  >{children}</motion.div>;
 }
 
 export default function App() {
   if (window.location.pathname.startsWith('/admin')) return <AdminAuthGate />;
   const [menuOpen, setMenuOpen] = useState(false);
+  const heroRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress: pageProgress } = useScroll();
+  const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const heroParallax = useTransform(heroProgress, [0, 1], [0, reduceMotion ? 0 : 115]);
+  const heroScale = useTransform(heroProgress, [0, 1], [1, reduceMotion ? 1 : 1.12]);
   const [showHeroScene, setShowHeroScene] = useState(false);
   useEffect(() => {
     const media = window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
@@ -111,6 +123,7 @@ export default function App() {
   const scrollTo = (id) => { document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); setMenuOpen(false); };
 
   return <main>
+    <motion.div className="scroll-progress" style={{ scaleX: pageProgress }} aria-hidden="true" />
     <div className="announcement"><span>ILESA, OSUN STATE</span><span className="announcement-line" /><span>A HILLTOP RETREAT ABOVE THE EVERYDAY</span><a href="tel:+2348050303270">+234 805 030 3270 <ArrowUpRight size={12}/></a></div>
     <header className="nav-wrap">
       <a className="wordmark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a>
@@ -120,13 +133,16 @@ export default function App() {
     </header>
     {menuOpen && <div className="mobile-menu">{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}<ArrowUpRight size={16}/></button>)}<button onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={16}/></button></div>}
 
-    <section className="hero">
-      <div className="hero-image" />
+    <section className="hero" ref={heroRef}>
+      <motion.div className="hero-image" style={{ y: heroParallax, scale: heroScale }} />
       <div className="hero-shade" />
       {showHeroScene && <Suspense fallback={null}><HeroScene /></Suspense>}
       <div className="hero-copy">
         <motion.div className="eyebrow light" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .2 }}><span /> A QUIETER KIND OF HOTEL</motion.div>
-        <motion.h1 initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: .3 }}>Find your<br/><em>higher ground.</em></motion.h1>
+        <motion.h1 initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: .16, delayChildren: .36 } } }}>
+          <motion.span className="hero-title-line" variants={{ hidden: { opacity: 0, y: 34, clipPath: 'inset(0 0 100% 0)' }, visible: { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', transition: { duration: 1.05, ease: [.19, 1, .22, 1] } } }}>Find your</motion.span>
+          <motion.em className="hero-title-line" variants={{ hidden: { opacity: 0, y: 34, clipPath: 'inset(0 0 100% 0)' }, visible: { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', transition: { duration: 1.15, ease: [.19, 1, .22, 1] } } }}>higher ground.</motion.em>
+        </motion.h1>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .65 }}>A thoughtful hilltop stay in Ilesa. Unhurried mornings, warm hospitality and room to breathe.</motion.p>
         <motion.button className="text-link light-link" onClick={() => scrollTo('#experience')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .8 }}>Discover Aryhills <ArrowDown size={15}/></motion.button>
       </div>
