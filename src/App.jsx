@@ -27,6 +27,33 @@ export default function App() {
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState('2 guests');
+  const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const [enquiryType, setEnquiryType] = useState('room');
+  const [enquiryRoom, setEnquiryRoom] = useState('');
+  const [enquiryVenue, setEnquiryVenue] = useState('');
+  const [contactName, setContactName] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [enquiryMessage, setEnquiryMessage] = useState('');
+  const [enquiryBusy, setEnquiryBusy] = useState(false);
+  const [enquiryResult, setEnquiryResult] = useState(null);
+  const [enquiryError, setEnquiryError] = useState('');
+  const [websiteTrap, setWebsiteTrap] = useState('');
+  const openEnquiry = (type = 'room', room = '', venue = '') => { setEnquiryType(type); setEnquiryRoom(room); setEnquiryVenue(venue); setEnquiryResult(null); setEnquiryError(''); setEnquiryOpen(true); };
+  const submitEnquiry = async (event) => {
+    event.preventDefault(); setEnquiryBusy(true); setEnquiryError('');
+    try {
+      const response = await fetch(import.meta.env.VITE_SUPABASE_URL + '/functions/v1/guest-enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
+        body: JSON.stringify({ enquiry_type: enquiryType, contact_name: contactName, phone: contactPhone, email: contactEmail, check_in: enquiryType === 'room' ? checkIn || null : null, check_out: enquiryType === 'room' ? checkOut || null : null, guest_count: enquiryType === 'room' ? Number.parseInt(guests, 10) || 2 : null, room_type: enquiryRoom || null, venue: enquiryVenue || null, message: enquiryMessage, website: websiteTrap })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'We could not submit your enquiry. Please try again.');
+      setEnquiryResult(data);
+    } catch (error) { setEnquiryError(error.message || 'Connection problem. Please try again.'); }
+    finally { setEnquiryBusy(false); }
+  };
   const nav = [['Stay', '#rooms'], ['Experience', '#experience'], ['Spaces & events', '#spaces'], ['Gallery', '#gallery'], ['Our story', '#story']];
   const scrollTo = (id) => { document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); setMenuOpen(false); };
 
@@ -60,7 +87,7 @@ export default function App() {
         <label><span>CHECK IN</span><div><CalendarDays size={16}/><input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)}/></div></label>
         <label><span>CHECK OUT</span><div><CalendarDays size={16}/><input type="date" value={checkOut} onChange={e => setCheckOut(e.target.value)}/></div></label>
         <label><span>GUESTS</span><div><Users size={16}/><select value={guests} onChange={e => setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select><ChevronDown size={14}/></div></label>
-        <button className="booking-submit" onClick={() => { const msg = encodeURIComponent('Hello Aryhills, I would like to enquire about a stay. Check-in: '+(checkIn || 'Flexible')+'. Check-out: '+(checkOut || 'Flexible')+'. Guests: '+guests+'. Please confirm availability and rates.'); window.open('https://wa.me/2348050303270?text='+msg, '_blank'); }}>Check availability <ArrowUpRight size={16}/></button>
+        <button className="booking-submit" onClick={() => openEnquiry('room')}>Check availability <ArrowUpRight size={16}/></button>
       </div>
       <p className="booking-note"><Check size={13}/> Direct reservations · Pay at the hotel · No booking fees</p>
     </section>
@@ -83,7 +110,7 @@ export default function App() {
 
     <section className="rooms section-pad" id="rooms">
       <Reveal><div className="section-heading"><div><div className="eyebrow"><span/> STAY A LITTLE LONGER</div><h2>Spaces to call<br/><em>your own.</em></h2></div><button className="text-link" onClick={() => scrollTo('#booking')}>Explore all rooms <ArrowUpRight size={15}/></button></div></Reveal>
-      <div className="room-grid">{rooms.map((room, i) => <Reveal key={room.name} delay={i * .08} className="room-card"><div className="room-image"><img src={room.image} alt={room.name}/><span className="room-count">0{i+1} / 04</span><button aria-label={'Enquire about '+room.name} onClick={() => { const msg = encodeURIComponent('Hello Aryhills, I would like to enquire about the '+room.name+'. Please share availability and the current rate.'); window.open('https://wa.me/2348050303270?text='+msg, '_blank'); }}><ArrowUpRight/></button></div><div className="room-meta"><span>{room.tier}</span><span>{room.size}</span></div><h3>{room.name}</h3><p>{room.detail}</p><div className="room-price"><strong>{room.price}</strong><span> / night</span></div></Reveal>)}</div>
+      <div className="room-grid">{rooms.map((room, i) => <Reveal key={room.name} delay={i * .08} className="room-card"><div className="room-image"><img src={room.image} alt={room.name}/><span className="room-count">0{i+1} / 04</span><button aria-label={'Enquire about '+room.name} onClick={() => openEnquiry('room', room.name)}><ArrowUpRight/></button></div><div className="room-meta"><span>{room.tier}</span><span>{room.size}</span></div><h3>{room.name}</h3><p>{room.detail}</p><div className="room-price"><strong>{room.price}</strong><span> / night</span></div></Reveal>)}</div>
       <p className="rate-note">Rates are indicative and subject to confirmation by the hotel. Complimentary breakfast included. Pay at the hotel.</p>
     </section>
 
@@ -91,11 +118,37 @@ export default function App() {
 
     <section className="spaces section-pad" id="spaces">
       <Reveal><div className="section-heading"><div><div className="eyebrow"><span/> MADE FOR MOMENTS</div><h2>Gather well.<br/><em>Celebrate fully.</em></h2></div><p>From meaningful meetings to celebrations worth remembering, find a space that brings people together.</p></div></Reveal>
-      <div className="venue-list">{venues.map((venue, i) => <Reveal key={venue.title} className="venue-row"><span className="venue-number">0{i+1}</span><div><h3>{venue.title}</h3><p>{venue.note}</p></div><strong>From {venue.price}</strong><button onClick={() => { const msg = encodeURIComponent('Hello Aryhills, I would like to enquire about '+venue.title+'. Please share availability and details.'); window.open('https://wa.me/2348050303270?text='+msg, '_blank'); }}><ArrowUpRight/></button></Reveal>)}</div>
+      <div className="venue-list">{venues.map((venue, i) => <Reveal key={venue.title} className="venue-row"><span className="venue-number">0{i+1}</span><div><h3>{venue.title}</h3><p>{venue.note}</p></div><strong>From {venue.price}</strong><button onClick={() => openEnquiry('event', '', venue.title)}><ArrowUpRight/></button></Reveal>)}</div>
     </section>
 
     <section className="final-cta"><div className="cta-orb"/><Reveal><div className="eyebrow light"><span/> YOUR PLACE ON THE HILL</div><h2>Whenever you're<br/><em>ready to unwind.</em></h2><p>We'll take care of the welcome. You take care of the moment.</p><button className="cta-button" onClick={() => scrollTo('#booking')}>Make a reservation <ArrowUpRight size={16}/></button></Reveal></section>
 
+
+    {enquiryOpen && <div className="enquiry-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !enquiryBusy) setEnquiryOpen(false); }}>
+      <section className="enquiry-dialog" role="dialog" aria-modal="true" aria-labelledby="enquiry-title">
+        <button className="enquiry-close" type="button" aria-label="Close enquiry form" onClick={() => setEnquiryOpen(false)}>×</button>
+        {!enquiryResult ? <>
+          <div className="eyebrow"><span/> A NOTE TO ARYHILLS</div>
+          <h2 id="enquiry-title">{enquiryType === 'event' ? 'Plan something memorable.' : 'Let’s plan your stay.'}</h2>
+          <p className="enquiry-intro">Share a few details and our team will get back to you to confirm availability, current rates and next steps. This is an enquiry, not a confirmed booking.</p>
+          {enquiryRoom && <div className="enquiry-selected">ROOM OF INTEREST <strong>{enquiryRoom}</strong></div>}
+          {enquiryVenue && <div className="enquiry-selected">SPACE OF INTEREST <strong>{enquiryVenue}</strong></div>}
+          <form className="enquiry-form" onSubmit={submitEnquiry}>
+            <label>Your name<input required minLength="2" maxLength="120" autoComplete="name" value={contactName} onChange={e=>setContactName(e.target.value)} placeholder="Full name"/></label>
+            <div className="enquiry-form-row">
+              <label>Phone number<input required type="tel" autoComplete="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder="+234…"/></label>
+              <label>Email address<input type="email" autoComplete="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder="Optional"/></label>
+            </div>
+            {enquiryType === 'room' && <div className="enquiry-form-row"><label>Check-in<input type="date" min={new Date().toISOString().slice(0,10)} value={checkIn} onChange={e=>setCheckIn(e.target.value)}/></label><label>Check-out<input type="date" min={checkIn || new Date().toISOString().slice(0,10)} value={checkOut} onChange={e=>setCheckOut(e.target.value)}/></label></div>}
+            {enquiryType === 'room' && <label>Guests<select value={guests} onChange={e=>setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5 guests</option></select></label>}
+            <label>{enquiryType === 'event' ? 'Event details' : 'Anything else we should know?'}<textarea rows="3" maxLength="2000" value={enquiryMessage} onChange={e=>setEnquiryMessage(e.target.value)} placeholder={enquiryType === 'event' ? 'Date, number of attendees and the kind of event…' : 'Room preferences, arrival time or special requests…'}/></label>
+            <label className="enquiry-honeypot" aria-hidden="true">Website<input tabIndex="-1" autoComplete="off" value={websiteTrap} onChange={e=>setWebsiteTrap(e.target.value)}/></label>
+            {enquiryError && <p className="enquiry-error" role="alert">{enquiryError}</p>}
+            <button className="enquiry-submit" type="submit" disabled={enquiryBusy}>{enquiryBusy ? 'Sending enquiry…' : 'Send enquiry'} <ArrowUpRight size={16}/></button>
+          </form>
+        </> : <div className="enquiry-success"><div className="enquiry-success-mark"><Check/></div><div className="eyebrow"><span/> ENQUIRY RECEIVED</div><h2>Thank you. We’ll be in touch.</h2><p>{enquiryResult.message}</p><div className="enquiry-reference">REFERENCE <strong>{enquiryResult.reference}</strong></div><button className="enquiry-submit" onClick={()=>setEnquiryOpen(false)}>Close</button></div>}
+      </section>
+    </div>}
     <footer><div className="footer-main"><a className="wordmark footer-mark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a><p>A quieter kind of hotel.<br/>Perched above it all in Ilesa.</p><div className="footer-contact"><span>FIND US</span><p>Kajola Street, Ilesa,<br/>Osun State, Nigeria</p><a href="tel:+2348050303270">+234 805 030 3270 <ArrowUpRight size={13}/></a></div><div className="footer-links"><span>EXPLORE</span>{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}</div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Aryhills Hotel & Towers</span><span>MADE FOR THE ART OF ARRIVING.</span><a href="https://aryhills.com/policies">Hotel policies <ArrowUpRight size={12}/></a></div></footer>
   </main>;
 }
