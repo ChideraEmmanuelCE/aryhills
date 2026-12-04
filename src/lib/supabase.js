@@ -84,3 +84,14 @@ export async function rpc(functionName, args, token) {
   });
   return responseData(response);
 }
+
+export async function insertRow(table, values, token) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+    method: 'POST',
+    headers: { ...headers(token), Prefer: 'return=representation', Accept: 'application/json' },
+    body: JSON.stringify(values),
+  });
+  const rows = await responseData(response);
+  if (!Array.isArray(rows) || rows.length !== 1) throw new Error('The record was not created.');
+  return rows[0];
+}
