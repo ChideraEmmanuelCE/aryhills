@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import AdminAuthGate from './components/AdminAuthGate.jsx';
 const HeroScene = lazy(() => import('./components/HeroScene.jsx'));
@@ -46,17 +46,45 @@ export default function App() {
   const [contactEmail, setContactEmail] = useState('');
   const [enquiryMessage, setEnquiryMessage] = useState('');
   const [enquiryBusy, setEnquiryBusy] = useState(false);
+  const enquiryBusyRef = useRef(false);
+  useEffect(() => { enquiryBusyRef.current = enquiryBusy; }, [enquiryBusy]);
   const [enquiryResult, setEnquiryResult] = useState(null);
   const [enquiryError, setEnquiryError] = useState('');
   const [websiteTrap, setWebsiteTrap] = useState('');
   useEffect(() => {
     if (!enquiryOpen) return;
     const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement;
     document.body.style.overflow = 'hidden';
-    const handleKeyDown = (event) => { if (event.key === 'Escape' && !enquiryBusy) setEnquiryOpen(false); };
+    const focusable = () => Array.from(document.querySelectorAll('.enquiry-dialog button:not([disabled]), .enquiry-dialog input:not([disabled]), .enquiry-dialog select:not([disabled]), .enquiry-dialog textarea:not([disabled]), .enquiry-dialog a[href]')).filter(element => element.getAttribute('tabindex') !== '-1' && element.getAttribute('aria-hidden') !== 'true');
+    const first = focusable()[0];
+    first?.focus();
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !enquiryBusyRef.current) {
+        setEnquiryOpen(false);
+        return;
+      }
+      if (event.key === 'Tab') {
+        const items = focusable();
+        if (!items.length) return;
+        const firstItem = items[0];
+        const lastItem = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === firstItem) {
+          event.preventDefault();
+          lastItem.focus();
+        } else if (!event.shiftKey && document.activeElement === lastItem) {
+          event.preventDefault();
+          firstItem.focus();
+        }
+      }
+    };
     window.addEventListener('keydown', handleKeyDown);
-    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener('keydown', handleKeyDown); };
-  }, [enquiryOpen, enquiryBusy]);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) previouslyFocused.focus();
+    };
+  }, [enquiryOpen]);
   const openEnquiry = (type = 'room', room = '', venue = '') => { setEnquiryType(type); setEnquiryRoom(room); setEnquiryVenue(venue); setEnquiryResult(null); setEnquiryError(''); setEnquiryOpen(true); };
   const submitEnquiry = async (event) => {
     event.preventDefault();
