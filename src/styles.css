@@ -159,3 +159,30 @@
  .metric-card,.admin-nav button,.admin-primary,.outline-action,.quick-action{transition:none}
  .metric-card:hover{transform:none}
 }
+
+
+/* Mobile operations controls: prevent assignment/status fields from clipping */
+@media(max-width:760px){
+ .full-table{min-width:760px}
+ .full-table td select{min-width:145px;max-width:210px;height:40px;padding:0 9px;border:1px solid #e1e6df;border-radius:5px;background:#fff;color:#35483a;font:11px 'DM Sans',sans-serif}
+ .workorder-form{border-radius:6px}
+ .workorder-grid label{font-size:11px;line-height:1.4}
+ .workorder-grid input,.workorder-grid select{min-height:44px;height:44px;font-size:13px}
+ .workorder-actions{display:grid;grid-template-columns:1fr 1fr}
+ .workorder-actions button{min-height:42px;justify-content:center}
+ .panel-head-actions .outline-action{min-height:40px}
+ .table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .table-wrap .full-table{margin-bottom:2px}
+}
+@media(max-width:420px){
+ .admin-topbar{padding-inline:12px}
+ .admin-content{padding-top:20px}
+ .admin-heading h1{font-size:28px}
+ .panel-head{gap:12px}
+ .panel-head-actions{width:100%}
+ .panel-head-actions .record-count{margin-right:auto}
+ .panel-head-actions .outline-action{flex:0 0 auto}
+ .workorder-actions{grid-template-columns:1fr}
+ .workorder-actions button{width:100%}
+ .full-panel .table-footer{font-size:8px}
+}
