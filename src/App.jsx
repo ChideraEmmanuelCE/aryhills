@@ -40,11 +40,31 @@ export default function App() {
   const heroScale = useTransform(heroProgress, [0, 1], [1, reduceMotion ? 1 : 1.12]);
   const [showHeroScene, setShowHeroScene] = useState(false);
   useEffect(() => {
-    const media = window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
-    const update = () => setShowHeroScene(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
+    const media = window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
+    let idleId;
+    let timeoutId;
+    const cancelScheduledLoad = () => {
+      if (idleId !== undefined && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      idleId = undefined;
+      timeoutId = undefined;
+    };
+    const scheduleScene = () => {
+      cancelScheduledLoad();
+      setShowHeroScene(false);
+      if (!media.matches) return;
+      if ('requestIdleCallback' in window) {
+        idleId = window.requestIdleCallback(() => setShowHeroScene(true), { timeout: 2200 });
+      } else {
+        timeoutId = window.setTimeout(() => setShowHeroScene(true), 1400);
+      }
+    };
+    scheduleScene();
+    media.addEventListener('change', scheduleScene);
+    return () => {
+      cancelScheduledLoad();
+      media.removeEventListener('change', scheduleScene);
+    };
   }, []);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
