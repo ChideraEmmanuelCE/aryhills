@@ -63,4 +63,15 @@ export async function signOut() {
   } finally { saveSession(null); }
 }
 export function clearSession() { saveSession(null); }
-\nexport async function updateRow(table, id, values, token) {\n  if (!id) throw new Error('A record identifier is required.');\n  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {\n    method: 'PATCH',\n    headers: { ...headers(token), Prefer: 'return=representation', Accept: 'application/json' },\n    body: JSON.stringify(values),\n  });\n  const rows = await responseData(response);\n  if (!Array.isArray(rows) || rows.length !== 1) throw new Error('No record was updated. Check your staff permissions and try again.');\n  return rows[0];\n}\n
+
+export async function updateRow(table, id, values, token) {
+  if (!id) throw new Error('A record identifier is required.');
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { ...headers(token), Prefer: 'return=representation', Accept: 'application/json' },
+    body: JSON.stringify(values),
+  });
+  const rows = await responseData(response);
+  if (!Array.isArray(rows) || rows.length !== 1) throw new Error('No record was updated. Check your staff permissions and try again.');
+  return rows[0];
+}
