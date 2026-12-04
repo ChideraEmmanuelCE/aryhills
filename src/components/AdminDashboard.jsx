@@ -11,7 +11,7 @@ export default function AdminDashboard({profile,onSignOut}){
      const session=await getSession();if(!session)throw new Error('Your session has expired. Sign in again.');
      const token=session.access_token;
      const [reservationRows,roomRows,taskRows,paymentRows,enquiryRows,guestRows,maintenanceRows,inventoryRows,eventRows,financeRowsData]=await Promise.all([
-       selectRows('reservations',{select:'confirmation_code,check_in,check_out,status,total_amount,adults,children,created_at,guest:guests(first_name,last_name),room_type:room_types(name)',order:'created_at.desc',limit:'100'},token),
+       selectRows('reservations',{select:'id,confirmation_code,room_id,check_in,check_out,status,total_amount,adults,children,created_at,guest:guests(first_name,last_name),room_type:room_types(name)',order:'created_at.desc',limit:'100'},token),
        selectRows('rooms',{select:'id,room_number,floor_label,status,room_type:room_types(name)',order:'room_number.asc',limit:'300'},token),
        selectRows('housekeeping_tasks',{select:'id,task_type,status,priority,due_at,room:rooms(room_number)',order:'created_at.desc',limit:'100'},token),
        selectRows('payments',{select:'amount,paid_at,status',status:'eq.paid',paid_at:'gte.'+new Date(new Date().setHours(0,0,0,0)).toISOString()},token),
