@@ -11,7 +11,7 @@ export default function AdminDashboard({profile,onSignOut}){
    try{
      const session=await getSession();if(!session)throw new Error('Your session has expired. Sign in again.');
      const token=session.access_token;
-     const canReadInventoryMovements=inventoryAccess;const [reservationRows,roomRows,roomTypeRows,taskRows,paymentRows,enquiryRows,guestRows,maintenanceRows,inventoryRows,eventRows,eventBookingRows,financeRowsData,movementRows]=await Promise.all([
+     const canReadInventoryMovements=inventoryAccess;const [reservationRows,roomRows,roomTypeRows,taskRows,paymentRows,enquiryRows,guestRows,maintenanceRows,inventoryRows,eventRows,eventBookingRows,financeRowsData,movementRows,staffRows]=await Promise.all([
        financeAccess?selectRows('reservations',{select:'id,confirmation_code,room_id,check_in,check_out,status,total_amount,adults,children,created_at,guest:guests(first_name,last_name),room_type:room_types(name),room:rooms(room_number,room_type:room_types(name))',order:'created_at.desc',limit:'100'},token):Promise.resolve([]),
        selectRows('rooms',{select:'id,room_number,floor_label,status,room_type_id,notes,room_type:room_types(name)',order:'room_number.asc',limit:'300'},token),
        selectRows('room_types',{select:'id,name,description,base_rate,max_occupancy,amenities,is_active',order:'name.asc',limit:'100'},token),
