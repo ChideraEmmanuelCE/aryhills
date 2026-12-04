@@ -75,3 +75,12 @@ export async function updateRow(table, id, values, token) {
   if (!Array.isArray(rows) || rows.length !== 1) throw new Error('No record was updated. Check your staff permissions and try again.');
   return rows[0];
 }
+
+export async function rpc(functionName, args, token) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${functionName}`, {
+    method: 'POST',
+    headers: { ...headers(token), Accept: 'application/json' },
+    body: JSON.stringify(args),
+  });
+  return responseData(response);
+}
