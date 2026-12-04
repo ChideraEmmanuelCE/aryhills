@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import AdminAuthGate from './components/AdminAuthGate.jsx';
+const AdminAuthGate = lazy(() => import('./components/AdminAuthGate.jsx'));
 const HeroScene = lazy(() => import('./components/HeroScene.jsx'));
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Menu, X, Waves, Trees, Utensils, Sparkles, MapPin, Clock3, Users, BedDouble } from 'lucide-react';
 
@@ -30,7 +30,7 @@ function Reveal({ children, delay = 0, className = '' }) {
 }
 
 export default function App() {
-  if (window.location.pathname.startsWith('/admin')) return <AdminAuthGate />;
+  if (window.location.pathname.startsWith('/admin')) return <Suspense fallback={<div className="admin-loading" role="status">Loading Aryhills workspace…</div>}><AdminAuthGate /></Suspense>;
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     if (!menuOpen) return;
