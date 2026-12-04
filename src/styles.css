@@ -58,3 +58,13 @@
 .enquiry-reference strong{font-size:13px;letter-spacing:.12em;color:#29352d}
 @media(max-width:560px){.enquiry-backdrop{padding:10px;align-items:end}.enquiry-dialog{max-height:94vh;padding:28px 20px 24px}.enquiry-form-row{grid-template-columns:1fr}.enquiry-close{right:14px;top:12px}.enquiry-dialog h2{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.enquiry-backdrop{backdrop-filter:none}}
+
+.panel-head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.workorder-form{margin:16px 0 20px;padding:18px;background:#f7f7f2;border:1px solid #e9ece4}
+.workorder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.workorder-grid label{display:grid;gap:7px;font-size:10px;color:#68756a}
+.workorder-grid input,.workorder-grid select{width:100%;min-width:0;height:39px;border:1px solid #e0e5dc;background:#fff;padding:0 10px;color:#39483c;font:11px 'DM Sans',sans-serif;border-radius:4px}
+.workorder-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}
+.workorder-actions .admin-primary{height:36px;padding:0 14px;font-size:10px}
+.workorder-error{color:#9d3b32;font-size:11px;margin:8px 0}
+@media(max-width:560px){.workorder-grid{grid-template-columns:1fr}.panel-head-actions{justify-content:flex-start}.workorder-form{padding:13px}}
