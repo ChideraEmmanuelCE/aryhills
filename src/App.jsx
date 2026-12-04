@@ -1,5 +1,6 @@
 import { useState, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
+import AdminDashboard from './components/AdminDashboard.jsx';
 const HeroScene = lazy(() => import('./components/HeroScene.jsx'));
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Menu, X, Waves, Trees, Utensils, Sparkles, MapPin, Clock3, Users, BedDouble } from 'lucide-react';
 
@@ -21,6 +22,7 @@ function Reveal({ children, delay = 0, className = '' }) {
 }
 
 export default function App() {
+  if (window.location.pathname.startsWith('/admin')) return <AdminDashboard />;
   const [menuOpen, setMenuOpen] = useState(false);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
