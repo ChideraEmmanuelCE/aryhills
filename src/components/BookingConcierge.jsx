@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, CalendarDays, Check, MessageCircle, Send, Sparkles, X } from 'lucide-react';
 import { useLanguage, languages } from '../i18n.js';
-import { ariIntent, ariText, ariCount, detectAriLanguage } from '../ari-assist-i18n.js';
+import { ariIntent, ariText, ariCount, detectAriLanguage, ariLanguages } from '../ari-assist-i18n.js';
 
 const endpoint = import.meta.env.VITE_SUPABASE_URL + '/functions/v1/guest-portal';
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
@@ -42,8 +42,8 @@ const nightsBetween = (start,end) => start&&end&&end>start ? Math.round((Date.pa
 
 export default function BookingConcierge({onBook,onEnquire,money}){
  const {code:siteLanguage,setCode:setSiteLanguage}=useLanguage();
- const [chatLanguage,setChatLanguage]=useState(siteLanguage);
- useEffect(()=>setChatLanguage(siteLanguage),[siteLanguage]);
+ const [chatLanguage,setChatLanguage]=useState(ariLanguages.includes(siteLanguage)?siteLanguage:'en');
+ useEffect(()=>setChatLanguage(ariLanguages.includes(siteLanguage)?siteLanguage:'en'),[siteLanguage]);
  const tr=key=>ariText(chatLanguage,key);
  const [open,setOpen]=useState(false),[step,setStep]=useState('welcome');
  const [checkIn,setCheckIn]=useState(''),[checkOut,setCheckOut]=useState('');
@@ -123,7 +123,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  return <>
   <button className="concierge-launcher" onClick={()=>setOpen(true)} aria-label="Open Ari Assist"><span className="concierge-launcher-icon"><MessageCircle size={20}/><i/></span><span><b>Chat with Ari Assist</b><small>{chatLanguage==="es"?"Reservas y atención al huésped":chatLanguage==="fr"?"Réservations et assistance":chatLanguage==="ar"?"الحجوزات ومساعدة النزلاء":"Bookings & guest assistance"}</small></span><ArrowRight size={17}/></button>
   <AnimatePresence>{open&&<motion.aside className="concierge-panel" role="dialog" aria-modal="true" aria-label="Ari Assist booking assistant" initial={{opacity:0,y:22,scale:.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:18}} transition={{duration:.25}}>
-   <header className="concierge-head"><div className="concierge-avatar"><Sparkles size={18}/></div><div><b>Ari Assist</b><small><i/> Aryhills digital booking assistant</small><label className="ari-language-control"><span>{tr("language")}</span><select value={chatLanguage} onChange={e=>{setChatLanguage(e.target.value);setSiteLanguage(e.target.value);add(ariText(e.target.value,"welcome"));}}>{languages.map(item=><option key={item.code} value={item.code}>{item.native}</option>)}</select></label></div><button onClick={()=>setOpen(false)} aria-label="Close Ari Assist"><X size={19}/></button></header>
+   <header className="concierge-head"><div className="concierge-avatar"><Sparkles size={18}/></div><div><b>Ari Assist</b><small><i/> Aryhills digital booking assistant</small><label className="ari-language-control"><span>{tr("language")}</span><select value={chatLanguage} onChange={e=>{setChatLanguage(e.target.value);setSiteLanguage(e.target.value);add(ariText(e.target.value,"welcome"));}}>{languages.filter(item=>ariLanguages.includes(item.code)).map(item=><option key={item.code} value={item.code}>{item.native}</option>)}</select></label></div><button onClick={()=>setOpen(false)} aria-label="Close Ari Assist"><X size={19}/></button></header>
    <div className="concierge-messages" ref={scrollRef} aria-live="polite">
     {messages.map((m,i)=><div key={i} className={'concierge-message '+m.from}>{m.from==='assistant'&&<span className="concierge-mini-avatar">A</span>}<p>{m.text}</p></div>)}
     {step==='welcome'&&<div className="concierge-quick-actions">
