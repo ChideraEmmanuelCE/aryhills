@@ -1139,3 +1139,8 @@ main[data-season="eid"] .seasonal-mark{border-color:#bda36f;box-shadow:0 0 0 2px
 
 main[data-season="diwali"] .seasonal-mark{border-color:#b88a43;color:#84612d;box-shadow:0 0 0 2px rgba(184,138,67,.12)}
 main[data-season="diwali"] .seasonal-mark::after{content:"";position:absolute;inset:-4px;border:1px dotted #c6a05e;border-radius:50%;pointer-events:none}
+
+.footer-preference-trigger{width:100%;min-width:0;min-height:43px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;background:#1e3026;color:#fff;border:1px solid rgba(239,233,217,.32);border-radius:3px;text-align:left;font:11px 'DM Sans',sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
+.footer-preference-trigger:hover{background:#263b2f;border-color:rgba(239,233,217,.62)}
+.footer-preference-trigger:focus-visible{outline:2px solid #d5bd91;outline-offset:3px}
+.footer-preference-trigger svg{flex:0 0 auto;color:#d5bd91}
