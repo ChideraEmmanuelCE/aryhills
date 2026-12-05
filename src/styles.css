@@ -542,3 +542,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .enquiry-form textarea { min-height: 96px; font-size: 16px; }
   .enquiry-submit { min-height: 48px; }
 }
+
+
+/* Keep operations controls comfortable on touch devices and prevent iOS input zoom. */
+@media(max-width:760px){
+  .admin-shell .workorder-grid input,
+  .admin-shell .workorder-grid select,
+  .admin-shell .workorder-grid textarea,
+  .admin-shell .table-tools select,
+  .admin-shell .admin-search input{font-size:16px;}
+  .admin-shell .workorder-grid input,
+  .admin-shell .workorder-grid select,
+  .admin-shell .workorder-grid textarea,
+  .admin-shell .table-tools select{min-height:44px;}
+}
