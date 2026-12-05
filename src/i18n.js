@@ -572,6 +572,7 @@ const observerInstall=(code)=>{
   if(node.nodeType===Node.TEXT_NODE){
    const current=node.nodeValue;
    if(!current||!current.trim())return;
+   if(node.__aryhillsRemoteCode===code && node.__aryhillsRemoteApplied===current)return;
    const previous=node.__aryhillsApplied;
    const source=previous!==undefined&&current===previous?node.__aryhillsSource:current;
    node.__aryhillsSource=source;
@@ -590,6 +591,8 @@ const observerInstall=(code)=>{
      const translatedNode=source.replace(trimmed,result);
      node.nodeValue=translatedNode;
      node.__aryhillsApplied=translatedNode;
+     node.__aryhillsRemoteCode=code;
+     node.__aryhillsRemoteApplied=translatedNode;
     });
    }
   } else if(node.nodeType===Node.ELEMENT_NODE){
