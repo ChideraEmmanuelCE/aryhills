@@ -71,6 +71,11 @@ const getSeasonalTheme = (countryCode, now = new Date()) => {
     const date=lunarNewYear[year];
     if(date){const start=new Date(date+'T00:00:00');const end=new Date(start);end.setDate(end.getDate()+15);if(seasonalWindow(now,start,end))return 'lunar-new-year';}
   }
+  if (countryCode==='IN') {
+    const diwaliDates={2026:'2026-11-08',2027:'2027-10-29',2028:'2028-10-17',2029:'2029-11-05',2030:'2030-10-26',2031:'2031-11-14',2032:'2032-11-02',2033:'2033-10-22',2034:'2034-11-10',2035:'2035-10-30'};
+    const date=diwaliDates[year];
+    if(date){const start=new Date(date+'T00:00:00');const end=new Date(start);end.setDate(end.getDate()+2);if(seasonalWindow(now,start,end))return 'diwali';}
+  }
   if (['NG','GB','US','DE','ES','FR','CA','GH','KE','ZA','IT','NL','PT','AU','IE','BR','MX'].includes(countryCode)) {
     const easter=easterSunday(year), start=new Date(easter);start.setDate(start.getDate()-7);const end=new Date(easter);end.setDate(end.getDate()+2);
     if(seasonalWindow(now,start,end))return 'easter';
