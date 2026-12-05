@@ -368,7 +368,7 @@ function HotelSite() {
     </section>
 
     <Suspense fallback={null}><GuestExperienceHub initialCheckIn={checkIn} initialCheckOut={checkOut} onEnquire={({subject,kind="general",message=""})=>openEnquiry(kind,"",subject,message)} onBook={({checkIn:arrival,checkOut:departure,roomType})=>{setCheckIn(arrival);setCheckOut(departure);openEnquiry("room",roomType);}} /></Suspense>
-    <Suspense fallback={null}><BookingConcierge money={money} onBook={({checkIn:arrival,checkOut:departure,roomType,guests:guestCount,message})=>{setCheckIn(arrival);setCheckOut(departure);setGuests(guestCount===1?'1 guest':guestCount+' guests');openEnquiry('room',roomType,'',message);}} /></Suspense>
+    <Suspense fallback={null}><BookingConcierge money={money} onEnquire={({subject,kind='general',message=''})=>openEnquiry(kind,'',subject,message)} onBook={({checkIn:arrival,checkOut:departure,roomType,guests:guestCount,message})=>{setCheckIn(arrival);setCheckOut(departure);setGuests(guestCount===1?'1 guest':guestCount+' guests');openEnquiry('room',roomType,'',message);}} /></Suspense>
 
     <section className="final-cta"><div className="cta-orb"/><Reveal><div className="eyebrow light"><span/> YOUR PLACE ON THE HILL</div><h2>Whenever you're<br/><em>ready to unwind.</em></h2><p>We'll take care of the welcome. You take care of the moment.</p><button className="cta-button" onClick={() => scrollTo('#booking')}>Make a reservation <ArrowUpRight size={16}/></button></Reveal></section>
 
