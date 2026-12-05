@@ -32,7 +32,7 @@ const venues = [
 
 const localDate = () => { const date = new Date(); const year = date.getFullYear(); const month = String(date.getMonth() + 1).padStart(2, '0'); const day = String(date.getDate()).padStart(2, '0'); return `${year}-${month}-${day}`; };
 const countNights = (start, end) => start && end && end > start ? Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000) : 0;
-const formatNaira = amount => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(amount);
+const formatNaira = amount => { const localeMap = { en:'en-NG', fr:'fr-FR', es:'es-ES', pt:'pt-PT', de:'de-DE', ar:'ar-SA', yo:'yo-NG', ha:'ha-NG', ig:'ig-NG', zh:'zh-CN', hi:'hi-IN', sw:'sw-KE', it:'it-IT', nl:'nl-NL', tr:'tr-TR', ru:'ru-RU', ja:'ja-JP', ko:'ko-KR' }; const locale = localeMap[document.documentElement.lang] || 'en-NG'; return new Intl.NumberFormat(locale, { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(amount); };
 
 function Reveal({ children, delay = 0, className = '' }) {
   return <motion.div
