@@ -1014,7 +1014,7 @@ footer{color:#f4f0e8}
 .footer-preferences>span{font-size:8px;letter-spacing:.2em}
 .footer-preferences label{display:flex;flex-direction:column;gap:7px;color:#e8e6dc;font-size:10px}
 .footer-preferences select{width:100%;min-width:0;border:1px solid rgba(255,255,255,.25);background:#29382f;color:#fff;padding:10px 11px;border-radius:2px;font-size:11px}
-.footer-preferences .language-switcher{margin:0;display:block}
+.footer-preferences .footer-language{display:flex;flex-direction:column;gap:7px;color:#e8e6dc;font-size:10px}.footer-preferences .language-switcher{margin:0;display:block}
 .footer-preferences .language-switcher select{max-width:none;background:#29382f;color:#fff;border-color:rgba(255,255,255,.25)}
 .footer-currency{display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.18);padding-top:10px;color:#e8e6dc;font-size:9px;letter-spacing:.1em}
 .footer-currency strong{font-size:12px;color:#fff}
