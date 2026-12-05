@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, CalendarDays, Check, MessageCircle, Send, Sparkles, X } from 'lucide-react';
+import { useLanguage, languages } from '../i18n.js';
+import { ariIntent, ariText, ariCount, detectAriLanguage } from '../ari-assist-i18n.js';
 
 const endpoint = import.meta.env.VITE_SUPABASE_URL + '/functions/v1/guest-portal';
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
@@ -39,33 +41,38 @@ const formatDate = value => value ? new Intl.DateTimeFormat('en-NG',{day:'numeri
 const nightsBetween = (start,end) => start&&end&&end>start ? Math.round((Date.parse(end+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/86400000) : 0;
 
 export default function BookingConcierge({onBook,onEnquire,money}){
+ const {code:siteLanguage,setCode:setSiteLanguage}=useLanguage();
+ const [chatLanguage,setChatLanguage]=useState(siteLanguage);
+ useEffect(()=>setChatLanguage(siteLanguage),[siteLanguage]);
+ const tr=key=>ariText(chatLanguage,key);
  const [open,setOpen]=useState(false),[step,setStep]=useState('welcome');
  const [checkIn,setCheckIn]=useState(''),[checkOut,setCheckOut]=useState('');
  const [guests,setGuests]=useState('2'),[roomCount,setRoomCount]=useState('1'),[room,setRoom]=useState('');
  const [availability,setAvailability]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [selectedRoomIds,setSelectedRoomIds]=useState([]);
  const [draft,setDraft]=useState(''),[unanswered,setUnanswered]=useState('');
  const [contactName,setContactName]=useState(''),[contactPhone,setContactPhone]=useState(''),[contactEmail,setContactEmail]=useState(''),[submitting,setSubmitting]=useState(false);
- const [messages,setMessages]=useState([{from:'assistant',text:'Hello, I’m Ari Assist, Aryhills’ digital booking assistant. Tell me what you need in your own words. I can guide your reservation, check the live inventory and answer questions about the hotel.'}]);
+ const [messages,setMessages]=useState([{from:'assistant',text:ariText(siteLanguage,'welcome')}]);
  const scrollRef=useRef(null);
  const selected=useMemo(()=>roomCatalog.find(r=>r[0]===room),[room]);
  const fmt=n=>money?money(n):'₦'+Number(n).toLocaleString('en-NG');
  const add=(text,from='assistant')=>setMessages(v=>[...v,{from,text}]);
  useEffect(()=>{if(scrollRef.current)scrollRef.current.scrollTop=scrollRef.current.scrollHeight;},[messages,step,error]);
- const resetBooking=()=>{setStep('dates');setCheckIn('');setCheckOut('');setGuests('2');setRoomCount('1');setRoom('');setAvailability(null);setError('');add('Let’s arrange your stay. How many rooms do you need, and what are your arrival and departure dates? You can tell me in one message, or enter the dates below.');};
- const showRates=()=>{add('Here are the published indicative rates per room, per night:\n'+roomCatalog.map(([name,rate])=>name+': '+fmt(rate)).join('\n')+'\nRates are subject to confirmation by the hotel.');};
+ const resetBooking=()=>{setStep('dates');setCheckIn('');setCheckOut('');setGuests('2');setRoomCount('1');setRoom('');setSelectedRoomIds([]);setAvailability(null);setError('');add(tr('bookPrompt'));};
+ const showRates=()=>{add(tr('rates')+'\n'+roomCatalog.map(([name,rate])=>name+': '+fmt(rate)).join('\n')+'\n'+tr('rateNote'));};
  const check=async()=>{
    setError('');
-   if(!checkIn||!checkOut||checkIn<today()||checkOut<=checkIn){setError('Choose a valid arrival date and a departure date after it.');return;}
+   if(!checkIn||!checkOut||checkIn<today()||checkOut<=checkIn){setError(tr('checkDates'));return;}
    if(Number(roomCount)<1||Number(roomCount)>5){setError('I can currently prepare a request for 1 to 5 rooms.');return;}
-   setBusy(true);add('I’m checking the live room inventory for '+formatDate(checkIn)+' to '+formatDate(checkOut)+'.');
+   setBusy(true);add(tr('checking')+' '+formatDate(checkIn)+' – '+formatDate(checkOut)+'.');
    try{
      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:import.meta.env.VITE_SUPABASE_ANON_KEY},body:JSON.stringify({action:'availability',check_in:checkIn,check_out:checkOut})});
      const data=await response.json();if(!response.ok)throw new Error(data.error||'Availability could not be checked.');
-     setAvailability(data);setStep('rooms');
+     setAvailability(data);setSelectedRoomIds([]);setStep('rooms');
      if(data.inventory_configured){
        const available=(data.room_types||[]).filter(item=>Number(item.available_rooms)>0);
-       add(available.length ? 'Here are the room categories with inventory showing as available. I’ll only show the categories returned by the live inventory check. Choose your preferred category.' : 'The live inventory does not show an available room category for those dates. I can help you try different dates or send an enquiry to reservations.');
-     }else add('The hotel’s live room inventory has not been configured yet. I can prepare a request, but I cannot confirm availability or assign a room number. The reservations team will need to verify it.');
+       add(available.length ? tr('available') : tr('none'));
+     }else add(tr('notConfigured'));
    }catch(e){setError(e.message||'I could not check availability just now.');}
    finally{setBusy(false);}
  };
