@@ -42,16 +42,47 @@ function Reveal({ children, delay = 0, className = '' }) {
 }
 
 export default function App() {
-  if (window.location.pathname.startsWith('/admin')) return <Suspense fallback={<div className="admin-loading" role="status">Loading Aryhills workspace…</div>}><AdminAuthGate /></Suspense>;
+  return window.location.pathname.startsWith('/admin')
+    ? <Suspense fallback={<div className="admin-loading" role="status">Loading Aryhills workspace…</div>}><AdminAuthGate /></Suspense>
+    : <HotelSite />;
+}
+
+function HotelSite() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState(null);
   useEffect(() => {
     if (!selectedRoom) return;
     const previousOverflow = document.body.style.overflow;
-    const onKeyDown = (event) => { if (event.key === 'Escape') setSelectedRoom(null); };
+    const previouslyFocused = document.activeElement;
+    const dialog = document.querySelector('.room-detail-dialog');
+    const focusable = () => Array.from(dialog?.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])') || []).filter(element => element.getAttribute('aria-hidden') !== 'true');
+    const closeButton = dialog?.querySelector('.room-detail-close');
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setSelectedRoom(null);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
     document.body.style.overflow = 'hidden';
+    closeButton?.focus();
     window.addEventListener('keydown', onKeyDown);
-    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener('keydown', onKeyDown); };
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) previouslyFocused.focus();
+    };
   }, [selectedRoom]);
   useEffect(() => {
     if (!menuOpen) return;
@@ -231,13 +262,13 @@ export default function App() {
 
 
     {selectedRoom && <div className="room-detail-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setSelectedRoom(null); }}>
-      <section className="room-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="room-detail-title">
+      <section className="room-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="room-detail-title" aria-describedby="room-detail-description">
         <button className="room-detail-close" type="button" aria-label="Close room details" onClick={() => setSelectedRoom(null)}><X size={20}/></button>
         <div className="room-detail-image"><img src={selectedRoom.image} alt={selectedRoom.name}/><span>{selectedRoom.tier}</span></div>
         <div className="room-detail-copy">
           <div className="eyebrow"><span/> YOUR SPACE AT ARYHILLS</div>
           <h2 id="room-detail-title">{selectedRoom.name}</h2>
-          <p>{selectedRoom.detail}</p>
+          <p id="room-detail-description">{selectedRoom.detail}</p>
           <div className="room-detail-facts"><span><BedDouble size={16}/>{selectedRoom.size}</span><span><Check size={16}/>Amenities confirmed by the hotel</span><span><Waves size={16}/>Ask about available facilities</span></div>
           <div className="room-detail-rate"><div><strong>{selectedRoom.price}</strong><small>Indicative rate / night</small></div><button className="booking-submit" onClick={() => { const roomName = selectedRoom.name; setSelectedRoom(null); openEnquiry('room', roomName); }}>Enquire about this room <ArrowUpRight size={16}/></button></div>
           <small className="room-detail-disclaimer">Rates and availability are confirmed directly by the Aryhills team. This enquiry does not confirm a reservation.</small>
