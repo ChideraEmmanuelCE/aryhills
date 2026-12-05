@@ -2294,3 +2294,21 @@ footer {
   .footer-main { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .footer-bottom { display: grid; grid-template-columns: 1fr; }
 }
+
+
+/* Keep every footer control inside the new warm walnut treatment */
+.footer-preferences select,
+.footer-preferences .language-switcher select {
+  background: #6a503a;
+  color: #fff7ed;
+  border-color: rgba(239,220,198,.3);
+}
+.footer-preferences select option { background: #5a4432; color: #fff7ed; }
+.footer-currency { border-top-color: rgba(245,229,210,.24); }
+.footer-currency strong { color: #fff2e4; }
+.footer-preferences .footer-language,
+.footer-preferences label { color: #f0e4d6; }
+.footer-preference-trigger:hover {
+  background: rgba(255,255,255,.14);
+  border-color: rgba(239,220,198,.5);
+}
