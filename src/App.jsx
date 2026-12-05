@@ -88,7 +88,7 @@ function HotelSite() {
   const [currencyRates, setCurrencyRates] = useState(null);
   const selectedCountry = countries.find(country => country.code === countryCode) || countries[0];
   const countryLanguages = languages.filter(language => selectedCountry.languages.includes(language.code));
-  const updateCountry = value => { const next = countries.find(country => country.code === value); if (!next) return; saveCountry(value); if (!next.languages.includes(code)) setCode(next.defaultLanguage); };
+  const updateCountry = value => { const next = countries.find(country => country.code === value); if (!next) return; saveCountry(value); setCode(next.defaultLanguage); };
   useEffect(() => { if (countryCode && !selectedCountry.languages.includes(code)) setCode(selectedCountry.defaultLanguage); }, [countryCode, code, selectedCountry]);
   const currentLanguage = languages.find(language => language.code === code) || languages[0];
   const currency = selectedCountry.currency;
