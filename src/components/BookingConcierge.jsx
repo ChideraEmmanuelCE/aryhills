@@ -63,7 +63,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const check=async()=>{
    setError('');
    if(!checkIn||!checkOut||checkIn<today()||checkOut<=checkIn){setError(tr('checkDates'));return;}
-   if(Number(roomCount)<1||Number(roomCount)>5){setError('I can currently prepare a request for 1 to 5 rooms.');return;}
+   if(Number(roomCount)<1||Number(roomCount)>5){setError(tr('roomCountError'));return;}
    setBusy(true);add(tr('checking')+' '+formatDate(checkIn)+' – '+formatDate(checkOut)+'.');
    try{
      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:import.meta.env.VITE_SUPABASE_ANON_KEY},body:JSON.stringify({action:'availability',check_in:checkIn,check_out:checkOut})});
@@ -87,13 +87,14 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  };
  const submitBooking=async()=>{
    setError('');
-   if(!contactName.trim()||!contactPhone.trim()){setError('Please enter your name and phone number so the hotel can contact you.');return;}
+   if(!contactName.trim()||!contactPhone.trim()){setError(tr('contactRequired'));return;}
    setSubmitting(true);
    try{
      // Recheck the exact room IDs immediately before sending the request; admin changes may have happened while the chat was open.
      const latestResponse=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:import.meta.env.VITE_SUPABASE_ANON_KEY},body:JSON.stringify({action:'availability',check_in:checkIn,check_out:checkOut})});
      const latest=await latestResponse.json();
      if(!latestResponse.ok)throw new Error(latest.error||'Could not refresh room availability.');
+     if(availability?.inventory_configured&&!latest.inventory_configured){setAvailability(latest);setSelectedRoomIds([]);setStep('rooms');throw new Error(tr('roomChanged'));}
      if(latest.inventory_configured){
        const liveType=(latest.room_types||[]).find(item=>item.name===room);
        const liveIds=new Set((latest.available_rooms||[]).map(item=>item.id));
@@ -102,7 +103,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
          setAvailability(latest);
          setSelectedRoomIds(current=>current.filter(id=>liveIds.has(id)));
          setStep('rooms');
-         throw new Error(chatLanguage==='es'?'La disponibilidad ha cambiado. Una o más habitaciones ya no están disponibles. Revisa la selección.':chatLanguage==='fr'?'Les disponibilités ont changé. Une ou plusieurs chambres ne sont plus disponibles. Vérifiez votre sélection.':chatLanguage==='ar'?'تغير التوفر. لم تعد غرفة واحدة أو أكثر متاحة. يرجى مراجعة اختيارك.':'Room availability has changed. One or more selected rooms are no longer available. Please review your selection.');
+         throw new Error(tr('roomChanged'));
        }
      }
    }catch(error){setSubmitting(false);setError(error.message||'Could not refresh room availability.');return;}
@@ -161,7 +162,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
     {step==='rooms'&&<div className="concierge-form-card">
       <div className="concierge-rate"><b>{formatDate(checkIn)} – {formatDate(checkOut)} · {nightsBetween(checkIn,checkOut)} night(s)</b><small>{roomCount} room(s) · {guests} guest(s)</small></div>
       {availability?.inventory_configured&&<label>{tr("chooseRoom")}<select value={room} onChange={e=>setRoom(e.target.value)}><option value="">{tr("chooseRoom")}</option>{(availability.room_types||[]).filter(item=>Number(item.available_rooms)>=Number(roomCount)).map(item=><option key={item.id} value={item.name}>{item.name} · {item.available_rooms} available</option>)}</select></label>}
-      {!availability?.inventory_configured&&<label>Room preference<select value={room} onChange={e=>setRoom(e.target.value)}><option value="">{tr("chooseRoom")}</option><option>Any available room</option>{roomCatalog.map(([name])=><option key={name}>{name}</option>)}</select></label>}
+      {!availability?.inventory_configured&&<label>{tr("roomPreference")}<select value={room} onChange={e=>setRoom(e.target.value)}><option value="">{tr("chooseRoom")}</option><option>Any available room</option>{roomCatalog.map(([name])=><option key={name}>{name}</option>)}</select></label>}
       {availability?.inventory_configured&&room&&<div className="ari-room-picks"><p>{tr('available')}</p>{((availability.room_types||[]).find(item=>item.name===room)?.rooms||[]).map(item=><label key={item.id}><input type="checkbox" checked={selectedRoomIds.includes(item.id)} disabled={!selectedRoomIds.includes(item.id)&&selectedRoomIds.length>=Number(roomCount)} onChange={e=>setSelectedRoomIds(current=>e.target.checked?[...current,item.id]:current.filter(id=>id!==item.id))}/><span><b>{item.room_number}</b><small>{item.floor_label||room}</small></span></label>)}</div>}
       {selected&&<div className="concierge-rate"><b>{selected[0]}</b><strong>{fmt(selected[1])}<small> / room / night · indicative</small></strong></div>}
       {availability?.inventory_configured&&!(availability.room_types||[]).some(item=>Number(item.available_rooms)>=Number(roomCount))&&<p className="concierge-error">No category currently shows enough available rooms for this request. Try different dates or contact reservations.</p>}
@@ -170,9 +171,9 @@ export default function BookingConcierge({onBook,onEnquire,money}){
     </div>}
     {step==='contact'&&<div className="concierge-form-card">
       <div className="concierge-rate"><b>{tr("summary")}</b><small>{roomCount} room(s) · {guests} guest(s) · {nightsBetween(checkIn,checkOut)} night(s)</small><small>{formatDate(checkIn)} to {formatDate(checkOut)} · {room}</small></div>
-      <label>{tr("fullName")}<input type="text" autoComplete="name" value={contactName} onChange={e=>setContactName(e.target.value)} placeholder="Name for the reservation"/></label>
-      <label>{tr("phone")}<input type="tel" autoComplete="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder="Phone number"/></label>
-      <label>{tr("email")}<input type="email" autoComplete="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder="Email address"/></label>
+      <label>{tr("fullName")}<input type="text" autoComplete="name" value={contactName} onChange={e=>setContactName(e.target.value)} placeholder={tr("namePlaceholder")}/></label>
+      <label>{tr("phone")}<input type="tel" autoComplete="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder={tr("phonePlaceholder")}/></label>
+      <label>{tr("email")}<input type="email" autoComplete="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder={tr("emailPlaceholder")}/></label>
       <button disabled={submitting} onClick={submitBooking}>{submitting?tr('sending'):tr('sendRequest')} <ArrowRight size={15}/></button>
       <button type="button" className="concierge-secondary" onClick={()=>setStep('rooms')}>{tr("backRooms")}</button>
     </div>}
