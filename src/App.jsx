@@ -119,7 +119,6 @@ function HotelSite() {
   const [seasonalNow, setSeasonalNow] = useState(() => new Date());
   useEffect(() => { const interval = window.setInterval(() => setSeasonalNow(new Date()), 60 * 60 * 1000); return () => window.clearInterval(interval); }, []);
   const seasonalTheme = getSeasonalTheme(selectedCountry.code, seasonalNow);
-  const countryLanguages = languages;
   const previewCountry = value => { const next = countries.find(country => country.code === value); if (!next) return; setCountryCode(value); };
   const currentLanguage = languages.find(language => language.code === code) || languages[0];
   const countryName = country => { try { return new Intl.DisplayNames([currentLanguage.locale || 'en'], { type: 'region' }).of(country.code) || country.name; } catch { return country.name; } };
@@ -133,8 +132,6 @@ function HotelSite() {
   const money = amount => formatPrice(amount, currency, selectedCountry.locale, currencyRates);
   const saveCountry = value => { setCountryCode(value); try { localStorage.setItem('aryhills-country', value); } catch {} };
   const [menuOpen, setMenuOpen] = useState(false);
-  const [countryPickerOpen, setCountryPickerOpen] = useState(false);
-  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
   const [languageSearch, setLanguageSearch] = useState('');
   useEffect(() => { let active = true; fetch('https://open.er-api.com/v6/latest/NGN').then(response => { if (!response.ok) throw new Error('Exchange rates unavailable'); return response.json(); }).then(data => { if (active && data.result === 'success') setCurrencyRates(data.rates); }).catch(() => {}); return () => { active = false; }; }, []);
@@ -294,13 +291,13 @@ function HotelSite() {
   const scrollTo = (id) => { document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); setMenuOpen(false); };
 
   return <main data-season={seasonalTheme} data-country={selectedCountry.code}>
-    {showLocaleSetup && <div className="locale-setup-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget){setShowLocaleSetup(false);setCountryPickerOpen(false);setLanguagePickerOpen(false);}}}><motion.section className="locale-setup-panel locale-panel-compact" role="dialog" aria-modal="true" aria-labelledby="locale-setup-title" initial={{opacity:0,y:18,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:10,scale:.98}} transition={{duration:.32,ease:[.19,1,.22,1]}}>
+    {showLocaleSetup && <div className="locale-setup-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget){setShowLocaleSetup(false);}}}><motion.section className="locale-setup-panel locale-panel-compact" role="dialog" aria-modal="true" aria-labelledby="locale-setup-title" initial={{opacity:0,y:18,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:10,scale:.98}} transition={{duration:.32,ease:[.19,1,.22,1]}}>
       <div className="locale-setup-topline"><span className="locale-setup-kicker">ARYHILLS · PREFERENCES</span><button type="button" className="locale-panel-close" onClick={()=>setShowLocaleSetup(false)} aria-label="Close preferences"><X size={18}/></button></div>
       <h2 id="locale-setup-title">Your stay, <em>your way.</em></h2>
       <p>Choose your country and the language you want to use across Aryhills.</p>
       <div className="locale-compact-grid">
        <section className="locale-compact-section"><label htmlFor="locale-country-search">Country</label><input id="locale-country-search" type="search" value={countrySearch} onChange={event=>setCountrySearch(event.target.value)} placeholder="Search countries"/><div className="locale-compact-list" role="listbox" aria-label="Choose country">{countries.filter(item=>(item.name+' '+item.code).toLowerCase().includes(countrySearch.toLowerCase())).slice(0,80).map(item=><button type="button" role="option" aria-selected={countryCode===item.code} className={countryCode===item.code?'is-selected':''} key={item.code} onClick={()=>{previewCountry(item.code);try{localStorage.setItem('aryhills-country',item.code)}catch{} }}><span>{countryName(item)}</span><small>{item.code}</small></button>)}</div></section>
-       <section className="locale-compact-section"><label htmlFor="locale-language-search">Language</label><input id="locale-language-search" type="search" value={languageSearch} onChange={event=>setLanguageSearch(event.target.value)} placeholder="Search languages"/><div className="locale-compact-list locale-compact-languages" role="listbox" aria-label="Choose language">{languages.filter(item=>(item.native+' '+item.code).toLowerCase().includes(languageSearch.toLowerCase())).map(item=><button type="button" role="option" aria-selected={code===item.code} className={code===item.code?'is-selected':''} key={item.code} onClick={()=>{setCode(item.code);setLanguagePickerOpen(false);}}><span>{item.native}</span><small>{item.code.toUpperCase()}</small></button>)}</div></section>
+       <section className="locale-compact-section"><label htmlFor="locale-language-search">Language</label><input id="locale-language-search" type="search" value={languageSearch} onChange={event=>setLanguageSearch(event.target.value)} placeholder="Search languages"/><div className="locale-compact-list locale-compact-languages" role="listbox" aria-label="Choose language">{languages.filter(item=>(item.native+' '+item.code).toLowerCase().includes(languageSearch.toLowerCase())).map(item=><button type="button" role="option" aria-selected={code===item.code} className={code===item.code?'is-selected':''} key={item.code} onClick={()=>{setCode(item.code);}}><span>{item.native}</span><small>{item.code.toUpperCase()}</small></button>)}</div></section>
       </div>
       <div className="locale-compact-summary"><span>{countryName(selectedCountry)}</span><span>{currentLanguage.native}</span><strong>{selectedCountry.currency}</strong></div>
       <button className="locale-continue" type="button" onClick={()=>{saveCountry(countryCode);setShowLocaleSetup(false);setCountryPickerOpen(false);setLanguagePickerOpen(false);setCountrySearch('');setLanguageSearch('');}}>Apply preferences <ArrowUpRight size={16}/></button>
