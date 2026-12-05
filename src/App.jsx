@@ -22,9 +22,10 @@ const rooms = [
 ];
 
 const venues = [
-  { title: 'The Garden', price: '₦120,000', note: 'Weddings, vow ceremonies and outdoor gatherings.' },
-  { title: 'Event Hall', price: '₦180,000', note: 'An intimate indoor setting for up to 100 guests.' },
-  { title: 'Boardroom', price: '₦75,000', note: 'A focused space for meetings of up to 20 people.' },
+  { title: 'The Garden', price: '₦120,000', note: 'Open-air celebrations, weddings and memorable gatherings.', detail: 'An outdoor setting framed by greenery, suited to celebrations that deserve room to breathe.', image: 'https://aryhills.com/images/hotel/cards/aryhills-garden-01-card.jpg', label: 'OUTDOOR CELEBRATIONS' },
+  { title: 'Poolside', price: '₦95,000', note: 'A relaxed setting for social gatherings and private occasions.', detail: 'A leisure-side venue with the swimming pool as its backdrop. Ask the team about event arrangements.', image: 'https://aryhills.com/images/hotel/cards/aryhills-pool-01-card.jpg', label: 'BY THE WATER' },
+  { title: 'Restaurant Event Space', price: '₦80,000', note: 'Intimate dining occasions, receptions and hosted get-togethers.', detail: 'Bring people together around the table in the hotel’s restaurant setting.', image: 'https://aryhills.com/images/hotel/cards/aryhills-restaurant-01-card.jpg', label: 'FOOD & GATHERING' },
+  { title: 'Boardroom', price: '₦75,000', note: 'A private setting for focused meetings and business conversations.', detail: 'A dedicated meeting environment for presentations, planning sessions and team discussions.', image: 'https://aryhills.com/images/hotel/cards/aryhills-board-room-01-card.jpg', label: 'MEETINGS & BUSINESS' },
 ];
 
 const localDate = () => { const date = new Date(); const year = date.getFullYear(); const month = String(date.getMonth() + 1).padStart(2, '0'); const day = String(date.getDate()).padStart(2, '0'); return `${year}-${month}-${day}`; };
@@ -53,6 +54,8 @@ export default function App() {
   }, [selectedRoom]);
   useEffect(() => {
     if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const closeOnEscape = (event) => {
       if (event.key === 'Escape') setMenuOpen(false);
     };
@@ -62,6 +65,7 @@ export default function App() {
     window.addEventListener('keydown', closeOnEscape);
     window.addEventListener('resize', closeOnDesktop);
     return () => {
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', closeOnEscape);
       window.removeEventListener('resize', closeOnDesktop);
     };
@@ -158,7 +162,7 @@ export default function App() {
       <a className="wordmark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a>
       <nav>{nav.map(([label, id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}</nav>
       <button className="nav-book" onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={15}/></button>
-      <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation" aria-expanded={menuOpen} aria-controls="mobile-navigation">{menuOpen ? <X/> : <Menu/>}</button>
+      <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-navigation">{menuOpen ? <X/> : <Menu/>}</button>
     </header>
     {menuOpen && <nav className="mobile-menu" id="mobile-navigation" aria-label="Mobile navigation">{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}<ArrowUpRight size={16}/></button>)}<button onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={16}/></button></nav>}
 
@@ -219,7 +223,7 @@ export default function App() {
 
     <section className="spaces section-pad" id="spaces">
       <Reveal><div className="section-heading"><div><div className="eyebrow"><span/> MADE FOR MOMENTS</div><h2>Gather well.<br/><em>Celebrate fully.</em></h2></div><p>From meaningful meetings to celebrations worth remembering, find a space that brings people together.</p></div></Reveal>
-      <div className="venue-list">{venues.map((venue, i) => <Reveal key={venue.title} className="venue-row"><span className="venue-number">0{i+1}</span><div><h3>{venue.title}</h3><p>{venue.note}</p></div><strong>From {venue.price}</strong><button onClick={() => openEnquiry('event', '', venue.title)}><ArrowUpRight/></button></Reveal>)}</div>
+      <div className="venue-showcase">{venues.map((venue, i) => <Reveal key={venue.title} delay={i * .08} className={`venue-card venue-card-${i + 1}`}><div className="venue-card-image"><img src={venue.image} alt={venue.title + ' at Aryhills'} loading="lazy" decoding="async"/><span className="venue-card-index">0{i + 1} / 04</span><span className="venue-card-label">{venue.label}</span><span className="venue-card-image-shade"/></div><div className="venue-card-copy"><div className="venue-card-topline"><span>EVENTS AT ARYHILLS</span><strong>FROM {venue.price}</strong></div><h3>{venue.title}</h3><p>{venue.detail}</p><div className="venue-card-bottom"><span>{venue.note}</span><button type="button" onClick={() => openEnquiry('event', '', venue.title)}>Enquire about this space <ArrowUpRight size={15}/></button></div></div></Reveal>)}</div>
     </section>
 
     <section className="final-cta"><div className="cta-orb"/><Reveal><div className="eyebrow light"><span/> YOUR PLACE ON THE HILL</div><h2>Whenever you're<br/><em>ready to unwind.</em></h2><p>We'll take care of the welcome. You take care of the moment.</p><button className="cta-button" onClick={() => scrollTo('#booking')}>Make a reservation <ArrowUpRight size={16}/></button></Reveal></section>
@@ -233,7 +237,7 @@ export default function App() {
           <div className="eyebrow"><span/> YOUR SPACE AT ARYHILLS</div>
           <h2 id="room-detail-title">{selectedRoom.name}</h2>
           <p>{selectedRoom.detail}</p>
-          <div className="room-detail-facts"><span><BedDouble size={16}/>{selectedRoom.size}</span><span><Check size={16}/>Breakfast included</span><span><Waves size={16}/>Pool access</span></div>
+          <div className="room-detail-facts"><span><BedDouble size={16}/>{selectedRoom.size}</span><span><Check size={16}/>Amenities confirmed by the hotel</span><span><Waves size={16}/>Ask about available facilities</span></div>
           <div className="room-detail-rate"><div><strong>{selectedRoom.price}</strong><small>Indicative rate / night</small></div><button className="booking-submit" onClick={() => { const roomName = selectedRoom.name; setSelectedRoom(null); openEnquiry('room', roomName); }}>Enquire about this room <ArrowUpRight size={16}/></button></div>
           <small className="room-detail-disclaimer">Rates and availability are confirmed directly by the Aryhills team. This enquiry does not confirm a reservation.</small>
         </div>
