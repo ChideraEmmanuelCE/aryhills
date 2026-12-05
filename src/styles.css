@@ -1556,3 +1556,24 @@ img{filter:saturate(.84) contrast(.96) brightness(.98)}
 @media(max-width:900px){.booking-command{grid-template-columns:1fr;margin-top:-28px;padding:34px 5%}.booking-command-intro p{max-width:520px}.booking-command .booking-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.booking-command-foot{flex-wrap:wrap}.venue-showcase{gap:18px}.venue-card-image{height:240px}}
 @media(max-width:640px){.nav-wrap{height:72px}.hero{height:720px;min-height:650px}.hero-copy{left:7%;right:7%;top:23%}.hero h1{font-size:clamp(58px,15vw,86px);line-height:.94}.hero-copy>p{font-size:11px;max-width:310px}.booking-command{width:100%;margin:0;padding:35px 7%;box-shadow:0 18px 40px rgba(22,35,43,.12)}.booking-command-intro h2{font-size:42px}.booking-command .booking-fields{grid-template-columns:1fr 1fr;gap:20px 13px}.booking-command .booking-fields label>div{gap:6px}.booking-command .booking-fields input,.booking-command .booking-fields select{font-size:9px}.booking-command .booking-fields .booking-submit{grid-column:1/-1;width:100%;justify-content:space-between}.booking-command-foot{font-size:6px;line-height:1.8;gap:7px}.section-pad{padding:82px 7%}.intro-photo{height:330px}.room-grid{gap:16px}.room-image{height:275px}.venue-showcase{grid-template-columns:1fr}.venue-card-image{height:250px}.venue-card-copy{padding:20px}.venue-card-copy h3{font-size:27px}.concierge-launcher{right:13px;bottom:13px;min-width:0;padding:10px 12px;gap:9px}.concierge-launcher-icon{width:34px;height:34px}.concierge-launcher b{font-size:9px}.concierge-launcher small{font-size:7px}.concierge-panel{right:10px;bottom:75px;width:calc(100vw - 20px);height:min(640px,calc(100dvh - 95px))}.concierge-foot{font-size:6px}.concierge-quick-actions button{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.concierge-launcher{transition:none}}
+
+/* Stronger art direction: architectural split-frame hero and asymmetric room editorial */
+.hero{height:min(850px,82vw);min-height:650px;background:#172630}
+.hero::before{content:"";position:absolute;inset:0 48% 0 0;background:#172630;z-index:1}
+.hero-image{z-index:0;clip-path:polygon(43% 0,100% 0,100% 100%,43% 100%);background-position:58% 50%;filter:blur(.25px) saturate(.74) contrast(.94) brightness(.82)}
+.hero-shade{z-index:2;background:linear-gradient(90deg,#172630 0%,#172630 39%,rgba(23,38,48,.92) 43%,rgba(23,38,48,.08) 70%,rgba(23,38,48,.12) 100%)}
+.hero-copy{left:8.5%;top:21%;width:43%;max-width:610px}
+.hero h1{font-size:clamp(65px,7.6vw,112px);line-height:.94}
+.hero h1 em{display:block;max-width:640px}
+.hero-caption{left:8.5%;bottom:42px}
+.hero-index{right:5%;bottom:42px}
+.room-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:42px 22px}
+.room-card{grid-column:span 3}
+.room-card:nth-child(1),.room-card:nth-child(2){grid-column:span 6}
+.room-card:nth-child(1) .room-image,.room-card:nth-child(2) .room-image{height:440px}
+.room-card:nth-child(3),.room-card:nth-child(4),.room-card:nth-child(5){grid-column:span 4}
+.room-card:nth-child(n+6) .room-image{height:270px}
+.room-image,.intro-photo,.venue-card-image,.gallery-card,.gallery-image,.guest-hub-side-image{box-shadow:0 25px 65px rgba(19,34,43,.15)}
+.room-image img,.intro-photo img,.interlude>img,.venue-card-image img,.gallery-card img,.gallery-image img,.guest-hub-side-image img{filter:blur(.22px) saturate(.76) contrast(.95) brightness(.96)}
+@media(max-width:900px){.hero::before{inset:0 40% 0 0}.hero-image{clip-path:polygon(34% 0,100% 0,100% 100%,34% 100%)}.hero-copy{left:7%;width:50%}.room-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:30px 16px}.room-card,.room-card:nth-child(n){grid-column:span 3}.room-card:nth-child(1),.room-card:nth-child(2){grid-column:span 3}.room-card:nth-child(1) .room-image,.room-card:nth-child(2) .room-image{height:340px}}
+@media(max-width:640px){.hero{height:730px;min-height:670px}.hero::before{inset:0 0 0 0;background:linear-gradient(90deg,rgba(18,34,44,.94),rgba(18,34,44,.62) 65%,rgba(18,34,44,.3))}.hero-image{clip-path:none;inset:0;background-position:62% center;opacity:.8}.hero-shade{background:linear-gradient(90deg,rgba(18,34,44,.62),rgba(18,34,44,.18)),linear-gradient(0deg,rgba(18,34,44,.55),transparent 55%)}.hero-copy{left:7%;right:7%;width:auto;top:24%}.hero h1{font-size:clamp(58px,14vw,82px)}.hero-caption{left:7%;bottom:34px}.hero-index{right:7%;bottom:34px}.room-grid{display:flex;gap:16px}.room-card:nth-child(1) .room-image,.room-card:nth-child(2) .room-image,.room-card:nth-child(n+6) .room-image{height:275px}}
