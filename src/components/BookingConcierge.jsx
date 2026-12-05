@@ -78,7 +78,8 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  };
  const proceed=()=>{
    setError('');
-   if(!room){setError('Choose a room preference before continuing.');return;}
+   if(!room){setError(tr('chooseRoom'));return;}
+   if(availability?.inventory_configured&&selectedRoomIds.length!==Number(roomCount)){setError(chatLanguage==='es'?'Selecciona exactamente '+roomCount+' habitaciones.':chatLanguage==='fr'?'Sélectionnez exactement '+roomCount+' chambres.':chatLanguage==='ar'?'يرجى اختيار '+roomCount+' غرف بالضبط.':'Select exactly '+roomCount+' individual rooms.');return;}
    const live=(availability?.room_types||[]).find(item=>item.name===room);
    if(availability?.inventory_configured&&(!live||Number(live.available_rooms)<Number(roomCount))){setError('The live inventory does not show enough rooms in that category. Choose another category or try different dates.');return;}
    add('Good choice. I have your dates, guest count and room preference. Please share the contact details for the reservation request.');
@@ -88,9 +89,9 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    setError('');
    if(!contactName.trim()||!contactPhone.trim()){setError('Please enter your name and phone number so the hotel can contact you.');return;}
    setSubmitting(true);
-   const detail=['RESERVATION REQUEST VIA ARI ASSIST','Arrival: '+checkIn,'Departure: '+checkOut,'Nights: '+nightsBetween(checkIn,checkOut),'Rooms requested: '+roomCount,'Guests: '+guests,'Room preference: '+room,'Inventory check: '+(availability?.inventory_configured?'Live inventory checked; subject to final hotel confirmation':'Inventory not configured; manual confirmation required')].join('\n');
+   const detail=['RESERVATION REQUEST VIA ARI ASSIST','Arrival: '+checkIn,'Departure: '+checkOut,'Nights: '+nightsBetween(checkIn,checkOut),'Rooms requested: '+roomCount,'Guests: '+guests,'Room preference: '+room,'Requested room numbers: '+(availability?.inventory_configured?selectedRoomIds.map(id=>(availability.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean).join(', '):'Not assigned; hotel confirmation required'),'Inventory check: '+(availability?.inventory_configured?'Live inventory checked; subject to final hotel confirmation':'Inventory not configured; manual confirmation required')].join('\n');
    try{
-     await onBook?.({checkIn,checkOut,roomType:room,guests:Number(guests),roomCount:Number(roomCount),message:detail,contactName:contactName.trim(),contactPhone:contactPhone.trim(),contactEmail:contactEmail.trim()});
+     await onBook?.({checkIn,checkOut,roomType:room,roomIds:selectedRoomIds,roomNumbers:selectedRoomIds.map(id=>(availability?.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean),guests:Number(guests),roomCount:Number(roomCount),message:detail,contactName:contactName.trim(),contactPhone:contactPhone.trim(),contactEmail:contactEmail.trim()});
      setStep('sent');add('Your reservation request has been sent to Aryhills. The hotel team will contact you to confirm availability, final rates and payment instructions. {tr("notConfirmed")}');
    }catch(e){setError(e.message||'I could not send your request. Please check your details and try again.');}
    finally{setSubmitting(false);}
