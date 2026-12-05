@@ -503,3 +503,42 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .room-card:hover, .experience-card:hover { transform: none; }
   .room-card:hover .room-image img { transform: none; filter: none; }
 }
+
+
+/* Guest enquiry: contained scrolling and small-screen keyboard safety */
+.enquiry-backdrop {
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.enquiry-dialog {
+  width: min(100%, 620px);
+  max-height: min(90svh, 900px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+}
+.enquiry-dialog input,
+.enquiry-dialog select,
+.enquiry-dialog textarea { min-width: 0; }
+.enquiry-close:disabled { opacity: .45; cursor: not-allowed; }
+.enquiry-submit:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 640px) {
+  .enquiry-backdrop {
+    align-items: flex-end;
+    padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+  }
+  .enquiry-dialog {
+    width: 100%;
+    max-height: calc(100svh - 16px);
+    padding: 28px 22px 24px;
+    border-radius: 12px 12px 8px 8px;
+  }
+  .enquiry-dialog h2 { max-width: 90%; }
+  .enquiry-form { gap: 13px; }
+  .enquiry-form-row { gap: 12px; }
+  .enquiry-form input,
+  .enquiry-form select { min-height: 44px; font-size: 16px; }
+  .enquiry-form textarea { min-height: 96px; font-size: 16px; }
+  .enquiry-submit { min-height: 48px; }
+}
