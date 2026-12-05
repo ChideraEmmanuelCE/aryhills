@@ -914,3 +914,12 @@ main::after{content:"";position:fixed;inset:0;z-index:120;pointer-events:none;op
  .venue-card-3 .venue-card-copy{padding:22px 20px 23px}
  .venue-card-3 .venue-card-copy h3{font-size:27px}
 }
+
+
+/* Reservation request detail refinements */
+.booking-estimate{display:grid;gap:7px;padding:16px 18px;background:#ebe8de;border-left:2px solid #9b835c;margin:2px 0 4px}
+.booking-estimate>span{font-size:8px;letter-spacing:.16em;color:#887653}
+.booking-estimate>strong{font:500 25px/1.15 'Playfair Display',serif;color:#2d4033}
+.booking-estimate>small{font-size:10px;line-height:1.65;color:#73766b}
+.enquiry-request-details{display:block;white-space:pre-line;min-width:210px;max-width:340px;line-height:1.6;color:#62675d;font-size:10px}
+@media(max-width:560px){.booking-estimate{padding:14px}.booking-estimate>strong{font-size:22px}}
