@@ -3,8 +3,8 @@ import {ArrowRight,CalendarDays,CheckCircle2,ConciergeBell,Utensils,Building2,St
 const endpoint=import.meta.env.VITE_SUPABASE_URL+'/functions/v1/guest-portal';
 const money=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(n||0));
 async function callPortal(body){const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:import.meta.env.VITE_SUPABASE_ANON_KEY},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Guest service is unavailable.');return d;}
-export default function GuestExperienceHub({onEnquire,onBook}){
- const [tab,setTab]=useState('stay'),[dates,setDates]=useState({in:'',out:''}),[available,setAvailable]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+export default function GuestExperienceHub({onEnquire,onBook,initialCheckIn='',initialCheckOut=''}){
+ const [tab,setTab]=useState('stay'),[dates,setDates]=useState({in:initialCheckIn,out:initialCheckOut}),[available,setAvailable]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [lookup,setLookup]=useState({reference:'',phone:''}),[booking,setBooking]=useState(null),[lookupError,setLookupError]=useState('');
  const [review,setReview]=useState({reference:'',phone:'',rating:'5',text:''}),[reviewSent,setReviewSent]=useState(false);
  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Lagos'});
