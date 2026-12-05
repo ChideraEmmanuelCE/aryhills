@@ -62,7 +62,7 @@ export function ariIntent(text,language="en"){
 export function ariText(language,key){return copy[language]?.[key]||copy.en[key]||key}
 export function ariCount(text,language="en"){
  const raw=text.toLocaleLowerCase();
- const nouns={en:"rooms?",es:"habitaciones?",fr:"chambres?",pt:"quartos?",de:"zimmern?",yo:"yàrá",ha:"ɗaki|ɗakuna",ig:"ọnụ\\s*ụlọ|ụlọ"};
+ const nouns={ar:"غرف|غرفة",en:"rooms?",es:"habitaciones?",fr:"chambres?",pt:"quartos?",de:"zimmern?",yo:"yàrá",ha:"ɗaki|ɗakuna",ig:"ọnụ\\s*ụlọ|ụlọ"};
  const roomNoun=nouns[language]||"rooms?";
  const numeric=raw.match(new RegExp("(?:^|\\s)([0-9٠-٩۰-۹]{1,2})\\s*(?:"+roomNoun+")","i"));
  if(numeric){
