@@ -33,46 +33,30 @@ const venues = [
 const localDate = () => { const date = new Date(); const year = date.getFullYear(); const month = String(date.getMonth() + 1).padStart(2, '0'); const day = String(date.getDate()).padStart(2, '0'); return `${year}-${month}-${day}`; };
 const countNights = (start, end) => start && end && end > start ? Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000) : 0;
 const countries = [
-  {code:'NG',name:'Nigeria',currency:'NGN',locale:'en-NG',language:'en'},
-  {code:'US',name:'United States',currency:'USD',locale:'en-US',language:'en'},
-  {code:'GB',name:'United Kingdom',currency:'GBP',locale:'en-GB',language:'en'},
-  {code:'DE',name:'Germany',currency:'EUR',locale:'de-DE',language:'de'},
-  {code:'ES',name:'Spain',currency:'EUR',locale:'es-ES',language:'es'},
-  {code:'FR',name:'France',currency:'EUR',locale:'fr-FR',language:'fr'},
-  {code:'PT',name:'Portugal',currency:'EUR',locale:'pt-PT',language:'pt'},
-  {code:'IT',name:'Italy',currency:'EUR',locale:'it-IT',language:'it'},
-  {code:'NL',name:'Netherlands',currency:'EUR',locale:'nl-NL',language:'nl'},
-  {code:'IE',name:'Ireland',currency:'EUR',locale:'en-IE',language:'en'},
-  {code:'AT',name:'Austria',currency:'EUR',locale:'de-AT',language:'de'},
-  {code:'BE',name:'Belgium',currency:'EUR',locale:'fr-BE',language:'fr'},
-  {code:'FI',name:'Finland',currency:'EUR',locale:'fi-FI',language:'en'},
-  {code:'GR',name:'Greece',currency:'EUR',locale:'el-GR',language:'en'},
-  {code:'CY',name:'Cyprus',currency:'EUR',locale:'el-CY',language:'en'},
-  {code:'LU',name:'Luxembourg',currency:'EUR',locale:'fr-LU',language:'fr'},
-  {code:'MT',name:'Malta',currency:'EUR',locale:'en-MT',language:'en'},
-  {code:'CA',name:'Canada',currency:'CAD',locale:'en-CA',language:'en'},
-  {code:'AU',name:'Australia',currency:'AUD',locale:'en-AU',language:'en'},
-  {code:'NZ',name:'New Zealand',currency:'NZD',locale:'en-NZ',language:'en'},
-  {code:'GH',name:'Ghana',currency:'GHS',locale:'en-GH',language:'en'},
-  {code:'KE',name:'Kenya',currency:'KES',locale:'sw-KE',language:'sw'},
-  {code:'ZA',name:'South Africa',currency:'ZAR',locale:'en-ZA',language:'en'},
-  {code:'AE',name:'United Arab Emirates',currency:'AED',locale:'ar-AE',language:'ar'},
-  {code:'SA',name:'Saudi Arabia',currency:'SAR',locale:'ar-SA',language:'ar'},
-  {code:'IN',name:'India',currency:'INR',locale:'hi-IN',language:'hi'},
-  {code:'CN',name:'China',currency:'CNY',locale:'zh-CN',language:'zh'},
-  {code:'JP',name:'Japan',currency:'JPY',locale:'ja-JP',language:'ja'},
-  {code:'KR',name:'South Korea',currency:'KRW',locale:'ko-KR',language:'ko'},
-  {code:'TR',name:'Türkiye',currency:'TRY',locale:'tr-TR',language:'tr'},
-  {code:'RU',name:'Russia',currency:'RUB',locale:'ru-RU',language:'ru'},
-  {code:'BR',name:'Brazil',currency:'BRL',locale:'pt-BR',language:'pt'},
-  {code:'MX',name:'Mexico',currency:'MXN',locale:'es-MX',language:'es'},
-  {code:'AR',name:'Argentina',currency:'ARS',locale:'es-AR',language:'es'},
-  {code:'CH',name:'Switzerland',currency:'CHF',locale:'de-CH',language:'de'},
-  {code:'SE',name:'Sweden',currency:'SEK',locale:'sv-SE',language:'en'},
-  {code:'NO',name:'Norway',currency:'NOK',locale:'nb-NO',language:'en'},
-  {code:'DK',name:'Denmark',currency:'DKK',locale:'da-DK',language:'en'},
-  {code:'PL',name:'Poland',currency:'PLN',locale:'pl-PL',language:'en'},
-  {code:'EG',name:'Egypt',currency:'EGP',locale:'ar-EG',language:'ar'}
+  {code:'NG',name:'Nigeria',currency:'NGN',locale:'en-NG',languages:['en','yo','ha','ig'],defaultLanguage:'en'},
+  {code:'GB',name:'United Kingdom',currency:'GBP',locale:'en-GB',languages:['en'],defaultLanguage:'en'},
+  {code:'US',name:'United States',currency:'USD',locale:'en-US',languages:['en','es'],defaultLanguage:'en'},
+  {code:'DE',name:'Germany',currency:'EUR',locale:'de-DE',languages:['de','en','tr'],defaultLanguage:'de'},
+  {code:'ES',name:'Spain',currency:'EUR',locale:'es-ES',languages:['es','ca','gl','eu','en'],defaultLanguage:'es'},
+  {code:'FR',name:'France',currency:'EUR',locale:'fr-FR',languages:['fr','en','ar'],defaultLanguage:'fr'},
+  {code:'CA',name:'Canada',currency:'CAD',locale:'en-CA',languages:['en','fr'],defaultLanguage:'en'},
+  {code:'AE',name:'United Arab Emirates',currency:'AED',locale:'ar-AE',languages:['ar','en'],defaultLanguage:'ar'},
+  {code:'SA',name:'Saudi Arabia',currency:'SAR',locale:'ar-SA',languages:['ar','en'],defaultLanguage:'ar'},
+  {code:'GH',name:'Ghana',currency:'GHS',locale:'en-GH',languages:['en'],defaultLanguage:'en'},
+  {code:'KE',name:'Kenya',currency:'KES',locale:'sw-KE',languages:['sw','en'],defaultLanguage:'sw'},
+  {code:'ZA',name:'South Africa',currency:'ZAR',locale:'en-ZA',languages:['en'],defaultLanguage:'en'},
+  {code:'IT',name:'Italy',currency:'EUR',locale:'it-IT',languages:['it','en'],defaultLanguage:'it'},
+  {code:'NL',name:'Netherlands',currency:'EUR',locale:'nl-NL',languages:['nl','en'],defaultLanguage:'nl'},
+  {code:'PT',name:'Portugal',currency:'EUR',locale:'pt-PT',languages:['pt','en'],defaultLanguage:'pt'},
+  {code:'IN',name:'India',currency:'INR',locale:'hi-IN',languages:['hi','en'],defaultLanguage:'hi'},
+  {code:'CN',name:'China',currency:'CNY',locale:'zh-CN',languages:['zh','en'],defaultLanguage:'zh'},
+  {code:'JP',name:'Japan',currency:'JPY',locale:'ja-JP',languages:['ja','en'],defaultLanguage:'ja'},
+  {code:'CH',name:'Switzerland',currency:'CHF',locale:'de-CH',languages:['de','fr','it','en'],defaultLanguage:'de'},
+  {code:'AU',name:'Australia',currency:'AUD',locale:'en-AU',languages:['en'],defaultLanguage:'en'},
+  {code:'IE',name:'Ireland',currency:'EUR',locale:'en-IE',languages:['en'],defaultLanguage:'en'},
+  {code:'QA',name:'Qatar',currency:'QAR',locale:'ar-QA',languages:['ar','en'],defaultLanguage:'ar'},
+  {code:'BR',name:'Brazil',currency:'BRL',locale:'pt-BR',languages:['pt','en'],defaultLanguage:'pt'},
+  {code:'MX',name:'Mexico',currency:'MXN',locale:'es-MX',languages:['es','en'],defaultLanguage:'es'}
 ];
 const formatPrice = (amount, currency, locale, rates) => {
   const rate = currency === 'NGN' ? 1 : rates?.[currency];
@@ -103,6 +87,8 @@ function HotelSite() {
   const [showLocaleSetup, setShowLocaleSetup] = useState(() => { try { return !localStorage.getItem('aryhills-country'); } catch { return true; } });
   const [currencyRates, setCurrencyRates] = useState(null);
   const selectedCountry = countries.find(country => country.code === countryCode) || countries[0];
+  const countryLanguages = languages.filter(language => selectedCountry.languages.includes(language.code));
+  const updateCountry = value => { const next = countries.find(country => country.code === value); if (!next) return; saveCountry(value); if (!next.languages.includes(code)) setCode(next.defaultLanguage); };
   const currency = selectedCountry.currency;
   const money = amount => formatPrice(amount, currency, selectedCountry.locale, currencyRates);
   const saveCountry = value => { setCountryCode(value); try { localStorage.setItem('aryhills-country', value); } catch {} };
@@ -264,14 +250,14 @@ function HotelSite() {
   const scrollTo = (id) => { document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); setMenuOpen(false); };
 
   return <main>
-    {showLocaleSetup && <div className="locale-setup-backdrop" role="dialog" aria-modal="true" aria-labelledby="locale-setup-title"><div className="locale-setup-panel"><span className="locale-setup-kicker">WELCOME TO ARYHILLS</span><h2 id="locale-setup-title">Make yourself <em>at home.</em></h2><p>Choose your country and preferred language. We’ll remember your settings for your next visit.</p><label>Your country<select value={countryCode} onChange={event => { const next = countries.find(item => item.code === event.target.value); saveCountry(event.target.value); if (next && languages.some(language => language.code === next.language)) setCode(next.language); }}><option value="" disabled>Select your country</option>{countries.map(item => <option key={item.code} value={item.code}>{item.name} · {item.currency}</option>)}</select></label><label>Preferred language<select value={code} onChange={event => setCode(event.target.value)}>{languages.map(item => <option key={item.code} value={item.code}>{item.native}</option>)}</select></label><div className="locale-setup-currency"><span>PRICES DISPLAYED IN</span><strong>{selectedCountry.currency}</strong></div><button disabled={!countryCode} onClick={() => { saveCountry(countryCode); setShowLocaleSetup(false); }}>Continue to Aryhills <ArrowUpRight size={16}/></button></div></div>}
+    {showLocaleSetup && <div className="locale-setup-backdrop" role="dialog" aria-modal="true" aria-labelledby="locale-setup-title"><div className="locale-setup-panel"><div className="locale-setup-topline"><span className="locale-setup-kicker">ARYHILLS · GUEST PREFERENCES</span><span className="locale-setup-step">01 / 02</span></div><h2 id="locale-setup-title">A stay that feels <em>closer.</em></h2><p>Set your location and language. We’ll tailor the experience and display prices in your local currency.</p><div className="locale-choice-block"><span className="locale-choice-number">01</span><label htmlFor="welcome-country">Where are you visiting from?</label><select id="welcome-country" value={countryCode} onChange={event => updateCountry(event.target.value)}><option value="" disabled>Select your country</option>{countries.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}</select></div>{countryCode && <div className="locale-choice-block locale-language-choice"><span className="locale-choice-number">02</span><label htmlFor="welcome-language">Choose your preferred language</label><select id="welcome-language" value={countryLanguages.some(item => item.code === code) ? code : selectedCountry.defaultLanguage} onChange={event => setCode(event.target.value)}>{countryLanguages.map(item => <option key={item.code} value={item.code}>{item.native}</option>)}</select><small className="locale-language-note">Languages available for {selectedCountry.name}</small></div>}<div className="locale-setup-summary"><div><span>COUNTRY</span><strong>{selectedCountry.name}</strong></div><div><span>DISPLAY CURRENCY</span><strong>{selectedCountry.currency}</strong></div></div><button className="locale-continue" disabled={!countryCode} onClick={() => { saveCountry(countryCode); setShowLocaleSetup(false); }}>Continue to Aryhills <ArrowUpRight size={16}/></button><small className="locale-setup-footnote">You can change these preferences anytime in the footer.</small></div></div>}
     <a className="skip-link" href="#main-content">Skip to content</a>
     <motion.div className="scroll-progress" style={{ scaleX: pageProgress }} aria-hidden="true" />
     <div className="announcement"><span>ILESA, OSUN STATE</span><span className="announcement-line" /><span>A HILLTOP RETREAT ABOVE THE EVERYDAY</span><a href="tel:+2348050303270">+234 805 030 3270 <ArrowUpRight size={12}/></a></div>
     <header className="nav-wrap">
       <a className="wordmark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a>
       <nav>{nav.map(([label, id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}</nav>
-      <LanguageSwitcher/><button className="nav-book" onClick={() => scrollTo('#booking')}>{t('reserve')} <ArrowUpRight size={15}/></button>
+      <LanguageSwitcher availableCodes={selectedCountry.languages}/><button className="nav-book" onClick={() => scrollTo('#booking')}>{t('reserve')} <ArrowUpRight size={15}/></button>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-navigation">{menuOpen ? <X/> : <Menu/>}</button>
     </header>
     {menuOpen && <nav className="mobile-menu" id="mobile-navigation" aria-label="Mobile navigation">{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}<ArrowUpRight size={16}/></button>)}<button onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={16}/></button></nav>}
@@ -389,6 +375,6 @@ function HotelSite() {
         </> : <div className="enquiry-success" role="status" aria-live="polite"><div className="enquiry-success-mark" aria-hidden="true"><Check/></div><div className="eyebrow"><span/> {enquiryType === 'room' ? 'RESERVATION REQUEST RECEIVED' : 'ENQUIRY RECEIVED'}</div><h2 id="enquiry-title">{enquiryType === 'room' ? 'Your stay request is with our team.' : 'Thank you. We’ll be in touch.'}</h2><p>{enquiryResult.message}</p><div className="enquiry-reference">REQUEST REFERENCE <strong>{enquiryResult.reference}</strong></div><button className="enquiry-submit" onClick={()=>setEnquiryOpen(false)}>Close</button></div>}
       </section>
     </div>}
-    <footer><div className="footer-main"><a className="wordmark footer-mark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a><p>A quieter kind of hotel.<br/>Perched above it all in Ilesa.</p><div className="footer-contact"><span>FIND US</span><p>Kajola Street, Ilesa,<br/>Osun State, Nigeria</p><a href="tel:+2348050303270">+234 805 030 3270 <ArrowUpRight size={13}/></a></div><div className="footer-links"><span>EXPLORE</span>{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}</div><div className="footer-preferences"><span>YOUR PREFERENCES</span><label>Country<select aria-label="Choose country" value={countryCode} onChange={event => saveCountry(event.target.value)}>{countries.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}</select></label><div className="footer-language"><span>Language</span><LanguageSwitcher/></div><div className="footer-currency"><span>DISPLAY CURRENCY</span><strong>{selectedCountry.currency}</strong></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Aryhills Hotel & Towers</span><span>MADE FOR THE ART OF ARRIVING.</span><a href="https://aryhills.com/policies">Hotel policies <ArrowUpRight size={12}/></a></div></footer>
+    <footer><div className="footer-main"><a className="wordmark footer-mark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a><p>A quieter kind of hotel.<br/>Perched above it all in Ilesa.</p><div className="footer-contact"><span>FIND US</span><p>Kajola Street, Ilesa,<br/>Osun State, Nigeria</p><a href="tel:+2348050303270">+234 805 030 3270 <ArrowUpRight size={13}/></a></div><div className="footer-links"><span>EXPLORE</span>{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}</div><div className="footer-preferences"><div className="footer-preferences-heading"><span>YOUR PREFERENCES</span><small>Make Aryhills feel like home</small></div><label className="footer-select-label">Country<select aria-label="Choose country" value={countryCode || 'NG'} onChange={event => updateCountry(event.target.value)}>{countries.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}</select></label><div className="footer-language"><span>Language</span><LanguageSwitcher availableCodes={selectedCountry.languages}/></div><div className="footer-currency"><span>DISPLAY CURRENCY</span><strong>{selectedCountry.currency}</strong></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Aryhills Hotel & Towers</span><span>MADE FOR THE ART OF ARRIVING.</span><a href="https://aryhills.com/policies">Hotel policies <ArrowUpRight size={12}/></a></div></footer>
   </main>;
 }
