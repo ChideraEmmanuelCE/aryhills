@@ -58,8 +58,8 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const fmt=n=>money?money(n):'₦'+Number(n).toLocaleString('en-NG');
  const add=(text,from='assistant')=>setMessages(v=>[...v,{from,text}]);
  useEffect(()=>{if(scrollRef.current)scrollRef.current.scrollTop=scrollRef.current.scrollHeight;},[messages,step,error]);
- const resetBooking=()=>{setStep('dates');setCheckIn('');setCheckOut('');setGuests('2');setRoomCount('1');setRoom('');setSelectedRoomIds([]);setAvailability(null);setError('');add(tr('bookPrompt'));};
- const showRates=()=>{add(tr('rates')+'\n'+roomCatalog.map(([name,rate])=>name+': '+fmt(rate)).join('\n')+'\n'+tr('rateNote'));};
+ const resetBooking=(language=chatLanguage)=>{setStep('dates');setCheckIn('');setCheckOut('');setGuests('2');setRoomCount('1');setRoom('');setSelectedRoomIds([]);setAvailability(null);setError('');add(ariText(language,'bookPrompt'));};
+ const showRates=(language=chatLanguage)=>{add(ariText(language,'rates')+'\n'+roomCatalog.map(([name,rate])=>name+': '+fmt(rate)).join('\n')+'\n'+ariText(language,'rateNote'));};
  const check=async()=>{
    setError('');
    if(!checkIn||!checkOut||checkIn<today()||checkOut<=checkIn){setError(tr('checkDates'));return;}
@@ -79,10 +79,10 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const proceed=()=>{
    setError('');
    if(!room){setError(tr('chooseRoom'));return;}
-   if(availability?.inventory_configured&&selectedRoomIds.length!==Number(roomCount)){setError(chatLanguage==='es'?'Selecciona exactamente '+roomCount+' habitaciones.':chatLanguage==='fr'?'Sélectionnez exactement '+roomCount+' chambres.':chatLanguage==='ar'?'يرجى اختيار '+roomCount+' غرف بالضبط.':'Select exactly '+roomCount+' individual rooms.');return;}
+   if(availability?.inventory_configured&&((availability.room_types||[]).find(item=>item.name===room)?.rooms||[]).length>0&&selectedRoomIds.length!==Number(roomCount)){setError(chatLanguage==='es'?'Selecciona exactamente '+roomCount+' habitaciones.':chatLanguage==='fr'?'Sélectionnez exactement '+roomCount+' chambres.':chatLanguage==='ar'?'يرجى اختيار '+roomCount+' غرف بالضبط.':'Select exactly '+roomCount+' individual rooms.');return;}
    const live=(availability?.room_types||[]).find(item=>item.name===room);
-   if(availability?.inventory_configured&&(!live||Number(live.available_rooms)<Number(roomCount))){setError('The live inventory does not show enough rooms in that category. Choose another category or try different dates.');return;}
-   add('Good choice. I have your dates, guest count and room preference. Please share the contact details for the reservation request.');
+   if(availability?.inventory_configured&&(!live||Number(live.available_rooms)<Number(roomCount))){setError(tr('none'));return;}
+   add(tr('contactPrompt'));
    setStep('contact');
  };
  const submitBooking=async()=>{
@@ -104,11 +104,11 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    const intent=ariIntent(q,lang);
    if(intent==='greeting'){add(ariText(lang,'greeting'));return;}
    if(intent==='book'){
-     const count=ariCount(q,lang);resetBooking();
+     const count=ariCount(q,lang);resetBooking(lang);
      if(count&&count<=5){setRoomCount(String(count));add(ariText(lang,'bookPrompt')+' ('+count+')');}
      return;
    }
-   if(intent==='price'){showRates();return;}
+   if(intent==='price'){showRates(lang);return;}
    const responseKeys={payment:'paymentAnswer',breakfast:'breakfast',pool:'pool',checkin:'checkinAnswer',location:'location',restaurant:'restaurant',facilities:'facilitiesAnswer'};
    if(responseKeys[intent]){add(ariText(lang,responseKeys[intent]));return;}
    if(intent==='thanks'){add(ariText(lang,'thanks'));return;}
