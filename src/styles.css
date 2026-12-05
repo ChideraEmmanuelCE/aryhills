@@ -2427,3 +2427,130 @@ footer {
     line-height: 1.7;
   }
 }
+
+/* FINAL ARYHILLS BRAND SYSTEM — limestone, warm sand, antique gold and terracotta.
+   Intentionally removes the previous blue, navy, green and cold-grey interface tones. */
+:root {
+  color-scheme: light;
+  --paper: #f6f0e7;
+  --ink: #38271d;
+  --muted: #827264;
+  --green: #765238;
+  --deep: #4b3021;
+  --gold: #bd9562;
+  --line: rgba(75,48,33,.18);
+  --aryhills-cream: #f6f0e7;
+  --aryhills-limestone: #e9ddcd;
+  --aryhills-sand: #d7bea0;
+  --aryhills-brown: #765238;
+  --aryhills-walnut: #4b3021;
+  --aryhills-gold: #c5a06b;
+  --aryhills-terracotta: #a85f45;
+}
+html, body, #root { background: var(--aryhills-cream); color: var(--ink); }
+.announcement { background:#4b3021; color:#f6eee3; }
+.nav-wrap { background:rgba(246,240,231,.96); border-color:rgba(75,48,33,.16); }
+.wordmark-symbol { color:#765238; border-color:#bd9562; }
+nav button,.footer-links button { color:#6c5746; }
+nav button:hover,.footer-links button:hover { color:#a85f45; }
+.nav-book,.booking-submit,.admin-primary { background:#765238; color:#fff8ef; }
+.nav-book:hover,.booking-submit:hover,.admin-primary:hover { background:#4b3021; }
+.menu-toggle { color:#765238; }
+.mobile-menu { background:#f6f0e7; }
+.mobile-menu button { color:#38271d; }
+.hero.hero-redesign { background:#4b3021; }
+.hero-redesign .hero-shade { background:linear-gradient(90deg,rgba(43,28,19,.68),rgba(58,38,25,.26) 62%,rgba(58,38,25,.08)),linear-gradient(0deg,rgba(43,28,19,.58),transparent 42%); }
+.hero-redesign h1 em,.hero h1 em { color:#e4c69d; }
+.hero-primary { background:#c5a06b; border-color:#c5a06b; color:#38271d; }
+.hero-primary:hover { background:#d8b889; border-color:#d8b889; }
+.eyebrow span { background:#bd9562; }
+.booking-shell { background:#fffaf3; box-shadow:0 22px 60px rgba(75,48,33,.1); }
+.booking-fields label>span,.booking-fields label>div { color:#897765; }
+.booking-note svg { color:#a85f45; }
+.intro h2 em,.section-heading h2 em { color:#a77b53; }
+.photo-stamp { color:#765238; background:rgba(246,240,231,.94); }
+.experience,.spaces { background:#e9ddcd; }
+.experience-grid,.venue-list { border-color:rgba(75,48,33,.2); }
+.experience-card { border-color:rgba(75,48,33,.16); }
+.experience-icon { color:#765238; border-color:rgba(118,82,56,.35); }
+.experience-card:hover .experience-icon { background:#a85f45; color:#fff8ef; }
+.experience-card>span,.room-meta,.venue-number { color:#987957; }
+.rooms { background:#f6f0e7; }
+.room-image { background:#ddcbb6; }
+.room-count { background:rgba(75,48,33,.82); }
+.room-image button,.venue-row>button { color:#765238; }
+.room-image button:hover,.venue-row>button:hover { background:#c5a06b; }
+.room-price strong { color:#765238; }
+.interlude-overlay { background:linear-gradient(90deg,rgba(43,28,19,.78),rgba(58,38,25,.18) 72%); }
+.final-cta { background:radial-gradient(ellipse at 78% 15%,rgba(197,160,107,.2),transparent 40%),#4b3021; }
+.final-cta h2 em { color:#e4c69d; }
+.cta-button { border-color:rgba(246,230,207,.5); background:rgba(246,230,207,.09); }
+.cta-button:hover { background:rgba(246,230,207,.18); }
+.cta-orb { border-color:rgba(229,198,157,.18); box-shadow:0 0 0 35px rgba(229,198,157,.035),0 0 0 75px rgba(229,198,157,.025); }
+footer { background:#4b3021 !important; color:#f6eee3; }
+.footer-mark .wordmark-symbol { color:#e4c69d; border-color:#c5a06b; }
+.footer-main>p { color:#e0cdb7; }
+.footer-contact>span,.footer-links>span,.footer-preferences-heading>span,.footer-currency>span { color:#d6b88f; }
+.footer-contact p,.footer-links button,.footer-preference-trigger,.footer-preferences,.footer-preferences-heading small,.footer-select-label,.footer-language { color:#f4e8d8; }
+.footer-preference-trigger,.footer-preferences select,.footer-preferences .language-switcher select { background:#62432d; color:#fff8ef; border-color:rgba(229,198,157,.35); }
+.footer-preferences select option { background:#4b3021; color:#fff8ef; }
+.footer-currency { border-color:rgba(229,198,157,.28); }
+.footer-currency strong { color:#fff3e4; }
+.footer-bottom { border-color:rgba(229,198,157,.28); color:#ddc8af; }
+.footer-bottom a { color:#f6eee3; }
+.gallery-section { background:#eee3d5; color:#38271d; }
+.gallery-collection,.gallery-collection-heading { border-color:rgba(75,48,33,.2); }
+.gallery-collection-title h3,.gallery-heading h2 { color:#38271d; }
+.gallery-tile { background:#ddcbb6; }
+.gallery-collection-number,.gallery-collection-kicker { color:#a77b53; }
+.gallery-collection-action button { color:#765238; border-color:#bd9562; }
+.gallery-lightbox { background:rgba(43,28,19,.97); }
+.explore-section { background:#e9ddcd; color:#38271d; }
+.explore-heading h2 { color:#38271d; }
+.explore-heading h2 em { color:#a85f45; }
+.explore-heading>p { color:#786858; }
+.explore-card { background:#d8c3aa; }
+.explore-card-arrow { background:#f6f0e7; color:#765238; }
+.venue-card { background:#f6f0e7; }
+.ari-room-picker-heading>b,.ari-room-option-copy>b { color:#38271d; }
+.ari-room-option { background:#f6f0e7; border-color:rgba(118,82,56,.2); }
+.ari-room-option.selected { border-color:#bd9562; }
+.ari-room-option-image { background:#ddcbb6; }
+.ari-room-option-image span { background:rgba(75,48,33,.84); }
+.ari-room-option-copy>span { color:#a77b53; }
+.ari-room-option-copy>strong { color:#765238; }
+.ari-room-option-select { color:#765238; border-color:rgba(118,82,56,.35); }
+.ari-room-option.selected .ari-room-option-select { background:#765238; border-color:#765238; }
+.ari-room-sort select { background:#f6f0e7; color:#4b3021; border-color:rgba(118,82,56,.28); }
+.ari-room-option-availability { color:#a85f45; }
+.ari-occupancy-note { border-color:#bd9562; background:rgba(197,160,107,.12); color:#765238; }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible { outline-color:#a85f45; }
+
+/* Admin workspace follows the same brand instead of retaining the old green dashboard. */
+.admin-shell { background:#f3ece2; color:#38271d; }
+.admin-sidebar { background:#4b3021; color:#f6eee3; }
+.admin-brand-mark { border-color:#c5a06b; color:#e4c69d; }
+.admin-brand small,.admin-property small,.admin-user small,.help-card p { color:#e0cdb7; }
+.admin-property,.help-card { background:rgba(255,248,239,.08); border-color:rgba(229,198,157,.2); }
+.property-avatar,.user-avatar,.top-avatar { background:#d7bea0; color:#4b3021; }
+.admin-overline { color:#d6b88f; }
+.admin-nav button { color:#eadaca; }
+.admin-nav button.active { background:rgba(255,248,239,.16); color:#fff8ef; }
+.admin-nav button i { background:#c5a06b; color:#38271d; }
+.help-card>svg,.help-card button,.admin-settings { color:#e4c69d; }
+.admin-topbar { background:#fffaf3; border-color:#e3d5c4; }
+.admin-breadcrumb { color:#765f4b; }
+.admin-breadcrumb span { color:#b59b7c; }
+.admin-mobile-toggle { color:#765238; }
+.admin-content { color:#38271d; }
+.admin-kicker { color:#a77b53; }
+.admin-heading h1 { color:#4b3021; }
+.admin-subtitle { color:#827264; }
+.demo-pill { color:#765238; background:#f2e6d6; border-color:#dfc8aa; }
+.demo-pill i { background:#a85f45; }
+.metric-card,.panel-card { background:#fffaf3; border-color:#e7d9c8; box-shadow:0 2px 12px rgba(75,48,33,.05); }
+.metric-top,.metric-card>small { color:#827264; }
+.metric-top i { background:#f0e5d7; color:#765238; }
+.metric-card>strong { color:#4b3021; }
+.demo-notice { background:#f4eadb; border-color:#dfc8aa; color:#765238; }
+input,select,textarea { accent-color:#a85f45; }
