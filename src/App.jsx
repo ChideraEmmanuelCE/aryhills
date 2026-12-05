@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 const AdminAuthGate = lazy(() => import('./components/AdminAuthGate.jsx'));
 const GallerySection = lazy(() => import('./components/GallerySection.jsx'));
 const ExploreSection = lazy(() => import('./components/ExploreSection.jsx'));
@@ -7,6 +7,8 @@ const GuestExperienceHub = lazy(() => import('./components/GuestExperienceHub.js
 const BookingConcierge = lazy(() => import('./components/BookingConcierge.jsx'));
 import { useLanguage, languages } from './i18n.js';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Menu, X, Waves, Trees, Utensils, Sparkles, MapPin, Clock3, Users, BedDouble } from 'lucide-react';
+
+const heroSlides = [{"title":"The Aryhills welcome","label":"A HILLTOP RETREAT","image":"https://aryhills.com/__l5e/assets-v1/ba11e418-8502-4178-bc4d-6223ed23e5e2/aryhills-hotel-exterior-03.jpg"},{"title":"Pool & gardens","label":"SLOW AFTERNOONS","image":"https://aryhills.com/images/hotel/cards/aryhills-pool-01-card.jpg"},{"title":"Restaurant","label":"A PLACE AT THE TABLE","image":"https://aryhills.com/images/hotel/cards/aryhills-restaurant-01-card.jpg"},{"title":"Lounge & bar","label":"EVENINGS AT ARYHILLS","image":"https://aryhills.com/images/hotel/cards/aryhills-bar-01-card.jpg"},{"title":"Rooms & suites","label":"REST, REFINED","image":"https://aryhills.com/images/hotel/cards/aryhills-luxury-ambassadorial-suite-01-card.jpg"}];
 
 const rooms = [
   { name: 'Standard Room', tier: 'CLASSIC ROOMS', price: '₦32,750', detail: 'A refined classic room with complimentary breakfast, calm interiors and pool access.', image: 'https://aryhills.com/images/hotel/cards/aryhills-standard-room-01-card.jpg', size: 'Queen bed · Sleeps 2' },
@@ -189,6 +191,12 @@ function HotelSite() {
     };
   }, [menuOpen]);
   const heroRef = useRef(null);
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+  useEffect(() => {
+    if (reduceMotion) return;
+    const timer = window.setInterval(() => setHeroSlideIndex(index => (index + 1) % heroSlides.length), 6200);
+    return () => window.clearInterval(timer);
+  }, [reduceMotion]);
   const reduceMotion = useReducedMotion();
   const { scrollYProgress: pageProgress } = useScroll();
   const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
@@ -314,7 +322,12 @@ function HotelSite() {
     {menuOpen && <nav className="mobile-menu" id="mobile-navigation" aria-label="Mobile navigation">{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}<ArrowUpRight size={16}/></button>)}<button onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={16}/></button></nav>}
 
     <section className="hero hero-redesign" id="main-content" tabIndex="-1" ref={heroRef}>
-      <motion.div className="hero-image" style={{ y: heroParallax, scale: heroScale }} />
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={heroSlideIndex} className="hero-image" role="img" aria-label={heroSlides[heroSlideIndex].title}
+          style={{ y: heroParallax, scale: heroScale, backgroundImage: `url("${heroSlides[heroSlideIndex].image}")` }}
+          initial={{ opacity: 0, scale: 1.035 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+          transition={{ opacity: { duration: 1.1 }, scale: { duration: 7, ease: "linear" } }} />
+      </AnimatePresence>
       <div className="hero-shade" />
       <div className="hero-topline">
         <span className="hero-location"><MapPin size={13}/> ILESA, OSUN STATE · NIGERIA</span>
@@ -332,12 +345,14 @@ function HotelSite() {
           <button className="hero-secondary" onClick={() => scrollTo('#rooms')}>Discover the rooms <ArrowDown size={15}/></button>
         </motion.div>
       </div>
-      <motion.aside className="hero-feature-card" initial={{ opacity: 0, y: 26, rotate: 1.5 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: .9, duration: 1, ease: [.19, 1, .22, 1] }}>
-        <div className="hero-feature-image"><img src="https://aryhills.com/__l5e/assets-v1/7783ecc4-c6ae-47aa-90df-c11fdd5dc4e0/aryhills-common-area-02.jpg" alt="The warm, contemporary lounge at Aryhills" fetchPriority="high"/></div>
-        <div className="hero-feature-caption"><span>THE ARYHILLS FEELING</span><strong>Room to breathe.<br/><em>Space to belong.</em></strong></div>
-        <span className="hero-feature-number">01 <i/> 04</span>
-      </motion.aside>
-      <div className="hero-bottomline"><span><i/> MADE FOR THE MOMENTS THAT MATTER</span><span>HILLTOP CALM · THOUGHTFUL COMFORT</span></div>
+
+      <div className="hero-bottomline">
+        <span><i/> MADE FOR THE MOMENTS THAT MATTER</span>
+        <div className="hero-slide-controls" aria-label="Choose a hotel scene">
+          <span>{String(heroSlideIndex + 1).padStart(2,'0')} / {String(heroSlides.length).padStart(2,'0')}</span>
+          {heroSlides.map((slide,index)=><button key={slide.title} type="button" className={index===heroSlideIndex?'active':''} onClick={()=>setHeroSlideIndex(index)} aria-label={`Show ${slide.title}`} aria-pressed={index===heroSlideIndex}/>)}
+        </div>
+      </div>
     </section>
 
     <motion.section className="booking-shell booking-command" id="booking" initial={{ opacity: 0, y: 34 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.16 }} transition={{ duration: 0.9, ease: [.19, 1, .22, 1] }}>
