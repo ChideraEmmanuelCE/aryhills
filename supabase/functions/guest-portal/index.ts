@@ -39,7 +39,7 @@ Deno.serve(async req=>{
    const result=types.data.map(t=>{
     const available=availableRooms.filter(r=>r.room_type_id===t.id);
     const pendingType=(unassigned.data||[]).filter(r=>r.room_type_id===t.id).length;
-    return {id:t.id,name:t.name,rate:t.base_rate,available_rooms:Math.max(0,available.length-pendingType),rooms:available};
+    return {id:t.id,name:t.name,rate:t.base_rate,available_rooms:Math.max(0,available.length-pendingType),rooms:pendingType===0?available:[],room_assignment_pending:pendingType>0};
    });
    return reply({inventory_configured:true,room_types:result,available_rooms:availableRooms},200,origin);
   }
