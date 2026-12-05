@@ -13,7 +13,7 @@ export default function AdminDashboard({profile,onSignOut}){
      const session=await getSession();if(!session)throw new Error('Your session has expired. Sign in again.');
      const token=session.access_token;
      const canReadInventoryMovements=inventoryAccess;const [reservationRows,roomRows,roomTypeRows,taskRows,paymentRows,enquiryRows,guestRows,maintenanceRows,inventoryRows,eventRows,eventBookingRows,financeRowsData,movementRows,staffRows]=await Promise.all([
-       financeAccess?selectRows('reservations',{select:'id,confirmation_code,room_id,check_in,check_out,status,total_amount,adults,children,created_at,guest:guests(first_name,last_name),room_type:room_types(name),room:rooms(room_number,room_type:room_types(name))',order:'created_at.desc',limit:'100'},token):Promise.resolve([]),
+       financeAccess?selectRows('reservations',{select:'id,confirmation_code,room_id,check_in,check_out,status,total_amount,adults,children,created_at,guest:guests(first_name,last_name),room_type:room_types(name),room:rooms(room_number,room_type:room_types(name))',order:'created_at.desc',limit:'1000'},token):Promise.resolve([]),
        selectRows('rooms',{select:'id,room_number,floor_label,status,room_type_id,notes,room_type:room_types(name)',order:'room_number.asc',limit:'300'},token),
        selectRows('room_types',{select:'id,name,description,base_rate,max_occupancy,amenities,is_active',order:'name.asc',limit:'100'},token),
        selectRows('housekeeping_tasks',{select:'id,room_id,task_type,status,priority,due_at,assigned_to,room:rooms(room_number)',order:'created_at.desc',limit:'100'},token),
@@ -24,7 +24,7 @@ export default function AdminDashboard({profile,onSignOut}){
        inventoryAccess?selectRows('inventory_items',{select:'id,name,category,quantity,unit,reorder_level,unit_cost,supplier',order:'name.asc',limit:'200'},token):Promise.resolve([]),
        selectRows('events',{select:'id,name,venue,start_at,end_at,capacity,status',order:'start_at.desc',limit:'100'},token),
        financeAccess?selectRows('event_bookings',{select:'id,event_id,contact_name,contact_email,contact_phone,attendee_count,quoted_amount,status,notes,created_at',order:'created_at.desc',limit:'100'},token):Promise.resolve([]),
-       financeAccess?selectRows('payments',{select:'id,reservation_id,amount,currency,method,status,paid_at,provider_reference,created_at,reservation:reservations(confirmation_code,guest:guests(first_name,last_name))',order:'created_at.desc',limit:'300'},token):Promise.resolve([]),
+       financeAccess?selectRows('payments',{select:'id,reservation_id,amount,currency,method,status,paid_at,provider_reference,created_at,reservation:reservations(confirmation_code,guest:guests(first_name,last_name))',order:'created_at.desc',limit:'1000'},token):Promise.resolve([]),
         canReadInventoryMovements?selectRows('inventory_transactions',{select:'id,item_id,quantity_change,reason,reference,created_at,item:inventory_items(name,unit)',order:'created_at.desc',limit:'200'},token):Promise.resolve([]),
         management?selectRows('staff_profiles',{select:'id,full_name,email,role,is_active',is_active:'eq.true',order:'full_name.asc'},token):Promise.resolve([])
      ]);
