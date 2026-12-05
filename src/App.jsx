@@ -194,6 +194,13 @@ function HotelSite() {
   const reduceMotion = useReducedMotion();
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
   useEffect(() => {
+    heroSlides.forEach(({ image }) => {
+      const preload = new window.Image();
+      preload.decoding = 'async';
+      preload.src = image;
+    });
+  }, []);
+  useEffect(() => {
     if (reduceMotion) return;
     const timer = window.setInterval(() => setHeroSlideIndex(index => (index + 1) % heroSlides.length), 6200);
     return () => window.clearInterval(timer);
