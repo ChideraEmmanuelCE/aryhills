@@ -7,15 +7,33 @@ import { ariIntent, ariText, ariCount, detectAriLanguage, ariLanguages } from '.
 const endpoint = import.meta.env.VITE_SUPABASE_URL + '/functions/v1/guest-portal';
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
 const roomCatalog = [
-  ['Standard Room',32750],['Classic Deluxe Room',37250],['Classic Executive Room',41500],
-  ['Classic Private Suite',57500],['Luxury Executive',65000],['Luxury Royal Executive',70000],
-  ['Luxury Apartment',90000],['Luxury Private Suite',120000],['Luxury Ambassadorial Suite',130000],
-  ['Exclusive Deluxe Room',55000],['Tower Studio Apartment',43500],
-  ['Tower Two-Bedroom · Mini Lounge',90000],['Tower Two-Bedroom · Living Room',110000]
+  ['Standard Room',32750,'https://aryhills.com/images/hotel/cards/aryhills-standard-room-01-card.jpg','Rooms & suites'],
+  ['Classic Deluxe Room',37250,'https://aryhills.com/images/hotel/cards/aryhills-deluxe-room-01-card.jpg','Rooms & suites'],
+  ['Classic Executive Room',41500,'https://aryhills.com/images/hotel/cards/aryhills-executive-room-01-card.jpg','Rooms & suites'],
+  ['Classic Private Suite',57500,'https://aryhills.com/images/hotel/cards/aryhills-private-suite-01-card.jpg','Rooms & suites'],
+  ['Luxury Executive',65000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-executive-room-01-card.jpg','Rooms & suites'],
+  ['Luxury Royal Executive',70000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-royal-executive-suite-01-card.jpg','Rooms & suites'],
+  ['Luxury Apartment',90000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-apartment-01-card.jpg','Rooms & suites'],
+  ['Luxury Private Suite',120000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-private-suite-01-card.jpg','Rooms & suites'],
+  ['Luxury Ambassadorial Suite',130000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-ambassadorial-suite-01-card.jpg','Rooms & suites'],
+  ['Exclusive Deluxe Room',55000,'https://aryhills.com/images/hotel/cards/aryhills-deluxe-suite-01-card.jpg','Rooms & suites'],
+  ['Tower Studio Apartment',43500,'https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-01-card.jpg','Tower apartments'],
+  ['Tower Two-Bedroom · Mini Lounge',90000,'https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-03-card.jpg','Tower apartments'],
+  ['Tower Two-Bedroom · Living Room',110000,'https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-05-card.jpg','Tower apartments']
 ];
 const knowledge = [
   {keys:['check in','check-in','arrival time','check out','check-out','departure time'],a:'Check-in begins at 1:00 PM and check-out is by 12:00 PM. Early check-in is subject to availability.'},
   {keys:['breakfast','morning meal'],a:'Complimentary breakfast for one guest is included with most rooms. Breakfast is served from 7:00 AM to 10:30 AM; exact inclusions are confirmed with your reservation.'},
+  {keys:['how many rooms','number of rooms','room types','types of room','what rooms','show rooms','room options'],a:'Aryhills currently publishes 13 room and apartment categories across Classic, Luxury, Exclusive and Tower collections. I can show the options with their indicative nightly rates and photographs. Live physical-room availability must be confirmed for your dates.'},
+  {keys:['children','child','kids','baby','infant'],a:'Standard room listings show occupancy for up to two adults and no child allocation on the published room details. Please tell reservations the ages and number of children so the team can confirm a suitable room and occupancy.'},
+  {keys:['extra bed','additional bed','cot','crib'],a:'I do not have a verified extra-bed or cot policy. I can pass the request to the reservations team for confirmation.'},
+  {keys:['late checkout','late check-out','early checkin','early check-in'],a:'Check-in begins at 1:00 PM and check-out is by 12:00 PM. Early check-in is subject to availability. Please ask the hotel team to confirm late check-out.'},
+  {keys:['bar','drinks','lounge'],a:'Aryhills lists a lounge and bar for guests, described as a relaxed place to unwind in the evening. Please contact the team for current opening hours and menu prices.'},
+  {keys:['laundry','washing','dry cleaning'],a:'I do not have a verified laundry-service schedule or price list. I can pass your question to the hotel team.'},
+  {keys:['pet','pets','animal'],a:'I do not have a verified pet policy. Please contact the hotel team before travelling with an animal.'},
+  {keys:['airport','transport','pickup','pick up','shuttle','taxi'],a:'I do not have a verified airport-transfer or shuttle schedule. The hotel team can confirm transport options if you share your arrival details.'},
+  {keys:['accessibility','wheelchair','accessible','mobility'],a:'I do not have verified accessibility details for each room or public area. Please tell the reservations team what access support you need before confirming a stay.'},
+  {keys:['deposit','hold a room','hold the room','guarantee','confirmed booking'],a:'Submitting a website or Ari Assist enquiry does not hold a room or confirm a reservation. The hotel team must review availability, confirm the final rate and agree payment arrangements with you.'},
   {keys:['cancel','cancellation','change booking','modify booking','amendment'],a:'Please contact the hotel to cancel or change a reservation. Amendments and reconfirmations should be completed at least one week before arrival.'},
   {keys:['pay','payment','transfer','pos','cash','account number','online payment'],a:'Aryhills does not collect payment online. Payment may be made by bank transfer, POS or cash, at the hotel or as arranged directly with staff. The reservations team provides verified transfer instructions when applicable. Never send money to account details from an unverified message.'},
   {keys:['pool','swimming'],a:'The swimming pool is available to guests from 7:00 AM to 7:00 PM.'},
@@ -130,19 +148,20 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    const intent=ariIntent(q,lang);
    if(intent==='greeting'){add(ariText(lang,'greeting'));return;}
    if(/track|tracking|booking status|reservation status|check my booking|rastrear|estado de reserva|suivi de réservation|تتبع الحجز|حالة الحجز/i.test(q)){setStep('tracking');add((trackCopy[lang]||trackCopy.en).prompt);return;}
-   if(intent==='book'){
+   if(intent==='book'||/\\b(?:i need|i want|looking for|find me|reserve|book|booking)\\b.{0,45}\\b(?:room|suite|apartment|accommodation|stay)\\b/i.test(q)){
      const count=ariCount(q,lang);resetBooking(lang);
      if(count&&count<=5){setRoomCount(String(count));add(ariText(lang,'bookPrompt')+' ('+count+')');}
      return;
    }
    if(intent==='price'){showRates(lang);return;}
+   if(/\\b(?:room types|types of room|show me rooms|room options|available rooms|list rooms)\\b/i.test(q)){showRates(lang);return;}
    const responseKeys={payment:'paymentAnswer',breakfast:'breakfast',pool:'pool',checkin:'checkinAnswer',location:'location',restaurant:'restaurant',facilities:'facilitiesAnswer'};
    if(responseKeys[intent]){add(ariText(lang,responseKeys[intent]));return;}
    if(intent==='thanks'){add(ariText(lang,'thanks'));return;}
    const info=knowledge.find(item=>item.keys.some(key=>clean(q).includes(key)));
    if(info&&lang==='en'){add(info.a);return;}
    if(/room|suite|apartment|habitación|chambre|quarto|zimmer/i.test(q)){
-     add(lang==='es'?'Aryhills ofrece habitaciones Classic, habitaciones y suites Luxury, habitaciones Exclusive y apartamentos Tower. Las tarifas orientativas publicadas oscilan entre ₦32.750 y ₦130.000 por noche.':lang==='fr'?'Aryhills propose des chambres Classic, des chambres et suites Luxury, des chambres Exclusive et des appartements Tower. Les tarifs indicatifs vont de ₦32 750 à ₦130 000 par nuit.':lang==='ar'?'يوفر Aryhills غرف Classic وأجنحة Luxury وغرف Exclusive وشقق Tower. تتراوح الأسعار الإرشادية بين ₦32,750 و₦130,000 لليلة.':'Aryhills offers Classic rooms, Luxury rooms and suites, Exclusive rooms and Tower apartments. Published indicative rates range from ₦32,750 to ₦130,000 per night.');return;
+     add(lang==='es'?'Aryhills ofrece habitaciones Classic, habitaciones y suites Luxury, habitaciones Exclusive y apartamentos Tower. Las tarifas orientativas publicadas oscilan entre ₦32.750 y ₦130.000 por noche.':lang==='fr'?'Aryhills propose des chambres Classic, des chambres et suites Luxury, des chambres Exclusive et des appartements Tower. Les tarifs indicatifs vont de ₦32 750 à ₦130 000 par nuit.':lang==='ar'?'يوفر Aryhills غرف Classic وأجنحة Luxury وغرف Exclusive وشقق Tower. تتراوح الأسعار الإرشادية بين ₦32,750 و₦130,000 لليلة.':'Aryhills publishes 13 room and apartment categories across Classic, Luxury, Exclusive and Tower collections. Indicative rates range from ₦32,750 to ₦130,000 per night.');return;
    }
    setUnanswered(q);add(ariText(lang,'noAnswer'));
  };
@@ -171,10 +190,16 @@ export default function BookingConcierge({onBook,onEnquire,money}){
     </div>}
     {step==='rooms'&&<div className="concierge-form-card">
       <div className="concierge-rate"><b>{formatDate(checkIn)} – {formatDate(checkOut)} · {nightsBetween(checkIn,checkOut)} night(s)</b><small>{roomCount} room(s) · {guests} guest(s)</small></div>
-      {availability?.inventory_configured&&<label>{tr("chooseRoom")}<select value={room} onChange={e=>{setRoom(e.target.value);setSelectedRoomIds([]);}}><option value="">{tr("chooseRoom")}</option>{(availability.room_types||[]).filter(item=>Number(item.available_rooms)>=Number(roomCount)).map(item=><option key={item.id} value={item.name}>{item.name} · {item.available_rooms} available</option>)}</select></label>}
-      {!availability?.inventory_configured&&<label>{tr("roomPreference")}<select value={room} onChange={e=>setRoom(e.target.value)}><option value="">{tr("chooseRoom")}</option><option>Any available room</option>{roomCatalog.map(([name])=><option key={name}>{name}</option>)}</select></label>}
-      {availability?.inventory_configured&&room&&<div className="ari-room-picks"><p>{tr('available')}</p>{((availability.room_types||[]).find(item=>item.name===room)?.rooms||[]).map(item=><label key={item.id}><input type="checkbox" checked={selectedRoomIds.includes(item.id)} disabled={!selectedRoomIds.includes(item.id)&&selectedRoomIds.length>=Number(roomCount)} onChange={e=>setSelectedRoomIds(current=>e.target.checked?[...current,item.id]:current.filter(id=>id!==item.id))}/><span><b>{item.room_number}</b><small>{item.floor_label||room}</small></span></label>)}</div>}
-      {selected&&<div className="concierge-rate"><b>{selected[0]}</b><strong>{fmt(selected[1])}<small> / room / night · indicative</small></strong></div>}
+      <div className="ari-room-picker-heading"><b>{availability?.inventory_configured?'Rooms available for your dates':'Choose a room category'}</b><small>{availability?.inventory_configured?'Only categories with enough live inventory are shown.':'13 published room and apartment categories · indicative rates, subject to hotel confirmation.'}</small></div>
+      <div className="ari-room-options">
+        {roomCatalog.filter(([name])=>!availability?.inventory_configured||Number((availability.room_types||[]).find(item=>item.name===name)?.available_rooms||0)>=Number(roomCount)).map(([name,rate,image,category])=><article key={name} className={'ari-room-option'+(room===name?' selected':'')}>
+          <button type="button" className="ari-room-option-image" onClick={()=>window.dispatchEvent(new CustomEvent('aryhills:open-gallery',{detail:{src:image,category}}))} aria-label={`View ${name} photographs in the gallery`}><img src={image} alt={name} loading="lazy" decoding="async"/><span>VIEW PHOTOS</span></button>
+          <div className="ari-room-option-copy"><span>{category.toUpperCase()}</span><b>{name}</b><strong>{fmt(rate)}<small> / night</small></strong></div>
+          <button type="button" className="ari-room-option-select" onClick={()=>{setRoom(name);setSelectedRoomIds([]);}}>{room===name?'SELECTED':'CHOOSE THIS ROOM'}</button>
+        </article>)}
+      </div>
+      {availability?.inventory_configured&&room&&<div className="ari-room-picks"><p>Select {roomCount} individual room(s) from the live inventory</p>{((availability.room_types||[]).find(item=>item.name===room)?.rooms||[]).map(item=><label key={item.id}><input type="checkbox" checked={selectedRoomIds.includes(item.id)} disabled={!selectedRoomIds.includes(item.id)&&selectedRoomIds.length>=Number(roomCount)} onChange={e=>setSelectedRoomIds(current=>e.target.checked?[...current,item.id]:current.filter(id=>id!==item.id))}/><span><b>{item.room_number}</b><small>{item.floor_label||room}</small></span></label>)}</div>}
+      {selected&&<div className="concierge-rate"><b>{selected[0]}</b><strong>{fmt(selected[1])}<small> / room / night · indicative</small></strong><button type="button" className="concierge-secondary" onClick={()=>window.dispatchEvent(new CustomEvent('aryhills:open-gallery',{detail:{src:selected[2],category:selected[3]}}))}>View room photographs in gallery</button></div>}
       {availability?.inventory_configured&&!(availability.room_types||[]).some(item=>Number(item.available_rooms)>=Number(roomCount))&&<p className="concierge-error">No category currently shows enough available rooms for this request. Try different dates or contact reservations.</p>}
       <button onClick={proceed}>{tr("continue")} <ArrowRight size={15}/></button>
       <button type="button" className="concierge-secondary" onClick={()=>{setStep('dates');add('No problem. Let’s change the dates or number of rooms.');}}>{tr("changeDates")}</button>
