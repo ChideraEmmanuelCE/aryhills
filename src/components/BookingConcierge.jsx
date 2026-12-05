@@ -7,19 +7,19 @@ import { ariIntent, ariText, ariCount, detectAriLanguage, ariLanguages } from '.
 const endpoint = import.meta.env.VITE_SUPABASE_URL + '/functions/v1/guest-portal';
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
 const roomCatalog = [
-  ['Standard Room',32750,'https://aryhills.com/images/hotel/cards/aryhills-standard-room-01-card.jpg','Rooms & suites'],
-  ['Classic Deluxe Room',37250,'https://aryhills.com/images/hotel/cards/aryhills-deluxe-room-01-card.jpg','Rooms & suites'],
-  ['Classic Executive Room',41500,'https://aryhills.com/images/hotel/cards/aryhills-executive-room-01-card.jpg','Rooms & suites'],
-  ['Classic Private Suite',57500,'https://aryhills.com/images/hotel/cards/aryhills-private-suite-01-card.jpg','Rooms & suites'],
-  ['Luxury Executive',65000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-executive-room-01-card.jpg','Rooms & suites'],
-  ['Luxury Royal Executive',70000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-royal-executive-suite-01-card.jpg','Rooms & suites'],
-  ['Luxury Apartment',90000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-apartment-01-card.jpg','Rooms & suites'],
-  ['Luxury Private Suite',120000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-private-suite-01-card.jpg','Rooms & suites'],
-  ['Luxury Ambassadorial Suite',130000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-ambassadorial-suite-01-card.jpg','Rooms & suites'],
-  ['Exclusive Deluxe Room',55000,'https://aryhills.com/images/hotel/cards/aryhills-deluxe-suite-01-card.jpg','Rooms & suites'],
-  ['Tower Studio Apartment',43500,'https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-01-card.jpg','Tower apartments'],
-  ['Tower Two-Bedroom · Mini Lounge',90000,'https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-03-card.jpg','Tower apartments'],
-  ['Tower Two-Bedroom · Living Room',110000,'https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-05-card.jpg','Tower apartments']
+  ['Standard Room',32750,'https://aryhills.com/images/hotel/cards/aryhills-standard-room-01-card.jpg','Rooms & suites','A calm classic room with natural light, breakfast for one and pool access.','Queen bed · up to 2 adults · 26 m²'],
+  ['Classic Deluxe Room',37250,'https://aryhills.com/images/hotel/cards/aryhills-deluxe-room-01-card.jpg','Rooms & suites','A more spacious classic room with considered finishes and breakfast included.','Queen bed · up to 2 adults · 18 m²'],
+  ['Classic Executive Room',41500,'https://aryhills.com/images/hotel/cards/aryhills-executive-room-01-card.jpg','Rooms & suites','An executive room with a dedicated desk area for work and longer stays.','King bed · up to 2 adults · 34 m²'],
+  ['Classic Private Suite',57500,'https://aryhills.com/images/hotel/cards/aryhills-private-suite-01-card.jpg','Rooms & suites','A private suite with a separate sitting area for relaxing between plans.','King bed · up to 2 adults'],
+  ['Luxury Executive',65000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-executive-room-01-card.jpg','Rooms & suites','The entry to the Luxury collection, with elevated finishes and softer lighting.','King bed · up to 2 adults'],
+  ['Luxury Royal Executive',70000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-royal-executive-suite-01-card.jpg','Rooms & suites','A more generous executive room with added floor and wardrobe space.','King bed · up to 2 adults'],
+  ['Luxury Apartment',90000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-apartment-01-card.jpg','Tower apartments','A one-bedroom apartment with kitchen items available on request.','King bed · up to 2 adults'],
+  ['Luxury Private Suite',120000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-private-suite-01-card.jpg','Rooms & suites','A private luxury suite with a separate sitting area.','King bed · up to 2 adults'],
+  ['Luxury Ambassadorial Suite',130000,'https://aryhills.com/images/hotel/cards/aryhills-luxury-ambassadorial-suite-01-card.jpg','Rooms & suites','The flagship Luxury suite, with the collection’s most generous layout.','King bed · up to 2 adults · 38 m²'],
+  ['Exclusive Deluxe Room',55000,'https://aryhills.com/images/hotel/cards/aryhills-deluxe-suite-01-card.jpg','Rooms & suites','A deluxe room in the Exclusive collection with premium finishes.','King bed · confirm occupancy with the hotel'],
+  ['Tower Studio Apartment',43500,'https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-01-card.jpg','Tower apartments','A self-contained studio in Aryhills Tower, with pool access at the main hotel.','Queen bed · occupancy to be confirmed'],
+  ['Tower Two-Bedroom · Mini Lounge',90000,'https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-03-card.jpg','Tower apartments','A two-bedroom apartment with a mini lounge, suited to family-style stays.','2 queen beds · occupancy to be confirmed'],
+  ['Tower Two-Bedroom · Living Room',110000,'https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-05-card.jpg','Tower apartments','A two-bedroom apartment with a full living room for longer stays.','2 queen beds · occupancy to be confirmed']
 ];
 const knowledge = [
   {keys:['check in','check-in','arrival time','check out','check-out','departure time'],a:'Check-in begins at 1:00 PM and check-out is by 12:00 PM. Early check-in is subject to availability.'},
@@ -66,7 +66,10 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const tr=key=>ariText(chatLanguage,key);
  const [open,setOpen]=useState(false),[step,setStep]=useState('welcome');
  const [checkIn,setCheckIn]=useState(''),[checkOut,setCheckOut]=useState('');
- const [guests,setGuests]=useState('2'),[roomCount,setRoomCount]=useState('1'),[room,setRoom]=useState('');
+ const [adults,setAdults]=useState('2'),[children,setChildren]=useState('0'),[childAges,setChildAges]=useState('');
+ const [roomCount,setRoomCount]=useState('1'),[room,setRoom]=useState('');
+ const guests=Number(adults)+Number(children);
+ const guestLabels={en:{adults:'Adults',children:'Children',ages:'Children’s ages (optional)'},es:{adults:'Adultos',children:'Niños',ages:'Edades de los niños (opcional)'},fr:{adults:'Adultes',children:'Enfants',ages:'Âges des enfants (facultatif)'},ar:{adults:'البالغون',children:'الأطفال',ages:'أعمار الأطفال (اختياري)'},pt:{adults:'Adultos',children:'Crianças',ages:'Idades das crianças (opcional)'},de:{adults:'Erwachsene',children:'Kinder',ages:'Alter der Kinder (optional)'},yo:{adults:'Àgbà',children:'Ọmọde',ages:'Ọjọ́-orí àwọn ọmọ (àṣàyàn)'},ha:{adults:'Manya',children:'Yara',ages:'Shekarun yara (na zaɓi)'},ig:{adults:'Ndị okenye',children:'Ụmụaka',ages:'Afọ ụmụaka (nhọrọ)'}}[chatLanguage]||{adults:'Adults',children:'Children',ages:'Children’s ages (optional)'};
  const [availability,setAvailability]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [selectedRoomIds,setSelectedRoomIds]=useState([]);
  const [draft,setDraft]=useState(''),[unanswered,setUnanswered]=useState('');
@@ -78,7 +81,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const fmt=n=>money?money(n):'₦'+Number(n).toLocaleString('en-NG');
  const add=(text,from='assistant')=>setMessages(v=>[...v,{from,text}]);
  useEffect(()=>{if(scrollRef.current)scrollRef.current.scrollTop=scrollRef.current.scrollHeight;},[messages,step,error]);
- const resetBooking=(language=chatLanguage)=>{setStep('dates');setCheckIn('');setCheckOut('');setGuests('2');setRoomCount('1');setRoom('');setSelectedRoomIds([]);setAvailability(null);setError('');add(ariText(language,'bookPrompt'));};
+ const resetBooking=(language=chatLanguage)=>{setStep('dates');setCheckIn('');setCheckOut('');setAdults('2');setChildren('0');setChildAges('');setRoomCount('1');setRoom('');setSelectedRoomIds([]);setAvailability(null);setError('');add(ariText(language,'bookPrompt'));};
  const showRates=(language=chatLanguage)=>{add(ariText(language,'rates')+'\n'+roomCatalog.map(([name,rate])=>name+': '+fmt(rate)).join('\n')+'\n'+ariText(language,'rateNote'));};
  const check=async()=>{
    setError('');
@@ -130,9 +133,9 @@ export default function BookingConcierge({onBook,onEnquire,money}){
        }
      }
    }catch(error){setSubmitting(false);setError(error.message||'Could not refresh room availability.');return;}
-   const detail=['RESERVATION REQUEST VIA ARI ASSIST','Arrival: '+checkIn,'Departure: '+checkOut,'Nights: '+nightsBetween(checkIn,checkOut),'Rooms requested: '+roomCount,'Guests: '+guests,'Room preference: '+room,'Requested room numbers: '+(availability?.inventory_configured?selectedRoomIds.map(id=>(availability.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean).join(', '):'Not assigned; hotel confirmation required'),'Inventory check: '+(availability?.inventory_configured?'Live inventory checked; subject to final hotel confirmation':'Inventory not configured; manual confirmation required')].join('\n');
+   const detail=['RESERVATION REQUEST VIA ARI ASSIST','Arrival: '+checkIn,'Departure: '+checkOut,'Nights: '+nightsBetween(checkIn,checkOut),'Rooms requested: '+roomCount,'Adults: '+adults,'Children: '+children,'Children ages: '+(childAges.trim()||'Not provided'),'Total guests: '+guests,'Room preference: '+room,'Requested room numbers: '+(availability?.inventory_configured?selectedRoomIds.map(id=>(availability.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean).join(', '):'Not assigned; hotel confirmation required'),'Inventory check: '+(availability?.inventory_configured?'Live inventory checked; subject to final hotel confirmation':'Inventory not configured; manual confirmation required')].join('\n');
    try{
-     const result=await onBook?.({checkIn,checkOut,roomType:room,roomIds:selectedRoomIds,roomNumbers:selectedRoomIds.map(id=>(availability?.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean),guests:Number(guests),roomCount:Number(roomCount),message:detail,contactName:contactName.trim(),contactPhone:contactPhone.trim(),contactEmail:contactEmail.trim()});
+     const result=await onBook?.({checkIn,checkOut,roomType:room,roomIds:selectedRoomIds,roomNumbers:selectedRoomIds.map(id=>(availability?.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean),guests:Number(guests),adults:Number(adults),children:Number(children),childAges:childAges.trim(),roomCount:Number(roomCount),message:detail,contactName:contactName.trim(),contactPhone:contactPhone.trim(),contactEmail:contactEmail.trim()});
      setSubmittedReference(result?.reference||'');
      setStep('sent');
      add(tr('sent')+(result?.reference?' Reference: '+result.reference+'.':'')+' This is an enquiry, not a confirmed reservation.');
@@ -185,16 +188,17 @@ export default function BookingConcierge({onBook,onEnquire,money}){
       <label>{tr("rooms")}<select value={roomCount} onChange={e=>setRoomCount(e.target.value)}>{Array.from({length:10},(_,i)=>i+1).map(n=><option key={n} value={n}>{n} {n===1?'room':'rooms'}</option>)}</select></label>
       <label>{tr("arrival")}<input type="date" min={today()} value={checkIn} onChange={e=>setCheckIn(e.target.value)}/></label>
       <label>{tr("departure")}<input type="date" min={checkIn||today()} value={checkOut} onChange={e=>setCheckOut(e.target.value)}/></label>
-      <label>{tr("guests")}<select value={guests} onChange={e=>setGuests(e.target.value)}>{Array.from({length:12},(_,i)=>i+1).map(n=><option key={n} value={n}>{n} {n===1?'guest':'guests'}</option>)}</select></label>
+      <div className="ari-guest-grid"><label>{guestLabels.adults}<select value={adults} onChange={e=>setAdults(e.target.value)}>{Array.from({length:20},(_,i)=>i+1).map(n=><option key={n} value={n}>{n}</option>)}</select></label><label>{guestLabels.children}<select value={children} onChange={e=>setChildren(e.target.value)}>{Array.from({length:11},(_,i)=>i).map(n=><option key={n} value={n}>{n}</option>)}</select></label></div>
+      {Number(children)>0&&<label>{guestLabels.ages}<input type="text" value={childAges} onChange={e=>setChildAges(e.target.value)} placeholder="e.g. 4, 8"/></label>}
       <button disabled={busy} onClick={check}>{busy?tr('checkingNow'):tr('checkAvailability')} <ArrowRight size={15}/></button>
     </div>}
     {step==='rooms'&&<div className="concierge-form-card">
-      <div className="concierge-rate"><b>{formatDate(checkIn)} – {formatDate(checkOut)} · {nightsBetween(checkIn,checkOut)} night(s)</b><small>{roomCount} room(s) · {guests} guest(s)</small></div>
+      <div className="concierge-rate"><b>{formatDate(checkIn)} – {formatDate(checkOut)} · {nightsBetween(checkIn,checkOut)} night(s)</b><small>{roomCount} room(s) · {adults} adult(s) · {children} child(ren)</small></div>
       <div className="ari-room-picker-heading"><b>{availability?.inventory_configured?'Rooms available for your dates':'Choose a room category'}</b><small>{availability?.inventory_configured?'Only categories with enough live inventory are shown.':'13 published room and apartment categories · indicative rates, subject to hotel confirmation.'}</small></div>
       <div className="ari-room-options">
-        {roomCatalog.filter(([name])=>!availability?.inventory_configured||Number((availability.room_types||[]).find(item=>item.name===name)?.available_rooms||0)>=Number(roomCount)).map(([name,rate,image,category])=><article key={name} className={'ari-room-option'+(room===name?' selected':'')}>
+        {roomCatalog.filter(([name])=>!availability?.inventory_configured||Number((availability.room_types||[]).find(item=>item.name===name)?.available_rooms||0)>=Number(roomCount)).map(([name,rate,image,category,description,details])=><article key={name} className={'ari-room-option'+(room===name?' selected':'')}>
           <button type="button" className="ari-room-option-image" onClick={()=>window.dispatchEvent(new CustomEvent('aryhills:open-gallery',{detail:{src:image,category}}))} aria-label={`View ${name} photographs in the gallery`}><img src={image} alt={name} loading="lazy" decoding="async"/><span>VIEW PHOTOS</span></button>
-          <div className="ari-room-option-copy"><span>{category.toUpperCase()}</span><b>{name}</b><strong>{fmt(rate)}<small> / night</small></strong></div>
+          <div className="ari-room-option-copy"><span>{category.toUpperCase()}</span><b>{name}</b><p>{description}</p><small className="ari-room-option-details">{details}</small><strong>{fmt(rate)}<small> / night</small></strong></div>
           <button type="button" className="ari-room-option-select" onClick={()=>{setRoom(name);setSelectedRoomIds([]);}}>{room===name?'SELECTED':'CHOOSE THIS ROOM'}</button>
         </article>)}
       </div>
@@ -206,7 +210,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
     </div>}
     {step==='tracking'&&<div className="concierge-form-card"><div className="concierge-rate"><b>{(trackCopy[chatLanguage]||trackCopy.en).title}</b><small>{(trackCopy[chatLanguage]||trackCopy.en).hint}</small></div><label>{(trackCopy[chatLanguage]||trackCopy.en).reference}<input type="text" autoComplete="off" value={bookingReference} onChange={e=>setBookingReference(e.target.value.toUpperCase())} placeholder={(trackCopy[chatLanguage]||trackCopy.en).referencePlaceholder}/></label><label>{(trackCopy[chatLanguage]||trackCopy.en).phone}<input type="tel" autoComplete="tel" value={trackingPhone} onChange={e=>setTrackingPhone(e.target.value)} placeholder={(trackCopy[chatLanguage]||trackCopy.en).phonePlaceholder}/></label><button disabled={trackingBusy} onClick={trackBooking}>{trackingBusy?(trackCopy[chatLanguage]||trackCopy.en).checking:(trackCopy[chatLanguage]||trackCopy.en).submit} <ArrowRight size={15}/></button><button type="button" className="concierge-secondary" onClick={()=>setStep('welcome')}>{(trackCopy[chatLanguage]||trackCopy.en).back}</button></div>}
     {step==='contact'&&<div className="concierge-form-card">
-      <div className="concierge-rate"><b>{tr("summary")}</b><small>{roomCount} room(s) · {guests} guest(s) · {nightsBetween(checkIn,checkOut)} night(s)</small><small>{formatDate(checkIn)} to {formatDate(checkOut)} · {room}</small></div>
+      <div className="concierge-rate"><b>{tr("summary")}</b><small>{roomCount} room(s) · {adults} adult(s) · {children} child(ren) · {nightsBetween(checkIn,checkOut)} night(s)</small><small>{formatDate(checkIn)} to {formatDate(checkOut)} · {room}</small><small>{guestLabels.adults}: {adults} · {guestLabels.children}: {children}{Number(children)>0&&childAges.trim()?' · '+guestLabels.ages+': '+childAges:''}</small></div>
       <label>{tr("fullName")}<input type="text" autoComplete="name" value={contactName} onChange={e=>setContactName(e.target.value)} placeholder={tr("namePlaceholder")}/></label>
       <label>{tr("phone")}<input type="tel" autoComplete="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder={tr("phonePlaceholder")}/></label>
       <label>{tr("email")}<input type="email" autoComplete="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder={tr("emailPlaceholder")}/></label>
