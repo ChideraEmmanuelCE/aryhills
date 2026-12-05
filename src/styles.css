@@ -1549,6 +1549,7 @@ img{filter:saturate(.84) contrast(.96) brightness(.98)}
 .concierge-error{margin:0 0 0 30px;color:#a04436;font-size:9px;line-height:1.6}
 .concierge-complete{margin-left:30px;background:#e8eee8;padding:16px;display:grid;gap:8px;color:#263d49}
 .concierge-complete b{font:500 20px 'Bodoni Moda',serif}
+.concierge-reference{font:600 11px 'Manrope',sans-serif;letter-spacing:.08em;color:#936d4f;padding:8px 10px;border:1px solid rgba(147,109,79,.24);width:max-content;max-width:100%;overflow-wrap:anywhere}
 .concierge-complete span{font-size:9px;line-height:1.7}
 .concierge-complete button{margin-top:5px}
 .concierge-foot{padding:11px 17px;border-top:1px solid rgba(35,52,62,.12);display:flex;justify-content:space-between;gap:10px;color:#8a8177;font-size:7px;letter-spacing:.13em}
