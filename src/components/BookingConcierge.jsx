@@ -82,7 +82,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    add(q,'guest');setDraft('');setUnanswered('');
    const n=clean(q);
    if(/\b(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(n)){add('Welcome. I’m Ari Assist. Are you planning a stay, checking room rates, or looking for hotel information?');return;}
-   if(/\b(book|booking|reserve|reservation|stay with you|need a room|want a room)\b/.test(n)){const count=parseCount(n);if(count&&count<=5)setRoomCount(String(count));resetBooking();if(count&&count<=5)add('I’ve noted '+count+' room'+(count===1?'':'s')+'.');return;}
+   if(/\b(book|booking|reserve|reservation|stay with you|need a room|want a room)\b/.test(n)){const count=parseCount(n);resetBooking();if(count&&count<=5){setRoomCount(String(count));}if(count&&count<=5)add('I’ve noted '+count+' room'+(count===1?'':'s')+'.');return;}
    if(/\b(price|prices|rate|rates|cost|how much)\b/.test(n)){showRates();return;}
    if(/\b(availability|available room|vacant room|free room)\b/.test(n)){resetBooking();return;}
    const info=knowledge.find(item=>item.keys.some(key=>n.includes(key)));
