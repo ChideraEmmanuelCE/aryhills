@@ -1613,3 +1613,17 @@ img{filter:saturate(.84) contrast(.96) brightness(.98)}
 .concierge-head{align-items:flex-start}
 .concierge-head>button{flex:0 0 auto}
 @media(max-width:640px){.ari-language-control select{max-width:120px}.ari-room-picks label{padding:8px}}
+
+/* Ari Assist right-to-left chat layout */
+.concierge-panel[dir="rtl"]{direction:rtl;text-align:right}
+.concierge-panel[dir="rtl"] .concierge-head{direction:rtl}
+.concierge-panel[dir="rtl"] .concierge-head>button{margin-inline-start:auto;margin-inline-end:0}
+.concierge-panel[dir="rtl"] .concierge-message{direction:rtl}
+.concierge-panel[dir="rtl"] .concierge-message p{text-align:right}
+.concierge-panel[dir="rtl"] .concierge-message.assistant{flex-direction:row}
+.concierge-panel[dir="rtl"] .concierge-form-card label{text-align:right}
+.concierge-panel[dir="rtl"] .concierge-form-card input,
+.concierge-panel[dir="rtl"] .concierge-form-card select,
+.concierge-panel[dir="rtl"] .concierge-compose input{text-align:right;direction:rtl}
+.concierge-panel[dir="rtl"] .concierge-quick-actions button{direction:rtl}
+.concierge-panel[dir="rtl"] .concierge-foot{direction:rtl}
