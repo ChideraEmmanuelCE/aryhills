@@ -634,3 +634,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .gallery-tile:hover .gallery-tile-caption i{background:rgba(255,255,255,.18);transform:rotate(45deg)}
 @media(max-width:760px){.hero-image{animation-duration:34s}.interlude>img{animation-duration:32s}.room-card:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.hero-image,.interlude>img{animation:none!important;transform:none!important}.hero-copy .eyebrow span{animation:none!important}}
+
+
+/* Explore Aryhills: the original site's seven visual destinations */
+.explore-section{background:#e9e5db;padding-top:118px;padding-bottom:122px;overflow:hidden}
+.explore-heading{display:flex;align-items:end;justify-content:space-between;gap:36px;margin-bottom:34px}
+.explore-heading h2{font:500 clamp(54px,6vw,80px)/.98 'Playfair Display',serif;letter-spacing:-.045em;margin:23px 0 0;color:var(--ink)}
+.explore-heading h2 em{font-weight:400;color:#7d866f}
+.explore-heading>p{max-width:330px;margin:0 0 7px;color:#74776c;font-size:12px;line-height:2}
+.explore-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(180px,19vw,260px);gap:12px}
+.explore-card{position:relative;display:block;min-width:0;overflow:hidden;background:#d6d1c5;color:white;text-decoration:none;isolation:isolate}
+.explore-card.explore-large{grid-column:span 2;grid-row:span 2}
+.explore-card:nth-child(5){grid-column:span 2}
+.explore-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.19,1,.22,1),filter .8s}
+.explore-card:hover img{transform:scale(1.075);filter:saturate(1.08)}
+.explore-card-shade{position:absolute;inset:25% 0 0;background:linear-gradient(transparent,rgba(13,22,17,.78))}
+.explore-card-copy{position:absolute;left:20px;right:60px;bottom:19px;display:flex;flex-direction:column;gap:5px;transform:translateY(3px);transition:transform .5s cubic-bezier(.19,1,.22,1)}
+.explore-card-copy small{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.76)}
+.explore-card-copy strong{font:500 24px 'Playfair Display',serif}
+.explore-card-arrow{position:absolute;right:17px;bottom:17px;width:36px;height:36px;border:1px solid rgba(255,255,255,.7);border-radius:50%;display:grid;place-items:center;transition:background .3s,transform .4s}
+.explore-card:hover .explore-card-arrow{background:rgba(255,255,255,.16);transform:rotate(45deg)}
+.explore-card:hover .explore-card-copy{transform:translateY(0)}
+@media(max-width:900px){.explore-section{padding-top:95px;padding-bottom:95px}.explore-grid{grid-auto-rows:22vw;gap:9px}.explore-card-copy strong{font-size:20px}}
+@media(max-width:640px){.explore-section{padding-top:78px;padding-bottom:80px}.explore-heading{display:block;margin-bottom:25px}.explore-heading h2{font-size:58px}.explore-heading>p{margin-top:17px;font-size:11px}.explore-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:34vw;gap:8px}.explore-card.explore-large{grid-column:span 2;grid-row:span 2}.explore-card:nth-child(5){grid-column:span 2}.explore-card-copy{left:12px;bottom:12px;gap:3px}.explore-card-copy strong{font-size:17px}.explore-card-copy small{font-size:7px}.explore-card-arrow{right:10px;bottom:10px;width:29px;height:29px}.explore-card:not(.explore-large):not(:nth-child(5)) .explore-card-copy{right:42px}}
