@@ -563,3 +563,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .skip-link:focus{transform:translateY(0)}
 #main-content:focus{outline:none}
 @media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
+
+.finance-date{display:flex;align-items:center;gap:7px;border:1px solid #e8eae4;border-radius:5px;padding:0 9px;color:#7c887e;font:10px 'DM Sans',sans-serif;white-space:nowrap}.finance-date input{border:0;outline:0;min-width:0;color:#435347;background:transparent;font:10px 'DM Sans',sans-serif;padding:9px 0}.finance-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.finance-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.table-tools .finance-date{flex:1;justify-content:space-between}}@media(max-width:560px){.finance-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.table-tools{flex-wrap:wrap}.table-tools .admin-search{flex-basis:100%;max-width:none}.table-tools select{min-height:38px}.table-tools .finance-date{min-width:calc(50% - 6px);box-sizing:border-box}}
