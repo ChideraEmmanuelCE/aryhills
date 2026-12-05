@@ -130,7 +130,7 @@ function HotelSite() {
   const [websiteTrap, setWebsiteTrap] = useState('');
   const stayNights = countNights(checkIn, checkOut);
   const selectedBookingRoom = rooms.find(room => room.name === enquiryRoom) || null;
-  const selectedRoomRate = selectedBookingRoom ? Number(selectedBookingRoom.price.replace(/[^\\d]/g, '')) : 0;
+  const selectedRoomRate = selectedBookingRoom ? Number(selectedBookingRoom.price.replace(/[^\d]/g, '')) : 0;
   const estimatedStayTotal = selectedRoomRate && stayNights ? selectedRoomRate * stayNights * Number(roomCount) : 0;
   useEffect(() => {
     if (!enquiryOpen) return;
@@ -187,7 +187,7 @@ function HotelSite() {
           selectedBookingRoom ? `Indicative rate: ${formatNaira(selectedRoomRate)} per room / night` : null,
           estimatedStayTotal ? `Indicative stay estimate: ${formatNaira(estimatedStayTotal)}` : null,
           enquiryMessage.trim() ? `Guest notes: ${enquiryMessage.trim()}` : null
-        ].filter(Boolean).join('\\n')
+        ].filter(Boolean).join('\n')
       : enquiryMessage.trim();
     enquiryBusyRef.current = true;
     setEnquiryBusy(true);
