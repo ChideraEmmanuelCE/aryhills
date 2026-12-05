@@ -413,21 +413,32 @@ const photos = [
   }
 ];
 
-const categories = ['All', 'Rooms & suites', 'Tower apartments', 'Restaurant & bar', 'Pool & garden', 'Board room'];
+const collections = [
+  { name: 'Rooms & suites', number: '01', kicker: 'Rest, retreat, recharge', description: 'Discover the private spaces designed for a slower, more comfortable stay.', note: 'Guest rooms and suites' },
+  { name: 'Tower apartments', number: '02', kicker: 'Room to make yourself at home', description: 'Explore the hotel’s apartment-style accommodation, with space to settle in.', note: 'The tower collection' },
+  { name: 'Restaurant & bar', number: '03', kicker: 'Gather around the table', description: 'A look inside the places to dine, unwind and spend time together.', note: 'Food and drink' },
+  { name: 'Pool & garden', number: '04', kicker: 'A little time to unwind', description: 'Take in the outdoor spaces made for a change of pace.', note: 'Leisure spaces' },
+  { name: 'Board room', number: '05', kicker: 'Where business comes together', description: 'A closer look at the hotel’s meeting and boardroom setting.', note: 'Meetings' }
+];
 const ease = [0.22, 1, 0.36, 1];
 
 export default function GallerySection() {
-  const [category, setCategory] = useState('All');
+  const [expanded, setExpanded] = useState({});
   const [active, setActive] = useState(-1);
-  const visible = category === 'All' ? photos : photos.filter(photo => photo.category === category);
-  const current = active < 0 ? null : visible[active];
+  const [activePhotos, setActivePhotos] = useState([]);
+  const current = active < 0 ? null : activePhotos[active];
+
+  const openPhoto = (groupPhotos, index) => {
+    setActivePhotos(groupPhotos);
+    setActive(index);
+  };
 
   useEffect(() => {
     if (!current) return;
     const onKey = event => {
       if (event.key === 'Escape') setActive(-1);
-      if (event.key === 'ArrowRight') setActive(index => (index + 1) % visible.length);
-      if (event.key === 'ArrowLeft') setActive(index => (index - 1 + visible.length) % visible.length);
+      if (event.key === 'ArrowRight') setActive(index => (index + 1) % activePhotos.length);
+      if (event.key === 'ArrowLeft') setActive(index => (index - 1 + activePhotos.length) % activePhotos.length);
     };
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
@@ -435,9 +446,7 @@ export default function GallerySection() {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
     };
-  }, [current, visible.length]);
-
-  useEffect(() => { setActive(-1); }, [category]);
+  }, [current, activePhotos.length]);
 
   return <section className="gallery-section section-pad" id="gallery">
     <div className="gallery-heading">
@@ -446,43 +455,71 @@ export default function GallerySection() {
         <h2>Spaces worth<br/><em>remembering.</em></h2>
       </motion.div>
       <motion.p initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .8, delay: .12, ease }}>
-        A closer look at the rooms, apartments and places to gather across the hotel.
+        Explore Aryhills through five collections: from the quiet comfort of our rooms to the places where everyone comes together.
       </motion.p>
     </div>
-    <div className="gallery-filters" role="group" aria-label="Filter gallery images">
-      {categories.map((item, index) => <button key={item} type="button" className={category === item ? 'active' : ''} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}
+
+    <div className="gallery-collections">
+      {collections.map((collection, groupIndex) => {
+        const groupPhotos = photos.filter(photo => photo.category === collection.name);
+        const isExpanded = Boolean(expanded[collection.name]);
+        const shownPhotos = isExpanded ? groupPhotos : groupPhotos.slice(0, 4);
+        return <section className="gallery-collection" key={collection.name} aria-labelledby={`gallery-title-${groupIndex}`}>
+          <div className="gallery-collection-heading">
+            <div className="gallery-collection-title">
+              <span className="gallery-collection-number">{collection.number}</span>
+              <div>
+                <span className="gallery-collection-kicker">{collection.kicker}</span>
+                <h3 id={`gallery-title-${groupIndex}`}>{collection.name}</h3>
+              </div>
+            </div>
+            <div className="gallery-collection-meta">
+              <span>{groupPhotos.length.toString().padStart(2, '0')} PHOTOGRAPHS</span>
+              <span>{collection.note}</span>
+            </div>
+          </div>
+          <p className="gallery-collection-description">{collection.description}</p>
+          <motion.div className="gallery-grid gallery-collection-grid" layout>
+            <AnimatePresence mode="popLayout">
+              {shownPhotos.map((photo, index) => <motion.button
+                key={photo.src}
+                type="button"
+                className={`gallery-tile gallery-tile-${index % 7}`}
+                layout
+                initial={{ opacity: 0, y: 22, scale: .985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: .97 }}
+                transition={{ duration: .5, delay: Math.min(index % 4, 3) * .055, ease }}
+                onClick={() => openPhoto(groupPhotos, index)}
+                aria-label={`View ${photo.title}`}
+              >
+                <img src={photo.src} alt={photo.alt} loading={groupIndex === 0 && index < 2 ? 'eager' : 'lazy'} decoding="async"/>
+                <span className="gallery-tile-shade"/>
+                <span className="gallery-tile-caption"><small>{collection.name}</small><strong>{photo.title}</strong><i><ArrowUpRight size={17}/></i></span>
+              </motion.button>)}
+            </AnimatePresence>
+          </motion.div>
+          {groupPhotos.length > 4 && <div className="gallery-collection-action">
+            <button type="button" onClick={() => setExpanded(value => ({ ...value, [collection.name]: !isExpanded }))}>
+              {isExpanded ? 'Show fewer photographs' : `Explore all ${groupPhotos.length} photographs`}
+              <ArrowUpRight size={15} className={isExpanded ? 'is-rotated' : ''}/>
+            </button>
+            <span>{isExpanded ? 'COLLECTION EXPANDED' : `+${groupPhotos.length - 4} MORE VIEWS`}</span>
+          </div>}
+        </section>;
+      })}
     </div>
-    <motion.div className="gallery-grid" layout>
-      <AnimatePresence mode="popLayout">
-        {visible.map((photo, index) => <motion.button
-          key={photo.src}
-          type="button"
-          className={`gallery-tile gallery-tile-${index % 7}`}
-          layout
-          initial={{ opacity: 0, y: 26, scale: .985 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, scale: .97 }}
-          transition={{ duration: .55, delay: Math.min(index % 4, 3) * .055, ease }}
-          onClick={() => setActive(index)}
-          aria-label={`View ${photo.title}`}
-        >
-          <img src={photo.src} alt={photo.alt} loading={index < 8 ? 'eager' : 'lazy'} decoding="async"/>
-          <span className="gallery-tile-shade"/>
-          <span className="gallery-tile-caption"><small>{photo.category}</small><strong>{photo.title}</strong><i><ArrowUpRight size={17}/></i></span>
-        </motion.button>)}
-      </AnimatePresence>
-    </motion.div>
-    <div className="gallery-footnote"><span>THE ARYHILLS COLLECTION</span><span>{visible.length.toString().padStart(2, '0')} / 68 PHOTOGRAPHS</span></div>
+    <div className="gallery-footnote"><span>THE ARYHILLS COLLECTION</span><span>{photos.length.toString().padStart(2, '0')} ORIGINAL PHOTOGRAPHS</span></div>
 
     <AnimatePresence>
       {current && <motion.div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label={current.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={event => { if (event.target === event.currentTarget) setActive(-1); }}>
         <button className="gallery-close" onClick={() => setActive(-1)} aria-label="Close image"><X/></button>
-        <button className="gallery-prev" onClick={() => setActive(index => (index - 1 + visible.length) % visible.length)} aria-label="Previous image"><ChevronLeft/></button>
+        <button className="gallery-prev" onClick={() => setActive(index => (index - 1 + activePhotos.length) % activePhotos.length)} aria-label="Previous image"><ChevronLeft/></button>
         <motion.figure key={current.src} initial={{ opacity: 0, scale: .975, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: .35, ease }}>
           <img src={current.src} alt={current.alt}/>
-          <figcaption><span>{current.category}</span><strong>{current.title}</strong><small>{active + 1} / {visible.length}</small></figcaption>
+          <figcaption><span>{current.category}</span><strong>{current.title}</strong><small>{active + 1} / {activePhotos.length}</small></figcaption>
         </motion.figure>
-        <button className="gallery-next" onClick={() => setActive(index => (index + 1) % visible.length)} aria-label="Next image"><ChevronRight/></button>
+        <button className="gallery-next" onClick={() => setActive(index => (index + 1) % activePhotos.length)} aria-label="Next image"><ChevronRight/></button>
       </motion.div>}
     </AnimatePresence>
   </section>;
