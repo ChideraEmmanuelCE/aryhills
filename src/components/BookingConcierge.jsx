@@ -156,11 +156,11 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    if(intent==='book'||/\b(?:i need|i want|looking for|find me|reserve|book|booking)\b.{0,45}\b(?:room|suite|apartment|accommodation|stay)\b/i.test(q)){
      const count=ariCount(q,lang);resetBooking(lang);
      if(count&&count<=10){setRoomCount(String(count));add(ariText(lang,'bookPrompt')+' ('+count+')');}
-     const adultMatch=q.match(/\\b(\\d+)\\s*adults?\\b/i);
-     const childMatch=q.match(/\\b(\\d+)\\s*child(?:ren)?|\\b(\\d+)\\s*kids?\\b/i);
+     const adultMatch=q.match(/\b(\d+)\s*adults?\b/i);
+     const childMatch=q.match(/\b(\d+)\s*child(?:ren)?\b|\b(\d+)\s*kids?\b/i);
      if(adultMatch)setAdults(String(Math.min(20,Math.max(1,Number(adultMatch[1])))));
      if(childMatch)setChildren(String(Math.min(10,Math.max(0,Number(childMatch[1]||childMatch[2])))));
-     const agesMatch=q.match(/(?:ages?|aged)\\s*[: ]\\s*([0-9, /and-]+)/i);
+     const agesMatch=q.match(/(?:ages?|aged)\s*[: ]\s*([0-9, /and-]+)/i);
      if(agesMatch)setChildAges(agesMatch[1].trim());
      return;
    }
