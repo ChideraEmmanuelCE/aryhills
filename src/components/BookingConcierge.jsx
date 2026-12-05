@@ -92,7 +92,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    const detail=['RESERVATION REQUEST VIA ARI ASSIST','Arrival: '+checkIn,'Departure: '+checkOut,'Nights: '+nightsBetween(checkIn,checkOut),'Rooms requested: '+roomCount,'Guests: '+guests,'Room preference: '+room,'Requested room numbers: '+(availability?.inventory_configured?selectedRoomIds.map(id=>(availability.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean).join(', '):'Not assigned; hotel confirmation required'),'Inventory check: '+(availability?.inventory_configured?'Live inventory checked; subject to final hotel confirmation':'Inventory not configured; manual confirmation required')].join('\n');
    try{
      await onBook?.({checkIn,checkOut,roomType:room,roomIds:selectedRoomIds,roomNumbers:selectedRoomIds.map(id=>(availability?.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean),guests:Number(guests),roomCount:Number(roomCount),message:detail,contactName:contactName.trim(),contactPhone:contactPhone.trim(),contactEmail:contactEmail.trim()});
-     setStep('sent');add('Your reservation request has been sent to Aryhills. The hotel team will contact you to confirm availability, final rates and payment instructions. {tr("notConfirmed")}');
+     setStep('sent');add(tr('sent'));
    }catch(e){setError(e.message||'I could not send your request. Please check your details and try again.');}
    finally{setSubmitting(false);}
  };
