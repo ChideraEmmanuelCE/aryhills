@@ -80,6 +80,7 @@ export default function AdminDashboard({profile,onSignOut}){
    const nights=Math.round((Date.parse(enquiry.check_out+'T00:00:00Z')-Date.parse(enquiry.check_in+'T00:00:00Z'))/86400000);
    const nightlyRate=Number(values.nightly_rate);
    if(!Number.isFinite(nightlyRate)||nightlyRate<0||nights<1)throw new Error('Check the nightly rate and requested stay dates.');
+   if(Number(values.adults)+Number(values.children)>Number(roomType.max_occupancy))throw new Error('Guest count exceeds the selected room category occupancy limit.');
    const sourceKey='website_enquiry:'+enquiry.reference_code;
    const existingReservations=await selectRows('reservations',{select:'id,confirmation_code,total_amount,payment_status',source:'eq.'+sourceKey,limit:'1'},token);
    const reservation=existingReservations[0]||await insertRow('reservations',{guest_id:guest.id,room_type_id:roomType.id,room_id:null,check_in:enquiry.check_in,check_out:enquiry.check_out,adults:Number(values.adults),children:Number(values.children),status:'pending',payment_status:'pending',nightly_rate:nightlyRate,total_amount:nightlyRate*nights,special_requests:values.special_requests.trim()||null,source:sourceKey,created_by:session.user?.id||null},token);
@@ -132,6 +133,7 @@ function EnquiryTable({rows,loading,roomTypes,onStatusChange,onConvert}) {
      if(!form.room_type_id)throw new Error('Choose an active room category. Add room categories in the Rooms section if none are listed.');
      if(!Number.isInteger(Number(form.adults))||Number(form.adults)<1)throw new Error('At least one adult is required.');
      if(!Number.isInteger(Number(form.children))||Number(form.children)<0)throw new Error('Children must be zero or more.');
+     if(selectedType&&Number(form.adults)+Number(form.children)>Number(selectedType.max_occupancy))throw new Error('Guest count exceeds this room category occupancy limit. Update the room category or choose another room type.');
      if(!Number.isFinite(Number(form.nightly_rate))||Number(form.nightly_rate)<0)throw new Error('Enter a valid nightly rate.');
      await onConvert(converting,form);
      setConverting(null);
