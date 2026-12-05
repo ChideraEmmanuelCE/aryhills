@@ -220,7 +220,7 @@ function RoomManager({rooms,roomTypes,tasks=[],maintenance=[],loading,profile,on
  const submitBulkRooms=async event=>{
   event.preventDefault();if(bulkBusy)return;setBulkBusy(true);setError('');
   try{
-   const numbers=bulkNumbers.split(/[\\n,;]+/).map(value=>value.trim()).filter(Boolean);
+   const numbers=bulkNumbers.split(/[\n,;]+/).map(value=>value.trim()).filter(Boolean);
    const unique=[...new Set(numbers.map(value=>value.toLowerCase()))];
    if(!numbers.length)throw new Error('Enter at least one room number.');
    if(unique.length!==numbers.length)throw new Error('The list contains duplicate room numbers.');
