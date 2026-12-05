@@ -21,7 +21,16 @@ export const languages=[
 {code:'ca',native:'Català',dir:'ltr',locale:'ca-ES'},
 {code:'gl',native:'Galego',dir:'ltr',locale:'gl-ES'},
 {code:'eu',native:'Euskara',dir:'ltr',locale:'eu-ES'},
-{code:'zu',native:'isiZulu',dir:'ltr',locale:'zu-ZA'}
+{code:'zu',native:'isiZulu',dir:'ltr',locale:'zu-ZA'},
+{code:'af',native:'Afrikaans',dir:'ltr',locale:'af-ZA'},
+{code:'xh',native:'isiXhosa',dir:'ltr',locale:'xh-ZA'},
+{code:'st',native:'Sesotho',dir:'ltr',locale:'st-ZA'},
+{code:'tn',native:'Setswana',dir:'ltr',locale:'tn-ZA'},
+{code:'nso',native:'Sepedi',dir:'ltr',locale:'nso-ZA'},
+{code:'ts',native:'itsonga',dir:'ltr',locale:'ts-ZA'},
+{code:'ss',native:'siSwati',dir:'ltr',locale:'ss-ZA'},
+{code:'ve',native:'Tshivenḓa',dir:'ltr',locale:'ve-ZA'},
+{code:'nr',native:'isiNdebele',dir:'ltr',locale:'nr-ZA'}
 ];
 const translations={
 fr:{stay:'Séjour',experience:'Expérience',spaces:'Espaces & événements',gallery:'Galerie',story:'Notre histoire',reserve:'Réserver un séjour',discover:'Découvrir Aryhills',check:'Vérifier les disponibilités',guests:'Voyageurs',checkin:'Arrivée',checkout:'Départ',bookingTitle:'Faites place à un meilleur séjour.',bookingNote:'Réservation directe · Paiement à l’hôtel · Sans frais',explore:'Découvrir toutes les chambres',send:'Envoyer la demande',sending:'Envoi en cours…',name:'Votre nom',phone:'Téléphone',email:'Adresse e-mail'},
