@@ -1,14 +1,14 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 const AdminAuthGate = lazy(() => import('./components/AdminAuthGate.jsx'));
-const HeroScene = lazy(() => import('./components/HeroScene.jsx'));
+const GallerySection = lazy(() => import('./components/GallerySection.jsx'));
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Menu, X, Waves, Trees, Utensils, Sparkles, MapPin, Clock3, Users, BedDouble } from 'lucide-react';
 
 const rooms = [
-  { name: 'Standard Room', tier: 'CLASSIC COLLECTION', price: '₦32,750', detail: 'A calm, considered space to settle in.', image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85', size: 'Queen bed · Sleeps 2' },
-  { name: 'Classic Executive', tier: 'CLASSIC COLLECTION', price: '₦41,500', detail: 'Room to work, rest and stay a little longer.', image: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1200&q=85', size: 'King bed · Sleeps 2' },
-  { name: 'Luxury Executive', tier: 'LUXURY COLLECTION', price: '₦65,000', detail: 'Elevated finishes and generous breathing room.', image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85', size: 'King bed · Sleeps 2' },
-  { name: 'Ambassadorial Suite', tier: 'SIGNATURE COLLECTION', price: '₦130,000', detail: 'Our most spacious expression of the Aryhills stay.', image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=85', size: 'King bed · Sleeps 2' },
+  { name: 'Standard Room', tier: 'CLASSIC COLLECTION', price: '₦32,750', detail: 'A calm, considered space to settle in.', image: 'https://aryhills.com/images/hotel/cards/aryhills-standard-room-01-card.jpg', size: 'Queen bed · Sleeps 2' },
+  { name: 'Classic Executive', tier: 'CLASSIC COLLECTION', price: '₦41,500', detail: 'Room to work, rest and stay a little longer.', image: 'https://aryhills.com/images/hotel/cards/aryhills-executive-room-01-card.jpg', size: 'King bed · Sleeps 2' },
+  { name: 'Luxury Executive', tier: 'LUXURY COLLECTION', price: '₦65,000', detail: 'Elevated finishes and generous breathing room.', image: 'https://aryhills.com/images/hotel/cards/aryhills-luxury-executive-room-01-card.jpg', size: 'King bed · Sleeps 2' },
+  { name: 'Ambassadorial Suite', tier: 'SIGNATURE COLLECTION', price: '₦130,000', detail: 'Our most spacious expression of the Aryhills stay.', image: 'https://aryhills.com/images/hotel/cards/aryhills-luxury-ambassadorial-suite-01-card.jpg', size: 'King bed · Sleeps 2' },
 ];
 
 const venues = [
@@ -53,34 +53,6 @@ export default function App() {
   const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const heroParallax = useTransform(heroProgress, [0, 1], [0, reduceMotion ? 0 : 115]);
   const heroScale = useTransform(heroProgress, [0, 1], [1, reduceMotion ? 1 : 1.12]);
-  const [showHeroScene, setShowHeroScene] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
-    let idleId;
-    let timeoutId;
-    const cancelScheduledLoad = () => {
-      if (idleId !== undefined && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
-      idleId = undefined;
-      timeoutId = undefined;
-    };
-    const scheduleScene = () => {
-      cancelScheduledLoad();
-      setShowHeroScene(false);
-      if (!media.matches) return;
-      if ('requestIdleCallback' in window) {
-        idleId = window.requestIdleCallback(() => setShowHeroScene(true), { timeout: 2200 });
-      } else {
-        timeoutId = window.setTimeout(() => setShowHeroScene(true), 1400);
-      }
-    };
-    scheduleScene();
-    media.addEventListener('change', scheduleScene);
-    return () => {
-      cancelScheduledLoad();
-      media.removeEventListener('change', scheduleScene);
-    };
-  }, []);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState('2 guests');
@@ -174,7 +146,7 @@ export default function App() {
     <section className="hero" id="main-content" tabIndex="-1" ref={heroRef}>
       <motion.div className="hero-image" style={{ y: heroParallax, scale: heroScale }} />
       <div className="hero-shade" />
-      {showHeroScene && <Suspense fallback={null}><HeroScene /></Suspense>}
+
       <div className="hero-copy">
         <motion.div className="eyebrow light" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .2 }}><span /> A QUIETER KIND OF HOTEL</motion.div>
         <motion.h1 initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: .16, delayChildren: .36 } } }}>
@@ -202,7 +174,7 @@ export default function App() {
     <section className="intro section-pad" id="story">
       <Reveal><div className="eyebrow"><span/> THE ART OF ARRIVING</div><h2>A little above<br/>the <em>everyday.</em></h2></Reveal>
       <Reveal delay={.15}><div className="intro-aside"><p>Set on a quiet hilltop on Kajola Street, Aryhills is a modern boutique hotel shaped around the things that matter: a comfortable room, a warm welcome and the freedom to slow down.</p><button className="text-link" onClick={() => scrollTo('#experience')}>The Aryhills experience <ArrowUpRight size={15}/></button></div></Reveal>
-      <div className="intro-photo"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=90" alt="Warm, contemporary hotel lounge" loading="lazy" decoding="async"/><div className="photo-stamp">A PLACE<br/>TO EXHALE</div></div>
+      <div className="intro-photo"><img src="https://aryhills.com/__l5e/assets-v1/7783ecc4-c6ae-47aa-90df-c11fdd5dc4e0/aryhills-common-area-02.jpg" alt="Warm, contemporary hotel lounge" loading="lazy" decoding="async"/><div className="photo-stamp">A PLACE<br/>TO EXHALE</div></div>
     </section>
 
     <section className="experience section-pad" id="experience">
@@ -221,7 +193,8 @@ export default function App() {
       <p className="rate-note">Rates are indicative and subject to confirmation by the hotel. Complimentary breakfast included. Pay at the hotel.</p>
     </section>
 
-    <section className="interlude" id="gallery"><img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=2000&q=90" alt="Resort swimming pool surrounded by greenery" loading="lazy" decoding="async"/><div className="interlude-overlay"/><Reveal className="interlude-copy"><div className="eyebrow light"><span/> THE SLOWER HOURS</div><h2>Stay for the<br/><em>feeling.</em></h2><p>Come down for breakfast. Spend the afternoon by the water. Let the evening take its time.</p><button className="text-link light-link" onClick={() => scrollTo('#booking')}>Plan your escape <ArrowUpRight size={15}/></button></Reveal></section>
+    <Suspense fallback={<section className="gallery-section section-pad" id="gallery"><div className="eyebrow"><span/> A LOOK INSIDE ARYHILLS</div><h2>Spaces worth<br/><em>remembering.</em></h2></section>}><GallerySection /></Suspense>
+    <section className="interlude"><img src="https://aryhills.com/images/hotel/cards/aryhills-pool-01-card.jpg" alt="Aryhills swimming pool and grounds" loading="lazy" decoding="async"/><div className="interlude-overlay"/><Reveal className="interlude-copy"><div className="eyebrow light"><span/> THE SLOWER HOURS</div><h2>Stay for the<br/><em>feeling.</em></h2><p>Come down for breakfast. Spend the afternoon by the water. Let the evening take its time.</p><button className="text-link light-link" onClick={() => scrollTo('#booking')}>Plan your escape <ArrowUpRight size={15}/></button></Reveal></section>
 
     <section className="spaces section-pad" id="spaces">
       <Reveal><div className="section-heading"><div><div className="eyebrow"><span/> MADE FOR MOMENTS</div><h2>Gather well.<br/><em>Celebrate fully.</em></h2></div><p>From meaningful meetings to celebrations worth remembering, find a space that brings people together.</p></div></Reveal>
