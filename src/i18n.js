@@ -545,7 +545,7 @@ const observerInstall=(code)=>{
    const trimmed=source.trim();
    const dictionary=phraseBook[code]||{};
    let translated=dictionary[trimmed];
-   if(!translated){ translated=trimmed; for(const key of Object.keys(dictionary).sort((a,b)=>b.length-a.length)){ if(key.includes(' ')){ if(translated.includes(key)) translated=translated.split(key).join(dictionary[key]); } else { const escaped=key.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\if(!translated){ translated=trimmed; for(const key of Object.keys(dictionary).sort((a,b)=>b.length-a.length)){ if(translated.includes(key)) translated=translated.split(key).join(dictionary[key]); } }'); translated=translated.replace(new RegExp('\\\\b'+escaped+'\\\\b','g'),dictionary[key]); } } }
+   if(!translated){ translated=trimmed; for(const key of Object.keys(dictionary).sort((a,b)=>b.length-a.length)){ if(key.includes(' ')){ if(translated.includes(key)) translated=translated.split(key).join(dictionary[key]); } else { translated=translated.replace(new RegExp('\\b'+key+'\\b','g'),dictionary[key]); } } }
    const next=translated!==trimmed?source.replace(trimmed,translated):source;
    if(current!==next)node.nodeValue=next;
    node.__aryhillsApplied=next;
