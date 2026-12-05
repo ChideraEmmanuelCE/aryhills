@@ -315,7 +315,7 @@ const observerInstall=(code)=>{
    node.__aryhillsApplied=next;
   } else if(node.nodeType===Node.ELEMENT_NODE){
    if(['SCRIPT','STYLE'].includes(node.tagName)||node.isContentEditable)return;
-   for(const attr of ['placeholder','aria-label','title']){
+   for(const attr of ['placeholder','aria-label','title','alt']){
     if(!node.hasAttribute(attr))continue;
     const current=node.getAttribute(attr);
     const previous=node.getAttribute('data-aryhills-applied-'+attr);
