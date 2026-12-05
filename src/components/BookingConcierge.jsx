@@ -184,7 +184,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
      return;
    }
    if(intent==='price'){showRates(lang);return;}
-   if(/\b(?:room types|types of room|show me rooms|room options|available rooms|list rooms)\b/i.test(q)){showRates(lang);return;}
+   if(/\b(?:room types|types of room|show me rooms|room options|available rooms|list rooms)\b/i.test(q)){resetBooking(lang);return;}
    const responseKeys={payment:'paymentAnswer',breakfast:'breakfast',pool:'pool',checkin:'checkinAnswer',location:'location',restaurant:'restaurant',facilities:'facilitiesAnswer'};
    if(responseKeys[intent]){add(ariText(lang,responseKeys[intent]));return;}
    if(intent==='thanks'){add(ariText(lang,'thanks'));return;}
