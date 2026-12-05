@@ -92,6 +92,12 @@ function HotelSite() {
   const previewCountry = value => { const next = countries.find(country => country.code === value); if (!next) return; setCountryCode(value); setCode(next.defaultLanguage); };
   useEffect(() => { if (countryCode && !selectedCountry.languages.includes(code)) setCode(selectedCountry.defaultLanguage); }, [countryCode, code, selectedCountry]);
   const currentLanguage = languages.find(language => language.code === code) || languages[0];
+  useEffect(() => {
+    if (!showLocaleSetup) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [showLocaleSetup]);
   const currency = selectedCountry.currency;
   const money = amount => formatPrice(amount, currency, selectedCountry.locale, currencyRates);
   const saveCountry = value => { setCountryCode(value); try { localStorage.setItem('aryhills-country', value); } catch {} };
