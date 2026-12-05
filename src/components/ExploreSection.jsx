@@ -28,10 +28,10 @@ export default function ExploreSection() {
         href="#gallery"
         key={space.title}
         className={`explore-card ${space.className||''}`}
-        initial={{opacity:0,y:34,scale:.985}}
-        whileInView={{opacity:1,y:0,scale:1}}
+        initial={{opacity:0,y:42,scale:.975,filter:"blur(5px)"}}
+        whileInView={{opacity:1,y:0,scale:1,filter:"blur(0px)"}}
         viewport={{once:true,amount:.12}}
-        transition={{duration:.85,delay:(index%3)*.09,ease}}
+        transition={{duration:1.05,delay:(index%3)*.11,ease}}
       >
         <img src={space.image} alt={`Aryhills ${space.title}`} loading={index<4?'eager':'lazy'} decoding="async"/>
         <span className="explore-card-shade"/>
