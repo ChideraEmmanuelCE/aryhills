@@ -543,18 +543,21 @@ const remoteTranslationUrl = (code, text) => 'https://translate.googleapis.com/t
 const requestRemoteTranslation = async (code, source) => {
   const key = code + ':' + source;
   if (remoteTranslationCache.has(key)) return remoteTranslationCache.get(key);
-  if (remoteTranslationInFlight.has(key)) return null;
-  remoteTranslationInFlight.add(key);
-  try {
-    const response = await fetch(remoteTranslationUrl(code, source), { credentials: 'omit' });
-    if (!response.ok) throw new Error('Translation service unavailable');
-    const payload = await response.json();
-    const translated = Array.isArray(payload?.[0]) ? payload[0].map(part => part?.[0] || '').join('') : '';
-    if (!translated || translated === source) return null;
-    remoteTranslationCache.set(key, translated);
-    return translated;
-  } catch { return null; }
-  finally { remoteTranslationInFlight.delete(key); }
+  if (remoteTranslationPending.has(key)) return remoteTranslationPending.get(key);
+  const task = (async () => {
+    try {
+      const response = await fetch(remoteTranslationUrl(code, source), { credentials: 'omit' });
+      if (!response.ok) throw new Error('Translation service unavailable');
+      const payload = await response.json();
+      const translated = Array.isArray(payload?.[0]) ? payload[0].map(part => part?.[0] || '').join('') : '';
+      if (!translated || translated === source) return null;
+      remoteTranslationCache.set(key, translated);
+      return translated;
+    } catch { return null; }
+    finally { remoteTranslationPending.delete(key); }
+  })();
+  remoteTranslationPending.set(key, task);
+  return task;
 };
 const observerInstall=(code)=>{
  if(!document.body)return ()=>{};
@@ -572,7 +575,7 @@ const observerInstall=(code)=>{
    const next=translated!==trimmed?source.replace(trimmed,translated):source;
    if(current!==next)node.nodeValue=next;
    node.__aryhillsApplied=next;
-   if(code!=='en' && translated===trimmed && trimmed.length>1 && trimmed.length<220 && /[A-Za-z]/.test(trimmed) && !/^(ARYHILLS|HOTEL|NGN|USD|EUR|GBP)$/i.test(trimmed)){
+   if(code!=='en' && (translated===trimmed || /[A-Za-z]{3,}/.test(translated)) && trimmed.length>1 && trimmed.length<220 && /[A-Za-z]/.test(trimmed) && !/^(ARYHILLS|HOTEL|NGN|USD|EUR|GBP)$/i.test(trimmed)){
     requestRemoteTranslation(code,trimmed).then(result=>{
      if(!result || !node.isConnected || node.__aryhillsSource!==source || document.documentElement.dataset.language!==code)return;
      const latest=node.nodeValue;
