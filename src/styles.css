@@ -976,3 +976,21 @@ main::after{content:"";position:fixed;inset:0;z-index:120;pointer-events:none;op
 
 /* Language selector and locale direction support */
 .language-switcher{display:inline-flex;align-items:center;margin-left:12px}.language-switcher select{appearance:none;max-width:142px;border:1px solid rgba(53,72,58,.25);border-radius:2px;background:#fffdf8;color:#35483a;padding:9px 25px 9px 10px;font-size:11px;cursor:pointer}.language-switcher select:focus-visible{outline:2px solid #b89b70;outline-offset:3px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}html[dir="rtl"] body{text-align:right}html[dir="rtl"] .announcement,html[dir="rtl"] .nav-wrap,html[dir="rtl"] .booking-fields,html[dir="rtl"] .footer-main{direction:rtl}html[dir="rtl"] .hero-copy{left:auto;right:11%}html[dir="rtl"] .interlude-copy{left:auto;right:11%}html[dir="rtl"] .hero-shade{background:linear-gradient(270deg,rgba(19,29,23,.76),rgba(22,31,24,.2) 68%),linear-gradient(0deg,rgba(18,25,20,.32),transparent 45%)}@media(max-width:640px){.language-switcher{margin-left:auto;margin-right:12px}.language-switcher select{max-width:112px;padding:8px 6px}html[dir="rtl"] .hero-copy,html[dir="rtl"] .interlude-copy{right:7%;left:7%}}
+
+
+/* RTL refinements for the editorial gallery and navigation */
+html[dir="rtl"] .gallery-heading,
+html[dir="rtl"] .gallery-collection-heading{direction:rtl;text-align:right}
+html[dir="rtl"] .gallery-collection-meta{direction:rtl;text-align:left}
+html[dir="rtl"] .gallery-collection-description,
+html[dir="rtl"] .gallery-tile-caption,
+html[dir="rtl"] .gallery-footnote{text-align:right}
+html[dir="rtl"] .gallery-collection-action{direction:rtl}
+html[dir="rtl"] .nav-wrap{flex-direction:row-reverse}
+html[dir="rtl"] .language-switcher{margin-left:0;margin-right:12px}
+html[dir="rtl"] .gallery-prev{left:auto;right:18px}
+html[dir="rtl"] .gallery-next{right:auto;left:18px}
+@media(max-width:640px){
+ html[dir="rtl"] .gallery-prev{right:10px}
+ html[dir="rtl"] .gallery-next{left:10px}
+}
