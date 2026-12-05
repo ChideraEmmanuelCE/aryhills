@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion
 const AdminAuthGate = lazy(() => import('./components/AdminAuthGate.jsx'));
 const GallerySection = lazy(() => import('./components/GallerySection.jsx'));
 const ExploreSection = lazy(() => import('./components/ExploreSection.jsx'));
-import { useLanguage, LanguageSwitcher, languages } from './i18n.js';
+import { useLanguage, languages } from './i18n.js';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Menu, X, Waves, Trees, Utensils, Sparkles, MapPin, Clock3, Users, BedDouble } from 'lucide-react';
 
 const rooms = [
