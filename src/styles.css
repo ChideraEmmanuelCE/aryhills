@@ -899,3 +899,18 @@ main::after{content:"";position:fixed;inset:0;z-index:120;pointer-events:none;op
 @media(prefers-reduced-motion:reduce){
  .venue-card,.venue-card-image img,.venue-card-bottom button{transition:none!important}
 }
+
+
+/* Feature the largest gathering space without implying an unverified hall photograph. */
+.venue-card-3{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+.venue-card-3 .venue-card-image{height:100%;min-height:310px}
+.venue-card-3 .venue-card-copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(26px,4vw,54px)}
+.venue-card-3 .venue-card-copy h3{font-size:clamp(30px,3.2vw,43px)}
+.venue-card-3 .venue-card-copy>p{max-width:420px}
+.venue-card-3 .venue-card-bottom{align-items:flex-start;flex-direction:column;gap:15px}
+@media(max-width:760px){
+ .venue-card-3{grid-column:auto;display:block}
+ .venue-card-3 .venue-card-image{height:clamp(225px,62vw,340px);min-height:0}
+ .venue-card-3 .venue-card-copy{padding:22px 20px 23px}
+ .venue-card-3 .venue-card-copy h3{font-size:27px}
+}
