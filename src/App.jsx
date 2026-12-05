@@ -313,21 +313,31 @@ function HotelSite() {
     </header>
     {menuOpen && <nav className="mobile-menu" id="mobile-navigation" aria-label="Mobile navigation">{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}<ArrowUpRight size={16}/></button>)}<button onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={16}/></button></nav>}
 
-    <section className="hero" id="main-content" tabIndex="-1" ref={heroRef}>
+    <section className="hero hero-redesign" id="main-content" tabIndex="-1" ref={heroRef}>
       <motion.div className="hero-image" style={{ y: heroParallax, scale: heroScale }} />
       <div className="hero-shade" />
-
-      <div className="hero-copy">
-        <motion.div className="eyebrow light" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .2 }}><span /> A NEW PERSPECTIVE ON HOSPITALITY</motion.div>
-        <motion.h1 initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: .16, delayChildren: .36 } } }}>
-          <motion.span className="hero-title-line" variants={{ hidden: { opacity: 0, y: 34, clipPath: 'inset(0 0 100% 0)' }, visible: { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', transition: { duration: 1.05, ease: [.19, 1, .22, 1] } } }}>Arrive somewhere</motion.span>
-          <motion.em className="hero-title-line" variants={{ hidden: { opacity: 0, y: 34, clipPath: 'inset(0 0 100% 0)' }, visible: { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', transition: { duration: 1.15, ease: [.19, 1, .22, 1] } } }}>entirely different.</motion.em>
-        </motion.h1>
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .65 }}>A considered retreat above Ilesa. Thoughtful spaces, intuitive service and time that belongs to you.</motion.p>
-        <motion.button className="text-link light-link" onClick={() => scrollTo('#experience')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .8 }}>{t('discover')} <ArrowDown size={15}/></motion.button>
+      <div className="hero-topline">
+        <span className="hero-location"><MapPin size={13}/> ILESA, OSUN STATE · NIGERIA</span>
+        <span className="hero-edition">A MORE PERSONAL KIND OF HOSPITALITY</span>
       </div>
-      <div className="hero-index"><span>01</span><i/><span>04</span></div>
-      <div className="hero-caption"><MapPin size={13}/> KAJOLA STREET, ILESA</div>
+      <div className="hero-copy">
+        <motion.div className="eyebrow light" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .2 }}><span /> YOUR PLACE ABOVE THE EVERYDAY</motion.div>
+        <motion.h1 initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: .16, delayChildren: .36 } } }}>
+          <motion.span className="hero-title-line" variants={{ hidden: { opacity: 0, y: 34, clipPath: 'inset(0 0 100% 0)' }, visible: { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', transition: { duration: 1.05, ease: [.19, 1, .22, 1] } } }}>A little further</motion.span>
+          <motion.em className="hero-title-line" variants={{ hidden: { opacity: 0, y: 34, clipPath: 'inset(0 0 100% 0)' }, visible: { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', transition: { duration: 1.15, ease: [.19, 1, .22, 1] } } }}>from the ordinary.</motion.em>
+        </motion.h1>
+        <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .68, duration: .8 }}>Come up for a slower morning, a thoughtful stay and the kind of welcome that makes you feel right at home.</motion.p>
+        <motion.div className="hero-actions" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .82, duration: .8 }}>
+          <button className="hero-primary" onClick={() => scrollTo('#booking')}>Plan your stay <ArrowUpRight size={16}/></button>
+          <button className="hero-secondary" onClick={() => scrollTo('#rooms')}>Discover the rooms <ArrowDown size={15}/></button>
+        </motion.div>
+      </div>
+      <motion.aside className="hero-feature-card" initial={{ opacity: 0, y: 26, rotate: 1.5 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: .9, duration: 1, ease: [.19, 1, .22, 1] }}>
+        <div className="hero-feature-image"><img src="https://aryhills.com/__l5e/assets-v1/7783ecc4-c6ae-47aa-90df-c11fdd5dc4e0/aryhills-common-area-02.jpg" alt="The warm, contemporary lounge at Aryhills" fetchPriority="high"/></div>
+        <div className="hero-feature-caption"><span>THE ARYHILLS FEELING</span><strong>Room to breathe.<br/><em>Space to belong.</em></strong></div>
+        <span className="hero-feature-number">01 <i/> 04</span>
+      </motion.aside>
+      <div className="hero-bottomline"><span><i/> MADE FOR THE MOMENTS THAT MATTER</span><span>HILLTOP CALM · THOUGHTFUL COMFORT</span></div>
     </section>
 
     <section className="booking-shell booking-command" id="booking">
