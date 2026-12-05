@@ -89,6 +89,23 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    setError('');
    if(!contactName.trim()||!contactPhone.trim()){setError('Please enter your name and phone number so the hotel can contact you.');return;}
    setSubmitting(true);
+   try{
+     // Recheck the exact room IDs immediately before sending the request; admin changes may have happened while the chat was open.
+     const latestResponse=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:import.meta.env.VITE_SUPABASE_ANON_KEY},body:JSON.stringify({action:'availability',check_in:checkIn,check_out:checkOut})});
+     const latest=await latestResponse.json();
+     if(!latestResponse.ok)throw new Error(latest.error||'Could not refresh room availability.');
+     if(latest.inventory_configured){
+       const liveType=(latest.room_types||[]).find(item=>item.name===room);
+       const liveIds=new Set((latest.available_rooms||[]).map(item=>item.id));
+       const stillAvailable=selectedRoomIds.every(id=>liveIds.has(id));
+       if(!liveType||Number(liveType.available_rooms)<Number(roomCount)||!stillAvailable){
+         setAvailability(latest);
+         setSelectedRoomIds(current=>current.filter(id=>liveIds.has(id)));
+         setStep('rooms');
+         throw new Error(chatLanguage==='es'?'La disponibilidad ha cambiado. Una o más habitaciones ya no están disponibles. Revisa la selección.':chatLanguage==='fr'?'Les disponibilités ont changé. Une ou plusieurs chambres ne sont plus disponibles. Vérifiez votre sélection.':chatLanguage==='ar'?'تغير التوفر. لم تعد غرفة واحدة أو أكثر متاحة. يرجى مراجعة اختيارك.':'Room availability has changed. One or more selected rooms are no longer available. Please review your selection.');
+       }
+     }
+   }catch(error){setSubmitting(false);setError(error.message||'Could not refresh room availability.');return;}
    const detail=['RESERVATION REQUEST VIA ARI ASSIST','Arrival: '+checkIn,'Departure: '+checkOut,'Nights: '+nightsBetween(checkIn,checkOut),'Rooms requested: '+roomCount,'Guests: '+guests,'Room preference: '+room,'Requested room numbers: '+(availability?.inventory_configured?selectedRoomIds.map(id=>(availability.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean).join(', '):'Not assigned; hotel confirmation required'),'Inventory check: '+(availability?.inventory_configured?'Live inventory checked; subject to final hotel confirmation':'Inventory not configured; manual confirmation required')].join('\n');
    try{
      await onBook?.({checkIn,checkOut,roomType:room,roomIds:selectedRoomIds,roomNumbers:selectedRoomIds.map(id=>(availability?.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean),guests:Number(guests),roomCount:Number(roomCount),message:detail,contactName:contactName.trim(),contactPhone:contactPhone.trim(),contactEmail:contactEmail.trim()});
@@ -122,8 +139,8 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const handleSubmit=e=>{e.preventDefault();answer(draft);};
  return <>
   <button className="concierge-launcher" onClick={()=>setOpen(true)} aria-label="Open Ari Assist"><span className="concierge-launcher-icon"><MessageCircle size={20}/><i/></span><span><b>Chat with Ari Assist</b><small>{chatLanguage==="es"?"Reservas y atención al huésped":chatLanguage==="fr"?"Réservations et assistance":chatLanguage==="ar"?"الحجوزات ومساعدة النزلاء":"Bookings & guest assistance"}</small></span><ArrowRight size={17}/></button>
-  <AnimatePresence>{open&&<motion.aside className="concierge-panel" role="dialog" aria-modal="true" aria-label="Ari Assist booking assistant" initial={{opacity:0,y:22,scale:.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:18}} transition={{duration:.25}}>
-   <header className="concierge-head"><div className="concierge-avatar"><Sparkles size={18}/></div><div><b>Ari Assist</b><small><i/> Aryhills digital booking assistant</small><label className="ari-language-control"><span>{tr("language")}</span><select value={chatLanguage} onChange={e=>{setChatLanguage(e.target.value);setSiteLanguage(e.target.value);add(ariText(e.target.value,"welcome"));}}>{languages.filter(item=>ariLanguages.includes(item.code)).map(item=><option key={item.code} value={item.code}>{item.native}</option>)}</select></label></div><button onClick={()=>setOpen(false)} aria-label="Close Ari Assist"><X size={19}/></button></header>
+  <AnimatePresence>{open&&<motion.aside className="concierge-panel" lang={chatLanguage} dir={chatLanguage==="ar"?"rtl":"ltr"} role="dialog" aria-modal="true" aria-label="Ari Assist booking assistant" initial={{opacity:0,y:22,scale:.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:18}} transition={{duration:.25}}>
+   <header className="concierge-head"><div className="concierge-avatar"><Sparkles size={18}/></div><div><b>Ari Assist</b><small><i/> {chatLanguage==="es"?"Asistente digital de Aryhills":chatLanguage==="fr"?"Assistant numérique Aryhills":chatLanguage==="ar"?"مساعد الحجز الرقمي في Aryhills":chatLanguage==="pt"?"Assistente digital de reservas Aryhills":chatLanguage==="de"?"Digitaler Buchungsassistent von Aryhills":chatLanguage==="yo"?"Olùrànlọ́wọ́ ìforúkọsílẹ̀ Aryhills":chatLanguage==="ha"?"Mataimakin ajiyar ɗaki na Aryhills":chatLanguage==="ig"?"Onye enyemaka ndoputa Aryhills":"Aryhills digital booking assistant"}</small><label className="ari-language-control"><span>{tr("language")}</span><select value={chatLanguage} onChange={e=>{setChatLanguage(e.target.value);setSiteLanguage(e.target.value);add(ariText(e.target.value,"welcome"));}}>{languages.filter(item=>ariLanguages.includes(item.code)).map(item=><option key={item.code} value={item.code}>{item.native}</option>)}</select></label></div><button onClick={()=>setOpen(false)} aria-label="Close Ari Assist"><X size={19}/></button></header>
    <div className="concierge-messages" ref={scrollRef} aria-live="polite">
     {messages.map((m,i)=><div key={i} className={'concierge-message '+m.from}>{m.from==='assistant'&&<span className="concierge-mini-avatar">A</span>}<p>{m.text}</p></div>)}
     {step==='welcome'&&<div className="concierge-quick-actions">
