@@ -133,6 +133,101 @@ sw:{'Rooms & suites':'Vyumba na vyumba maalum','Tower apartments':'Fleti za mnar
 pt:{'Rooms & suites':'Quartos e suítes','Tower apartments':'Apartamentos da torre','Restaurant & bar':'Restaurante e bar','Pool & garden':'Piscina e jardim','Board room':'Sala de reuniões','Rest, reset and settle in':'Descanse e sinta-se em casa','A little more room to stay':'Mais espaço para a sua estadia','Good food, easy company':'Boa comida e boa companhia','Long afternoons by the water':'Longas tardes junto à água','A considered space to meet':'Um espaço pensado para reuniões','Bar':'Bar','Garden':'Jardim','Rooms':'Quartos','Gallery':'Galeria','View image':'Ver imagem','Previous image':'Imagem anterior','Next image':'Imagem seguinte','Close gallery':'Fechar galeria'}
 });
 
+
+/* Long-form hotel storytelling and booking reassurance copy. */
+Object.assign(phraseBook,{
+fr:{
+'A HILLTOP RETREAT ABOVE THE EVERYDAY':'UN REFUGE SUR LES HAUTEURS, LOIN DU QUOTIDIEN',
+'A thoughtful hilltop stay in Ilesa. Unhurried mornings, warm hospitality and room to breathe.':'Un séjour paisible sur les hauteurs d’Ilesa. Des matinées sans hâte, un accueil chaleureux et de l’espace pour respirer.',
+'Set on a quiet hilltop on Kajola Street, Aryhills is a modern boutique hotel shaped around the things that matter: a comfortable room, a warm welcome and the freedom to slow down.':'Situé sur les hauteurs paisibles de Kajola Street, Aryhills est un hôtel-boutique moderne pensé autour de l’essentiel : une chambre confortable, un accueil chaleureux et la liberté de ralentir.',
+'Not just somewhere to stay. A setting that makes the time away feel like time well spent.':'Bien plus qu’un lieu où séjourner. Un cadre qui transforme votre escapade en un moment précieux.',
+'Green grounds, quiet corners and a pool made for long, easy afternoons.':'Des jardins verdoyants, des coins tranquilles et une piscine idéale pour de longs après-midis paisibles.',
+'Good food, easy conversation and a relaxed end to the day.':'Une bonne cuisine, des conversations agréables et une fin de journée tout en douceur.',
+'Open horizons and a little distance from the noise of everyday life.':'Des horizons dégagés et un peu de recul face au tumulte du quotidien.',
+'Attentive, human hospitality that makes everything feel effortless.':'Une hospitalité attentionnée et humaine qui rend chaque instant simple et agréable.',
+'Come down for breakfast. Spend the afternoon by the water. Let the evening take its time.':'Venez prendre le petit-déjeuner. Passez l’après-midi au bord de l’eau. Laissez la soirée s’étirer.',
+'From meaningful meetings to celebrations worth remembering, find a space that brings people together.':'Des réunions importantes aux célébrations inoubliables, trouvez un espace qui rassemble.',
+'We'll take care of the welcome. You take care of the moment.':'Nous nous occupons de vous accueillir. Profitez pleinement de l’instant.',
+'Rates and availability are confirmed directly by the Aryhills team. This enquiry does not confirm a reservation.':'Les tarifs et disponibilités sont confirmés directement par l’équipe Aryhills. Cette demande ne constitue pas une réservation confirmée.',
+'Share a few details and our team will get back to you to confirm availability, current rates and next steps. This is an enquiry, not a confirmed booking.':'Communiquez-nous quelques informations et notre équipe vous contactera pour confirmer les disponibilités, les tarifs en vigueur et la suite. Il s’agit d’une demande de renseignements, et non d’une réservation confirmée.',
+'Prefer flexibility? Leave the room preference as “Any available room”. The hotel will confirm the best available option and current rate.':'Vous préférez garder le choix ? Sélectionnez « Toute chambre disponible ». L’hôtel vous confirmera la meilleure option disponible et le tarif actuel.',
+'Rates are indicative and subject to confirmation by the hotel. Breakfast inclusions vary by room; please confirm when booking. Pay at the hotel.':'Les tarifs sont indicatifs et doivent être confirmés par l’hôtel. Le petit-déjeuner inclus varie selon la chambre ; veuillez le vérifier lors de la réservation. Paiement à l’hôtel.',
+'Amenities confirmed by the hotel':'Équipements à confirmer auprès de l’hôtel','Ask about available facilities':'Renseignez-vous sur les équipements disponibles','A quieter kind of hotel.':'Un hôtel d’un autre calme.','Perched above it all in Ilesa.':'Sur les hauteurs d’Ilesa.','Whenever you’re':'Quand vous serez','ready to unwind.':'prêt à vous détendre.'
+},
+es:{
+'A HILLTOP RETREAT ABOVE THE EVERYDAY':'UN REFUGIO EN LO ALTO, LEJOS DE LO COTIDIANO',
+'A thoughtful hilltop stay in Ilesa. Unhurried mornings, warm hospitality and room to breathe.':'Una estancia tranquila en las colinas de Ilesa. Mañanas sin prisas, hospitalidad cálida y espacio para respirar.',
+'Set on a quiet hilltop on Kajola Street, Aryhills is a modern boutique hotel shaped around the things that matter: a comfortable room, a warm welcome and the freedom to slow down.':'En una tranquila colina de Kajola Street, Aryhills es un hotel boutique moderno centrado en lo esencial: una habitación cómoda, una bienvenida cálida y la libertad de bajar el ritmo.',
+'Not just somewhere to stay. A setting that makes the time away feel like time well spent.':'No es solo un lugar donde alojarse. Es un entorno que convierte la escapada en tiempo bien aprovechado.',
+'Green grounds, quiet corners and a pool made for long, easy afternoons.':'Jardines verdes, rincones tranquilos y una piscina para disfrutar de largas tardes relajadas.',
+'Good food, easy conversation and a relaxed end to the day.':'Buena comida, conversaciones agradables y un final de día relajado.',
+'Open horizons and a little distance from the noise of everyday life.':'Horizontes abiertos y cierta distancia del ruido cotidiano.',
+'Attentive, human hospitality that makes everything feel effortless.':'Una atención cercana y humana que hace que todo resulte sencillo.',
+'Come down for breakfast. Spend the afternoon by the water. Let the evening take its time.':'Baja a desayunar. Pasa la tarde junto al agua. Deja que la noche transcurra sin prisa.',
+'From meaningful meetings to celebrations worth remembering, find a space that brings people together.':'Desde reuniones importantes hasta celebraciones memorables, encuentra un espacio que reúne a las personas.',
+'We'll take care of the welcome. You take care of the moment.':'Nosotros nos encargamos de recibirte. Tú disfruta del momento.',
+'Rates and availability are confirmed directly by the Aryhills team. This enquiry does not confirm a reservation.':'El equipo de Aryhills confirma directamente las tarifas y la disponibilidad. Esta consulta no confirma una reserva.',
+'Share a few details and our team will get back to you to confirm availability, current rates and next steps. This is an enquiry, not a confirmed booking.':'Comparte algunos datos y nuestro equipo se pondrá en contacto para confirmar disponibilidad, tarifas actuales y próximos pasos. Es una consulta, no una reserva confirmada.',
+'Prefer flexibility? Leave the room preference as “Any available room”. The hotel will confirm the best available option and current rate.':'¿Prefieres flexibilidad? Deja la opción de habitación como «Cualquier habitación disponible». El hotel confirmará la mejor opción y la tarifa vigente.',
+'Rates are indicative and subject to confirmation by the hotel. Breakfast inclusions vary by room; please confirm when booking. Pay at the hotel.':'Las tarifas son orientativas y están sujetas a confirmación del hotel. El desayuno incluido varía según la habitación; consúltalo al reservar. Paga en el hotel.',
+'Amenities confirmed by the hotel':'Servicios por confirmar con el hotel','Ask about available facilities':'Consulta las instalaciones disponibles','A quieter kind of hotel.':'Un hotel de otra tranquilidad.','Perched above it all in Ilesa.':'En lo alto de Ilesa.','Whenever you’re':'Cuando estés','ready to unwind.':'listo para desconectar.'
+},
+ar:{
+'A HILLTOP RETREAT ABOVE THE EVERYDAY':'ملاذ على قمة التل بعيداً عن صخب الحياة اليومية',
+'A thoughtful hilltop stay in Ilesa. Unhurried mornings, warm hospitality and room to breathe.':'إقامة هادئة على تلال إيلِشا. صباحات بلا استعجال وضيافة دافئة ومساحة للاسترخاء.',
+'Set on a quiet hilltop on Kajola Street, Aryhills is a modern boutique hotel shaped around the things that matter: a comfortable room, a warm welcome and the freedom to slow down.':'يقع أري هيلز على تلة هادئة في شارع كاجولا، وهو فندق بوتيكي حديث يهتم بما يهم حقاً: غرفة مريحة وترحيب دافئ وحرية الاستمتاع بالهدوء.',
+'Not just somewhere to stay. A setting that makes the time away feel like time well spent.':'ليس مجرد مكان للإقامة، بل أجواء تجعل وقت ابتعادك عن الروتين وقتاً يستحقه.',
+'Green grounds, quiet corners and a pool made for long, easy afternoons.':'مساحات خضراء وزوايا هادئة ومسبح لأمسيات طويلة ومريحة.',
+'Good food, easy conversation and a relaxed end to the day.':'طعام شهي وأحاديث لطيفة وختام هادئ لليوم.',
+'Open horizons and a little distance from the noise of everyday life.':'آفاق مفتوحة ومسافة مريحة عن ضجيج الحياة اليومية.',
+'Attentive, human hospitality that makes everything feel effortless.':'ضيافة إنسانية واهتمام بالتفاصيل يجعل كل شيء أكثر سهولة.',
+'Come down for breakfast. Spend the afternoon by the water. Let the evening take its time.':'استمتع بالإفطار، واقضِ فترة ما بعد الظهر بجانب الماء، ودع المساء يمضي على مهل.',
+'From meaningful meetings to celebrations worth remembering, find a space that brings people together.':'من الاجتماعات المهمة إلى الاحتفالات التي لا تُنسى، اختر مساحة تجمع الناس.',
+'We'll take care of the welcome. You take care of the moment.':'نتولى نحن الترحيب بك، واستمتع أنت باللحظة.',
+'Rates and availability are confirmed directly by the Aryhills team. This enquiry does not confirm a reservation.':'يؤكد فريق أري هيلز الأسعار والتوافر مباشرة. هذا الاستفسار لا يُعد حجزاً مؤكداً.',
+'Share a few details and our team will get back to you to confirm availability, current rates and next steps. This is an enquiry, not a confirmed booking.':'شاركنا بعض التفاصيل وسيتواصل معك فريقنا لتأكيد التوافر والأسعار الحالية والخطوات التالية. هذا استفسار وليس حجزاً مؤكداً.',
+'Prefer flexibility? Leave the room preference as “Any available room”. The hotel will confirm the best available option and current rate.':'هل تفضل المرونة؟ اترك اختيار الغرفة على «أي غرفة متاحة». سيؤكد الفندق أفضل خيار متاح والسعر الحالي.',
+'Rates are indicative and subject to confirmation by the hotel. Breakfast inclusions vary by room; please confirm when booking. Pay at the hotel.':'الأسعار تقديرية وتخضع لتأكيد الفندق. يختلف تضمين الإفطار حسب الغرفة؛ يرجى التأكد عند الحجز. يتم الدفع في الفندق.',
+'Amenities confirmed by the hotel':'المرافق التي يؤكدها الفندق','Ask about available facilities':'استفسر عن المرافق المتاحة','A quieter kind of hotel.':'فندق بطابع أكثر هدوءاً.','Perched above it all in Ilesa.':'على مرتفعات إيلِشا.','Whenever you’re':'متى ما كنت','ready to unwind.':'مستعداً للاسترخاء.'
+},
+yo:{
+'A HILLTOP RETREAT ABOVE THE EVERYDAY':'IBI ÌSINMI LÓRÍ ÒKÈ, KÍ O SẸ́YÌN ÌRÚRÙN AYÉ OJỌ́LỌ́JỌ́',
+'A thoughtful hilltop stay in Ilesa. Unhurried mornings, warm hospitality and room to breathe.':'Ìgbé ìsinmi lórí òkè ní Ìjẹ̀ṣà. Àwọn òwúrọ̀ alálàáfíà, ìtẹ́wọ́gbà tó gbóná àti àyè láti mí.',
+'Set on a quiet hilltop on Kajola Street, Aryhills is a modern boutique hotel shaped around the things that matter: a comfortable room, a warm welcome and the freedom to slow down.':'Aryhills wà lórí òkè tó dákẹ́jẹ ní Kajola Street. Ó jẹ́ hotẹẹli òde òní tó dá lórí ohun pàtàkì: yàrá tó rọrùn, ìtẹ́wọ́gbà tó dára àti àǹfààní láti sinmi.',
+'Not just somewhere to stay. A setting that makes the time away feel like time well spent.':'Kì í ṣe ibi ìgbé lásán. Ó jẹ́ àyíká tó sọ àkókò ìsinmi di àkókò tó níye lórí.',
+'Green grounds, quiet corners and a pool made for long, easy afternoons.':'Ọgbà ewéko, àwọn ibi ìdákẹ́jẹ àti adágún omi fún ìsinmi ọ̀sán tó gùn.',
+'Good food, easy conversation and a relaxed end to the day.':'Oúnjẹ dídùn, ìjíròrò tó rọrùn àti ìparí ọjọ́ alálàáfíà.',
+'Open horizons and a little distance from the noise of everyday life.':'Ojú ọ̀run tó gbòòrò àti jíjìnnà díẹ̀ sí ariwo ayé ojoojúmọ́.',
+'Attentive, human hospitality that makes everything feel effortless.':'Ìtọ́jú àlejò tó nífẹ̀ẹ́ àti tó jẹ́ kí ohun gbogbo rọrùn.',
+'Come down for breakfast. Spend the afternoon by the water. Let the evening take its time.':'Wá jẹun àárọ̀. Lo ọ̀sán lẹ́gbẹ̀ẹ́ omi. Jẹ́ kí ìrọ̀lẹ́ má ṣe yára.',
+'From meaningful meetings to celebrations worth remembering, find a space that brings people together.':'Láti ìpàdé pàtàkì dé ayẹyẹ tí a ó rántí, rí ibi tó ń kó ènìyàn jọ.',
+'We'll take care of the welcome. You take care of the moment.':'Àwa yóò tọ́jú ìtẹ́wọ́gbà rẹ. Ìwọ gbádùn àkókò náà.',
+'Rates and availability are confirmed directly by the Aryhills team. This enquiry does not confirm a reservation.':'Ẹgbẹ́ Aryhills ni yóò jẹ́rìí iye owó àti yàrá tó wà. Ìbéèrè yìí kì í ṣe ìforúkọsílẹ̀ tó ti dájú.',
+'Share a few details and our team will get back to you to confirm availability, current rates and next steps. This is an enquiry, not a confirmed booking.':'Pín díẹ̀ lára àlàyé rẹ, ẹgbẹ́ wa yóò kàn sí ọ láti jẹ́rìí yàrá tó wà, iye owó tuntun àti ohun tó kàn. Èyí jẹ́ ìbéèrè, kì í ṣe ìforúkọsílẹ̀ tó ti dájú.',
+'Prefer flexibility? Leave the room preference as “Any available room”. The hotel will confirm the best available option and current rate.':'Ṣé o fẹ́ àṣàyàn tó rọrùn? Fi yíyan yàrá sí “Yàrá èyíkéyìí tó wà”. Hotẹẹli yóò jẹ́rìí àṣàyàn tó dára jù àti iye owó rẹ̀.',
+'Rates are indicative and subject to confirmation by the hotel. Breakfast inclusions vary by room; please confirm when booking. Pay at the hotel.':'Iye owó jẹ́ àfojúsùn, hotẹẹli sì gbọ́dọ̀ jẹ́rìí rẹ̀. Oúnjẹ àárọ̀ tó wà nínú iye owó yàtọ̀ sí yàrá kọ̀ọ̀kan; jọ̀wọ́ jẹ́rìí nígbà ìforúkọsílẹ̀. Sanwó ní hotẹẹli.',
+'Amenities confirmed by the hotel':'Àwọn ohun èlò tí hotẹẹli jẹ́rìí','Ask about available facilities':'Béèrè nípa àwọn ohun èlò tó wà','A quieter kind of hotel.':'Hotẹẹli tó ní ìdákẹ́jẹ pàtàkì.','Perched above it all in Ilesa.':'Lórí òkè ní Ìjẹ̀ṣà.','Whenever you’re':'Nígbàkígbà tí o bá','ready to unwind.':'fẹ́ sinmi.'
+},
+ha:{
+'A HILLTOP RETREAT ABOVE THE EVERYDAY':'WURIN HUTAWA A KAN TUDU, NESANTAR DA HAYANIYAR YAU DA KULLUM',
+'A thoughtful hilltop stay in Ilesa. Unhurried mornings, warm hospitality and room to breathe.':'Zaman hutu a kan tudu a Ilesa. Safiya cikin natsuwa, kyakkyawar tarba da fili don hutawa.',
+'Set on a quiet hilltop on Kajola Street, Aryhills is a modern boutique hotel shaped around the things that matter: a comfortable room, a warm welcome and the freedom to slow down.':'Aryhills yana kan tudun da ke da natsuwa a titin Kajola. Otal ne na zamani da aka tsara bisa abubuwan da suka fi muhimmanci: ɗaki mai daɗi, tarba mai kyau da damar yin hutu.',
+'Not just somewhere to stay. A setting that makes the time away feel like time well spent.':'Ba wurin kwana kawai ba ne. Wuri ne da ke sa lokacin hutunka ya zama mai amfani.',
+'Green grounds, quiet corners and a pool made for long, easy afternoons.':'Lambuna masu kore, wuraren natsuwa da wurin iyo don dogayen ranakun hutu.',
+'Good food, easy conversation and a relaxed end to the day.':'Abinci mai daɗi, tattaunawa mai sauƙi da ƙarshen rana cikin natsuwa.',
+'Open horizons and a little distance from the noise of everyday life.':'Faɗin sararin sama da ɗan nesa daga hayaniyar yau da kullum.',
+'Attentive, human hospitality that makes everything feel effortless.':'Karɓar baƙi cikin kulawa da mutuntaka domin komai ya kasance cikin sauƙi.',
+'Come down for breakfast. Spend the afternoon by the water. Let the evening take its time.':'Sauko don karin kumallo. Yi rana a bakin ruwa. Ka bar yamma ta zo a hankali.',
+'From meaningful meetings to celebrations worth remembering, find a space that brings people together.':'Daga muhimman tarurruka zuwa bukukuwan da za a tuna, sami wuri da ke haɗa mutane.',
+'We'll take care of the welcome. You take care of the moment.':'Mu za mu kula da tarba. Kai ka more lokacin.',
+'Rates and availability are confirmed directly by the Aryhills team. This enquiry does not confirm a reservation.':'Ma’aikatan Aryhills ne za su tabbatar da farashi da samuwa. Wannan tambaya ba ta tabbatar da ajiyar masauki ba.',
+'Share a few details and our team will get back to you to confirm availability, current rates and next steps. This is an enquiry, not a confirmed booking.':'Ka bayar da wasu bayanai, ƙungiyarmu za ta tuntube ka don tabbatar da samuwa, farashi na yanzu da mataki na gaba. Tambaya ce, ba tabbatacciyar ajiyar masauki ba.',
+'Prefer flexibility? Leave the room preference as “Any available room”. The hotel will confirm the best available option and current rate.':'Kana son zaɓi mai sassauci? Bar zaɓin ɗaki a kan “Duk ɗakin da yake akwai”. Otal ɗin zai tabbatar da mafi kyawun zaɓi da farashin yanzu.',
+'Rates are indicative and subject to confirmation by the hotel. Breakfast inclusions vary by room; please confirm when booking. Pay at the hotel.':'Farashin kiyasi ne kuma otal ɗin zai tabbatar da shi. Abin da ya shafi karin kumallo ya bambanta bisa ɗaki; a tabbatar lokacin yin rajista. Biya a otal.',
+'Amenities confirmed by the hotel':'Abubuwan more rayuwa da otal ya tabbatar','Ask about available facilities':'Yi tambaya game da wuraren da ake da su','A quieter kind of hotel.':'Otal mai natsuwa ta musamman.','Perched above it all in Ilesa.':'A kan tudu a Ilesa.','Whenever you’re':'Duk lokacin da ka','ready to unwind.':'shirya hutawa.'
+}
+});
+
 const observerInstall=(code)=>{
  if(!document.body)return ()=>{};
  const translateNode=node=>{
