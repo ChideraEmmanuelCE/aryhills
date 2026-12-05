@@ -89,6 +89,8 @@ function HotelSite() {
   const selectedCountry = countries.find(country => country.code === countryCode) || countries[0];
   const countryLanguages = languages.filter(language => selectedCountry.languages.includes(language.code));
   const updateCountry = value => { const next = countries.find(country => country.code === value); if (!next) return; saveCountry(value); if (!next.languages.includes(code)) setCode(next.defaultLanguage); };
+  useEffect(() => { if (countryCode && !selectedCountry.languages.includes(code)) setCode(selectedCountry.defaultLanguage); }, [countryCode, code, selectedCountry]);
+  const currentLanguage = languages.find(language => language.code === code) || languages[0];
   const currency = selectedCountry.currency;
   const money = amount => formatPrice(amount, currency, selectedCountry.locale, currencyRates);
   const saveCountry = value => { setCountryCode(value); try { localStorage.setItem('aryhills-country', value); } catch {} };
@@ -257,7 +259,7 @@ function HotelSite() {
     <header className="nav-wrap">
       <a className="wordmark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a>
       <nav>{nav.map(([label, id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}</nav>
-      <LanguageSwitcher availableCodes={selectedCountry.languages}/><button className="nav-book" onClick={() => scrollTo('#booking')}>{t('reserve')} <ArrowUpRight size={15}/></button>
+      <button className="nav-locale-button" type="button" onClick={() => setShowLocaleSetup(true)} aria-label="Change country and language"><MapPin size={14}/><span>{selectedCountry.code} · {currentLanguage.native}</span><ChevronDown size={13}/></button><button className="nav-book" onClick={() => scrollTo('#booking')}>{t('reserve')} <ArrowUpRight size={15}/></button>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-navigation">{menuOpen ? <X/> : <Menu/>}</button>
     </header>
     {menuOpen && <nav className="mobile-menu" id="mobile-navigation" aria-label="Mobile navigation">{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}<ArrowUpRight size={16}/></button>)}<button onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={16}/></button></nav>}
