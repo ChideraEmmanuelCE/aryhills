@@ -4,6 +4,7 @@ const AdminAuthGate = lazy(() => import('./components/AdminAuthGate.jsx'));
 const GallerySection = lazy(() => import('./components/GallerySection.jsx'));
 const ExploreSection = lazy(() => import('./components/ExploreSection.jsx'));
 const GuestExperienceHub = lazy(() => import('./components/GuestExperienceHub.jsx'));
+const BookingConcierge = lazy(() => import('./components/BookingConcierge.jsx'));
 import { useLanguage, languages } from './i18n.js';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Menu, X, Waves, Trees, Utensils, Sparkles, MapPin, Clock3, Users, BedDouble } from 'lucide-react';
 
@@ -309,27 +310,29 @@ function HotelSite() {
       <div className="hero-shade" />
 
       <div className="hero-copy">
-        <motion.div className="eyebrow light" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .2 }}><span /> A QUIETER KIND OF HOTEL</motion.div>
+        <motion.div className="eyebrow light" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .2 }}><span /> A NEW PERSPECTIVE ON HOSPITALITY</motion.div>
         <motion.h1 initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: .16, delayChildren: .36 } } }}>
-          <motion.span className="hero-title-line" variants={{ hidden: { opacity: 0, y: 34, clipPath: 'inset(0 0 100% 0)' }, visible: { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', transition: { duration: 1.05, ease: [.19, 1, .22, 1] } } }}>Find your</motion.span>
-          <motion.em className="hero-title-line" variants={{ hidden: { opacity: 0, y: 34, clipPath: 'inset(0 0 100% 0)' }, visible: { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', transition: { duration: 1.15, ease: [.19, 1, .22, 1] } } }}>higher ground.</motion.em>
+          <motion.span className="hero-title-line" variants={{ hidden: { opacity: 0, y: 34, clipPath: 'inset(0 0 100% 0)' }, visible: { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', transition: { duration: 1.05, ease: [.19, 1, .22, 1] } } }}>Arrive somewhere</motion.span>
+          <motion.em className="hero-title-line" variants={{ hidden: { opacity: 0, y: 34, clipPath: 'inset(0 0 100% 0)' }, visible: { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', transition: { duration: 1.15, ease: [.19, 1, .22, 1] } } }}>entirely different.</motion.em>
         </motion.h1>
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .65 }}>A thoughtful hilltop stay in Ilesa. Unhurried mornings, warm hospitality and room to breathe.</motion.p>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .65 }}>A considered retreat above Ilesa. Thoughtful spaces, intuitive service and time that belongs to you.</motion.p>
         <motion.button className="text-link light-link" onClick={() => scrollTo('#experience')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .8 }}>{t('discover')} <ArrowDown size={15}/></motion.button>
       </div>
       <div className="hero-index"><span>01</span><i/><span>04</span></div>
       <div className="hero-caption"><MapPin size={13}/> KAJOLA STREET, ILESA</div>
     </section>
 
-    <section className="booking-shell" id="booking">
-      <div className="booking-intro"><span className="eyebrow">YOUR STAY, YOUR PACE</span><strong>{t('bookingTitle')}</strong></div>
-      <div className="booking-fields">
-        <label><span>{t('checkin').toUpperCase()}</span><div><CalendarDays size={16}/><input type="date" min={localDate()} value={checkIn} onChange={e => { setCheckIn(e.target.value); if (checkOut && e.target.value && checkOut <= e.target.value) setCheckOut(''); }}/></div></label>
-        <label><span>{t('checkout').toUpperCase()}</span><div><CalendarDays size={16}/><input type="date" min={checkIn || localDate()} value={checkOut} onChange={e => setCheckOut(e.target.value)}/></div></label>
-        <label><span>{t('guests').toUpperCase()}</span><div><Users size={16}/><select value={guests} onChange={e => setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select><ChevronDown size={14}/></div></label>
-        <button className="booking-submit" onClick={() => scrollTo('#guest-services')}>{t('check')} <ArrowUpRight size={16}/></button>
+    <section className="booking-shell booking-command" id="booking">
+      <div className="booking-command-intro"><span className="eyebrow"><span/> THE RESERVATION DESK</span><h2>Make room for<br/><em>something good.</em></h2><p>Tell us when you’re coming. We’ll help you find the right space and make the next step clear.</p><span className="booking-trust"><Check size={14}/> Direct reservations · Hotel-confirmed rates</span></div>
+      <div className="booking-command-form">
+        <div className="booking-fields">
+          <label><span>ARRIVAL</span><div><CalendarDays size={16}/><input type="date" min={localDate()} value={checkIn} onChange={e => { setCheckIn(e.target.value); if (checkOut && e.target.value && checkOut <= e.target.value) setCheckOut(''); }}/></div></label>
+          <label><span>DEPARTURE</span><div><CalendarDays size={16}/><input type="date" min={checkIn || localDate()} value={checkOut} onChange={e => setCheckOut(e.target.value)}/></div></label>
+          <label><span>TRAVELLERS</span><div><Users size={16}/><select value={guests} onChange={e => setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select><ChevronDown size={14}/></div></label>
+          <button className="booking-submit" onClick={() => scrollTo('#guest-services')}>Explore availability <ArrowUpRight size={16}/></button>
+        </div>
+        <div className="booking-command-foot"><span>01 / CHOOSE YOUR DATES</span><span>02 / SELECT A ROOM</span><span>03 / CONFIRM WITH OUR TEAM</span></div>
       </div>
-      <p className="booking-note"><Check size={13}/> {t('bookingNote')}</p>
     </section>
 
     <section className="intro section-pad" id="story">
@@ -365,6 +368,7 @@ function HotelSite() {
     </section>
 
     <Suspense fallback={null}><GuestExperienceHub initialCheckIn={checkIn} initialCheckOut={checkOut} onEnquire={({subject,kind="general",message=""})=>openEnquiry(kind,"",subject,message)} onBook={({checkIn:arrival,checkOut:departure,roomType})=>{setCheckIn(arrival);setCheckOut(departure);openEnquiry("room",roomType);}} /></Suspense>
+    <Suspense fallback={null}><BookingConcierge money={money} onBook={({checkIn:arrival,checkOut:departure,roomType,guests:guestCount,message})=>{setCheckIn(arrival);setCheckOut(departure);setGuests(guestCount===1?'1 guest':guestCount+' guests');openEnquiry('room',roomType,'',message);}} /></Suspense>
 
     <section className="final-cta"><div className="cta-orb"/><Reveal><div className="eyebrow light"><span/> YOUR PLACE ON THE HILL</div><h2>Whenever you're<br/><em>ready to unwind.</em></h2><p>We'll take care of the welcome. You take care of the moment.</p><button className="cta-button" onClick={() => scrollTo('#booking')}>Make a reservation <ArrowUpRight size={16}/></button></Reveal></section>
 
