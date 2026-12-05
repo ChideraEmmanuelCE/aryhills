@@ -609,12 +609,25 @@ const observerInstall=(code)=>{
    for(const attr of ['placeholder','aria-label','title','alt']){
     if(!node.hasAttribute(attr))continue;
     const current=node.getAttribute(attr);
+    if(node.getAttribute('data-aryhills-remote-code-'+attr)===code && current===node.getAttribute('data-aryhills-remote-applied-'+attr))continue;
     const previous=node.getAttribute('data-aryhills-applied-'+attr);
     const source=previous!==null&&current===previous?node.getAttribute('data-aryhills-source-'+attr):current;
     node.setAttribute('data-aryhills-source-'+attr,source);
     const next=phraseBook[code]?.[source]||source;
     if(current!==next)node.setAttribute(attr,next);
     node.setAttribute('data-aryhills-applied-'+attr,next);
+    if(code!=='en' && source.length>1 && source.length<220 && /[A-Za-z]/.test(source) && (next===source || /[A-Za-z]{3,}/.test(next))){
+     requestRemoteTranslation(code,source).then(result=>{
+      if(!result || !node.isConnected || document.documentElement.dataset.language!==code)return;
+      const latest=node.getAttribute(attr);
+      const applied=node.getAttribute('data-aryhills-applied-'+attr);
+      if(latest!==applied)return;
+      node.setAttribute(attr,result);
+      node.setAttribute('data-aryhills-applied-'+attr,result);
+      node.setAttribute('data-aryhills-remote-code-'+attr,code);
+      node.setAttribute('data-aryhills-remote-applied-'+attr,result);
+     });
+    }
    }
   }
  };
