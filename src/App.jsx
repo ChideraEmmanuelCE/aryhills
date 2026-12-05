@@ -30,6 +30,8 @@ const venues = [
 ];
 
 const localDate = () => { const date = new Date(); const year = date.getFullYear(); const month = String(date.getMonth() + 1).padStart(2, '0'); const day = String(date.getDate()).padStart(2, '0'); return `${year}-${month}-${day}`; };
+const countNights = (start, end) => start && end && end > start ? Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000) : 0;
+const formatNaira = amount => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(amount);
 
 function Reveal({ children, delay = 0, className = '' }) {
   return <motion.div
@@ -111,6 +113,7 @@ function HotelSite() {
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState('2 guests');
+  const [roomCount, setRoomCount] = useState('1');
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryType, setEnquiryType] = useState('room');
   const [enquiryRoom, setEnquiryRoom] = useState('');
@@ -125,6 +128,10 @@ function HotelSite() {
   const [enquiryResult, setEnquiryResult] = useState(null);
   const [enquiryError, setEnquiryError] = useState('');
   const [websiteTrap, setWebsiteTrap] = useState('');
+  const stayNights = countNights(checkIn, checkOut);
+  const selectedBookingRoom = rooms.find(room => room.name === enquiryRoom) || null;
+  const selectedRoomRate = selectedBookingRoom ? Number(selectedBookingRoom.price.replace(/[^\\d]/g, '')) : 0;
+  const estimatedStayTotal = selectedRoomRate && stayNights ? selectedRoomRate * stayNights * Number(roomCount) : 0;
   useEffect(() => {
     if (!enquiryOpen) return;
     const previousOverflow = document.body.style.overflow;
@@ -159,23 +166,36 @@ function HotelSite() {
       if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) previouslyFocused.focus();
     };
   }, [enquiryOpen]);
-  const openEnquiry = (type = 'room', room = '', venue = '') => { setEnquiryType(type); setEnquiryRoom(room); setEnquiryVenue(venue); setEnquiryResult(null); setEnquiryError(''); setEnquiryOpen(true); };
+  const openEnquiry = (type = 'room', room = '', venue = '') => { setEnquiryType(type); setEnquiryRoom(room); setEnquiryVenue(venue); setRoomCount('1'); setEnquiryResult(null); setEnquiryError(''); setEnquiryOpen(true); };
   const submitEnquiry = async (event) => {
     event.preventDefault();
     if (enquiryBusyRef.current) return;
     setEnquiryError('');
-    if (enquiryType === 'room' && (checkIn || checkOut)) {
-      if (!checkIn || !checkOut) { setEnquiryError('Please select both check-in and check-out dates, or leave both blank.'); return; }
+    if (enquiryType === 'room') {
+      if (!checkIn || !checkOut) { setEnquiryError('Choose both check-in and check-out dates to request a reservation.'); return; }
       if (checkIn < localDate()) { setEnquiryError('Check-in cannot be in the past.'); return; }
-      if (checkOut <= checkIn) { setEnquiryError('Check-out must be at least one day after check-in.'); return; }
+      if (checkOut <= checkIn) { setEnquiryError('Check-out must be at least one night after check-in.'); return; }
+      if (Number(roomCount) < 1 || Number(roomCount) > 5) { setEnquiryError('Choose between 1 and 5 rooms.'); return; }
     }
+    const requestMessage = enquiryType === 'room'
+      ? [
+          'RESERVATION REQUEST DETAILS',
+          `Rooms requested: ${roomCount}`,
+          `Guests: ${guests}`,
+          `Length of stay: ${stayNights} night(s)`,
+          selectedBookingRoom ? `Room preference: ${selectedBookingRoom.name}` : 'Room preference: Any available room',
+          selectedBookingRoom ? `Indicative rate: ${formatNaira(selectedRoomRate)} per room / night` : null,
+          estimatedStayTotal ? `Indicative stay estimate: ${formatNaira(estimatedStayTotal)}` : null,
+          enquiryMessage.trim() ? `Guest notes: ${enquiryMessage.trim()}` : null
+        ].filter(Boolean).join('\\n')
+      : enquiryMessage.trim();
     enquiryBusyRef.current = true;
     setEnquiryBusy(true);
     try {
       const response = await fetch(import.meta.env.VITE_SUPABASE_URL + '/functions/v1/guest-enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
-        body: JSON.stringify({ enquiry_type: enquiryType, contact_name: contactName, phone: contactPhone, email: contactEmail, check_in: enquiryType === 'room' ? checkIn || null : null, check_out: enquiryType === 'room' ? checkOut || null : null, guest_count: enquiryType === 'room' ? Number.parseInt(guests, 10) || 2 : null, room_type: enquiryRoom || null, venue: enquiryVenue || null, message: enquiryMessage, website: websiteTrap })
+        body: JSON.stringify({ enquiry_type: enquiryType, contact_name: contactName, phone: contactPhone, email: contactEmail, check_in: enquiryType === 'room' ? checkIn || null : null, check_out: enquiryType === 'room' ? checkOut || null : null, guest_count: enquiryType === 'room' ? Number.parseInt(guests, 10) || 2 : null, room_type: enquiryRoom || null, venue: enquiryVenue || null, message: requestMessage, website: websiteTrap })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'We could not submit your enquiry. Please try again.');
@@ -282,7 +302,6 @@ function HotelSite() {
           <div className="eyebrow"><span/> A NOTE TO ARYHILLS</div>
           <h2 id="enquiry-title">{enquiryType === 'event' ? 'Plan something memorable.' : 'Let’s plan your stay.'}</h2>
           <p className="enquiry-intro" id="enquiry-description">Share a few details and our team will get back to you to confirm availability, current rates and next steps. This is an enquiry, not a confirmed booking.</p>
-          {enquiryRoom && <div className="enquiry-selected">ROOM OF INTEREST <strong>{enquiryRoom}</strong></div>}
           {enquiryVenue && <div className="enquiry-selected">SPACE OF INTEREST <strong>{enquiryVenue}</strong></div>}
           <form className="enquiry-form" onSubmit={submitEnquiry} aria-busy={enquiryBusy}>
             <label>Your name<input required minLength="2" maxLength="120" autoComplete="name" value={contactName} onChange={e=>setContactName(e.target.value)} placeholder="Full name"/></label>
@@ -290,14 +309,26 @@ function HotelSite() {
               <label>Phone number<input required type="tel" autoComplete="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder="+234…"/></label>
               <label>Email address<input type="email" autoComplete="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder="Optional"/></label>
             </div>
-            {enquiryType === 'room' && <div className="enquiry-form-row"><label>Check-in<input type="date" min={localDate()} value={checkIn} onChange={e=>{setCheckIn(e.target.value);if(checkOut&&e.target.value&&checkOut<=e.target.value)setCheckOut('');}}/></label><label>Check-out<input type="date" min={checkIn || localDate()} value={checkOut} onChange={e=>setCheckOut(e.target.value)}/></label></div>}
-            {enquiryType === 'room' && <label>Guests<select value={guests} onChange={e=>setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5 guests</option></select></label>}
-            <label>{enquiryType === 'event' ? 'Event details' : 'Anything else we should know?'}<textarea rows="3" maxLength="2000" value={enquiryMessage} onChange={e=>setEnquiryMessage(e.target.value)} placeholder={enquiryType === 'event' ? 'Date, number of attendees and the kind of event…' : 'Room preferences, arrival time or special requests…'}/></label>
+            {enquiryType === 'room' && <>
+              <label>Room preference<select value={enquiryRoom} onChange={e=>setEnquiryRoom(e.target.value)}><option value="">Any available room</option>{rooms.map(room=><option key={room.name} value={room.name}>{room.name} · {room.price}/night</option>)}</select></label>
+              <div className="enquiry-form-row">
+                <label>Guests<select value={guests} onChange={e=>setGuests(e.target.value)}>{['1 guest','2 guests','3 guests','4 guests','5 guests','6 guests','8 guests','10 guests','12 guests','15 guests','20 guests'].map(value=><option key={value}>{value}</option>)}</select></label>
+                <label>Rooms<select value={roomCount} onChange={e=>setRoomCount(e.target.value)}>{[1,2,3,4,5].map(value=><option key={value} value={value}>{value} {value===1?'room':'rooms'}</option>)}</select></label>
+              </div>
+              <div className="enquiry-form-row">
+                <label>Check-in<input required type="date" min={localDate()} value={checkIn} onChange={e=>{setCheckIn(e.target.value);if(checkOut&&e.target.value&&checkOut<=e.target.value)setCheckOut('');}}/></label>
+                <label>Check-out<input required type="date" min={checkIn || localDate()} value={checkOut} onChange={e=>setCheckOut(e.target.value)}/></label>
+              </div>
+              <div className="booking-estimate" aria-live="polite">
+                {estimatedStayTotal > 0 ? <><span>INDICATIVE STAY ESTIMATE · {stayNights} {stayNights===1?'NIGHT':'NIGHTS'}</span><strong>{formatNaira(estimatedStayTotal)}</strong><small>{roomCount} {Number(roomCount)===1?'room':'rooms'} × {stayNights} nights × {formatNaira(selectedRoomRate)} per night. Final rates and availability are confirmed by the hotel.</small></> : <><span>YOUR STAY SUMMARY</span><strong>Choose dates and a room to see an estimate.</strong><small>Prefer flexibility? Leave the room preference as “Any available room”. The hotel will confirm the best available option and current rate.</small></>}
+              </div>
+            </>}
+            <label>{enquiryType === 'event' ? 'Event details' : 'Anything else we should know?'}<textarea rows="3" maxLength="1600" value={enquiryMessage} onChange={e=>setEnquiryMessage(e.target.value)} placeholder={enquiryType === 'event' ? 'Date, number of attendees and the kind of event…' : 'Arrival time, room preferences or special requests…'}/></label>
             <label className="enquiry-honeypot" aria-hidden="true">Website<input tabIndex="-1" autoComplete="off" value={websiteTrap} onChange={e=>setWebsiteTrap(e.target.value)}/></label>
             {enquiryError && <p className="enquiry-error" role="alert">{enquiryError}</p>}
             <button className="enquiry-submit" type="submit" disabled={enquiryBusy}>{enquiryBusy ? 'Sending enquiry…' : 'Send enquiry'} <ArrowUpRight size={16}/></button>
           </form>
-        </> : <div className="enquiry-success" role="status" aria-live="polite"><div className="enquiry-success-mark" aria-hidden="true"><Check/></div><div className="eyebrow"><span/> ENQUIRY RECEIVED</div><h2 id="enquiry-title">Thank you. We’ll be in touch.</h2><p>{enquiryResult.message}</p><div className="enquiry-reference">REFERENCE <strong>{enquiryResult.reference}</strong></div><button className="enquiry-submit" onClick={()=>setEnquiryOpen(false)}>Close</button></div>}
+        </> : <div className="enquiry-success" role="status" aria-live="polite"><div className="enquiry-success-mark" aria-hidden="true"><Check/></div><div className="eyebrow"><span/> {enquiryType === 'room' ? 'RESERVATION REQUEST RECEIVED' : 'ENQUIRY RECEIVED'}</div><h2 id="enquiry-title">{enquiryType === 'room' ? 'Your stay request is with our team.' : 'Thank you. We’ll be in touch.'}</h2><p>{enquiryResult.message}</p><div className="enquiry-reference">REQUEST REFERENCE <strong>{enquiryResult.reference}</strong></div><button className="enquiry-submit" onClick={()=>setEnquiryOpen(false)}>Close</button></div>}
       </section>
     </div>}
     <footer><div className="footer-main"><a className="wordmark footer-mark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a><p>A quieter kind of hotel.<br/>Perched above it all in Ilesa.</p><div className="footer-contact"><span>FIND US</span><p>Kajola Street, Ilesa,<br/>Osun State, Nigeria</p><a href="tel:+2348050303270">+234 805 030 3270 <ArrowUpRight size={13}/></a></div><div className="footer-links"><span>EXPLORE</span>{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}</div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Aryhills Hotel & Towers</span><span>MADE FOR THE ART OF ARRIVING.</span><a href="https://aryhills.com/policies">Hotel policies <ArrowUpRight size={12}/></a></div></footer>
