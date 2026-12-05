@@ -1577,3 +1577,15 @@ img{filter:saturate(.84) contrast(.96) brightness(.98)}
 .room-image img,.intro-photo img,.interlude>img,.venue-card-image img,.gallery-card img,.gallery-image img,.guest-hub-side-image img{filter:blur(.22px) saturate(.76) contrast(.95) brightness(.96)}
 @media(max-width:900px){.hero::before{inset:0 40% 0 0}.hero-image{clip-path:polygon(34% 0,100% 0,100% 100%,34% 100%)}.hero-copy{left:7%;width:50%}.room-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:30px 16px}.room-card,.room-card:nth-child(n){grid-column:span 3}.room-card:nth-child(1),.room-card:nth-child(2){grid-column:span 3}.room-card:nth-child(1) .room-image,.room-card:nth-child(2) .room-image{height:340px}}
 @media(max-width:640px){.hero{height:730px;min-height:670px}.hero::before{inset:0 0 0 0;background:linear-gradient(90deg,rgba(18,34,44,.94),rgba(18,34,44,.62) 65%,rgba(18,34,44,.3))}.hero-image{clip-path:none;inset:0;background-position:62% center;opacity:.8}.hero-shade{background:linear-gradient(90deg,rgba(18,34,44,.62),rgba(18,34,44,.18)),linear-gradient(0deg,rgba(18,34,44,.55),transparent 55%)}.hero-copy{left:7%;right:7%;width:auto;top:24%}.hero h1{font-size:clamp(58px,14vw,82px)}.hero-caption{left:7%;bottom:34px}.hero-index{right:7%;bottom:34px}.room-grid{display:flex;gap:16px}.room-card:nth-child(1) .room-image,.room-card:nth-child(2) .room-image,.room-card:nth-child(n+6) .room-image{height:275px}}
+
+/* Concierge message composer and readable policy replies */
+.concierge-message p{white-space:pre-line}
+.concierge-compose{display:flex;align-items:center;gap:8px;padding:10px 13px;background:#fffdfa;border-top:1px solid rgba(35,52,62,.12)}
+.concierge-compose input{flex:1;min-width:0;border:1px solid rgba(35,52,62,.16);background:#f8f6f0;padding:12px 13px;color:#263d49;font:10px 'Manrope',sans-serif;outline:none}
+.concierge-compose input:focus{border-color:#b58c68;box-shadow:0 0 0 2px rgba(181,140,104,.12)}
+.concierge-compose input::placeholder{color:#9a9a91}
+.concierge-compose button{width:39px;height:39px;flex:0 0 39px;border:0;background:#263d49;color:#f6f2e9;display:grid;place-items:center}
+.concierge-compose button:disabled{opacity:.4;cursor:not-allowed}
+.concierge-quick-actions button:hover{border-color:#b58c68;background:#f0ece3}
+.concierge-form-card input:focus,.concierge-form-card select:focus{outline:1px solid #b58c68;border-color:#b58c68}
+@media(max-width:640px){.concierge-compose{padding:9px 10px}.concierge-compose input{font-size:16px;padding:11px 10px}.concierge-compose button{width:40px;height:40px;flex-basis:40px}}
