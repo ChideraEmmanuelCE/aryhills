@@ -191,13 +191,13 @@ function HotelSite() {
     };
   }, [menuOpen]);
   const heroRef = useRef(null);
+  const reduceMotion = useReducedMotion();
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
   useEffect(() => {
     if (reduceMotion) return;
     const timer = window.setInterval(() => setHeroSlideIndex(index => (index + 1) % heroSlides.length), 6200);
     return () => window.clearInterval(timer);
   }, [reduceMotion]);
-  const reduceMotion = useReducedMotion();
   const { scrollYProgress: pageProgress } = useScroll();
   const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const heroParallax = useTransform(heroProgress, [0, 1], [0, reduceMotion ? 0 : 115]);
