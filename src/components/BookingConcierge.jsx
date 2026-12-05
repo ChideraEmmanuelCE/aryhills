@@ -179,7 +179,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
      return;
    }
    const namedRoom=roomCatalog.find(([name])=>clean(q).includes(clean(name)));
-   if(namedRoom&&/price|cost|rate|how much|tell me|details|describe|about|cuánto|combien|السعر|quanto|preis/i.test(q)){
+   if(namedRoom){
      add(namedRoom[0]+': '+fmt(namedRoom[1])+' per room, per night, subject to confirmation. '+namedRoom[4]+' '+namedRoom[5]+'.');
      return;
    }
