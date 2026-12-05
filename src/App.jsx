@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion
 const AdminAuthGate = lazy(() => import('./components/AdminAuthGate.jsx'));
 const GallerySection = lazy(() => import('./components/GallerySection.jsx'));
 const ExploreSection = lazy(() => import('./components/ExploreSection.jsx'));
-import { useLanguage, LanguageSwitcher } from './i18n.js';
+import { useLanguage, LanguageSwitcher, languages } from './i18n.js';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Menu, X, Waves, Trees, Utensils, Sparkles, MapPin, Clock3, Users, BedDouble } from 'lucide-react';
 
 const rooms = [
@@ -32,7 +32,54 @@ const venues = [
 
 const localDate = () => { const date = new Date(); const year = date.getFullYear(); const month = String(date.getMonth() + 1).padStart(2, '0'); const day = String(date.getDate()).padStart(2, '0'); return `${year}-${month}-${day}`; };
 const countNights = (start, end) => start && end && end > start ? Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000) : 0;
-const formatNaira = amount => { const localeMap = { en:'en-NG', fr:'fr-FR', es:'es-ES', pt:'pt-PT', de:'de-DE', ar:'ar-SA', yo:'yo-NG', ha:'ha-NG', ig:'ig-NG', zh:'zh-CN', hi:'hi-IN', sw:'sw-KE', it:'it-IT', nl:'nl-NL', tr:'tr-TR', ru:'ru-RU', ja:'ja-JP', ko:'ko-KR' }; const locale = localeMap[document.documentElement.lang] || 'en-NG'; return new Intl.NumberFormat(locale, { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(amount); };
+const countries = [
+  {code:'NG',name:'Nigeria',currency:'NGN',locale:'en-NG',language:'en'},
+  {code:'US',name:'United States',currency:'USD',locale:'en-US',language:'en'},
+  {code:'GB',name:'United Kingdom',currency:'GBP',locale:'en-GB',language:'en'},
+  {code:'DE',name:'Germany',currency:'EUR',locale:'de-DE',language:'de'},
+  {code:'ES',name:'Spain',currency:'EUR',locale:'es-ES',language:'es'},
+  {code:'FR',name:'France',currency:'EUR',locale:'fr-FR',language:'fr'},
+  {code:'PT',name:'Portugal',currency:'EUR',locale:'pt-PT',language:'pt'},
+  {code:'IT',name:'Italy',currency:'EUR',locale:'it-IT',language:'it'},
+  {code:'NL',name:'Netherlands',currency:'EUR',locale:'nl-NL',language:'nl'},
+  {code:'IE',name:'Ireland',currency:'EUR',locale:'en-IE',language:'en'},
+  {code:'AT',name:'Austria',currency:'EUR',locale:'de-AT',language:'de'},
+  {code:'BE',name:'Belgium',currency:'EUR',locale:'fr-BE',language:'fr'},
+  {code:'FI',name:'Finland',currency:'EUR',locale:'fi-FI',language:'en'},
+  {code:'GR',name:'Greece',currency:'EUR',locale:'el-GR',language:'en'},
+  {code:'CY',name:'Cyprus',currency:'EUR',locale:'el-CY',language:'en'},
+  {code:'LU',name:'Luxembourg',currency:'EUR',locale:'fr-LU',language:'fr'},
+  {code:'MT',name:'Malta',currency:'EUR',locale:'en-MT',language:'en'},
+  {code:'CA',name:'Canada',currency:'CAD',locale:'en-CA',language:'en'},
+  {code:'AU',name:'Australia',currency:'AUD',locale:'en-AU',language:'en'},
+  {code:'NZ',name:'New Zealand',currency:'NZD',locale:'en-NZ',language:'en'},
+  {code:'GH',name:'Ghana',currency:'GHS',locale:'en-GH',language:'en'},
+  {code:'KE',name:'Kenya',currency:'KES',locale:'sw-KE',language:'sw'},
+  {code:'ZA',name:'South Africa',currency:'ZAR',locale:'en-ZA',language:'en'},
+  {code:'AE',name:'United Arab Emirates',currency:'AED',locale:'ar-AE',language:'ar'},
+  {code:'SA',name:'Saudi Arabia',currency:'SAR',locale:'ar-SA',language:'ar'},
+  {code:'IN',name:'India',currency:'INR',locale:'hi-IN',language:'hi'},
+  {code:'CN',name:'China',currency:'CNY',locale:'zh-CN',language:'zh'},
+  {code:'JP',name:'Japan',currency:'JPY',locale:'ja-JP',language:'ja'},
+  {code:'KR',name:'South Korea',currency:'KRW',locale:'ko-KR',language:'ko'},
+  {code:'TR',name:'Türkiye',currency:'TRY',locale:'tr-TR',language:'tr'},
+  {code:'RU',name:'Russia',currency:'RUB',locale:'ru-RU',language:'ru'},
+  {code:'BR',name:'Brazil',currency:'BRL',locale:'pt-BR',language:'pt'},
+  {code:'MX',name:'Mexico',currency:'MXN',locale:'es-MX',language:'es'},
+  {code:'AR',name:'Argentina',currency:'ARS',locale:'es-AR',language:'es'},
+  {code:'CH',name:'Switzerland',currency:'CHF',locale:'de-CH',language:'de'},
+  {code:'SE',name:'Sweden',currency:'SEK',locale:'sv-SE',language:'en'},
+  {code:'NO',name:'Norway',currency:'NOK',locale:'nb-NO',language:'en'},
+  {code:'DK',name:'Denmark',currency:'DKK',locale:'da-DK',language:'en'},
+  {code:'PL',name:'Poland',currency:'PLN',locale:'pl-PL',language:'en'},
+  {code:'EG',name:'Egypt',currency:'EGP',locale:'ar-EG',language:'ar'}
+];
+const formatPrice = (amount, currency, locale, rates) => {
+  const rate = currency === 'NGN' ? 1 : rates?.[currency];
+  if (!Number.isFinite(rate)) return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(amount);
+  return new Intl.NumberFormat(locale || 'en-NG',{style:'currency',currency,maximumFractionDigits:0}).format(amount * rate);
+};
+const amountFromPrice = price => Number(String(price).replace(/[^\\d]/g,''));
 
 function Reveal({ children, delay = 0, className = '' }) {
   return <motion.div
@@ -51,8 +98,16 @@ export default function App() {
 }
 
 function HotelSite() {
-  const { t } = useLanguage();
+  const { t, code, setCode } = useLanguage();
+  const [countryCode, setCountryCode] = useState(() => { try { return localStorage.getItem('aryhills-country') || ''; } catch { return ''; } });
+  const [showLocaleSetup, setShowLocaleSetup] = useState(() => { try { return !localStorage.getItem('aryhills-country'); } catch { return true; } });
+  const [currencyRates, setCurrencyRates] = useState(null);
+  const selectedCountry = countries.find(country => country.code === countryCode) || countries[0];
+  const currency = selectedCountry.currency;
+  const money = amount => formatPrice(amount, currency, selectedCountry.locale, currencyRates);
+  const saveCountry = value => { setCountryCode(value); try { localStorage.setItem('aryhills-country', value); } catch {} };
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { let active = true; fetch('https://open.er-api.com/v6/latest/NGN').then(response => { if (!response.ok) throw new Error('Exchange rates unavailable'); return response.json(); }).then(data => { if (active && data.result === 'success') setCurrencyRates(data.rates); }).catch(() => {}); return () => { active = false; }; }, []);
   const [selectedRoom, setSelectedRoom] = useState(null);
   useEffect(() => {
     if (!selectedRoom) return;
@@ -186,8 +241,8 @@ function HotelSite() {
           `Guests: ${guests}`,
           `Length of stay: ${stayNights} night(s)`,
           selectedBookingRoom ? `Room preference: ${selectedBookingRoom.name}` : 'Room preference: Any available room',
-          selectedBookingRoom ? `Indicative rate: ${formatNaira(selectedRoomRate)} per room / night` : null,
-          estimatedStayTotal ? `Indicative stay estimate: ${formatNaira(estimatedStayTotal)}` : null,
+          selectedBookingRoom ? `Indicative rate: ${money(selectedRoomRate)} per room / night` : null,
+          estimatedStayTotal ? `Indicative stay estimate: ${money(estimatedStayTotal)}` : null,
           enquiryMessage.trim() ? `Guest notes: ${enquiryMessage.trim()}` : null
         ].filter(Boolean).join('\n')
       : enquiryMessage.trim();
@@ -209,6 +264,7 @@ function HotelSite() {
   const scrollTo = (id) => { document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); setMenuOpen(false); };
 
   return <main>
+    {showLocaleSetup && <div className="locale-setup-backdrop" role="dialog" aria-modal="true" aria-labelledby="locale-setup-title"><div className="locale-setup-panel"><span className="locale-setup-kicker">WELCOME TO ARYHILLS</span><h2 id="locale-setup-title">Make yourself <em>at home.</em></h2><p>Choose your country and preferred language. We’ll remember your settings for your next visit.</p><label>Your country<select value={countryCode} onChange={event => saveCountry(event.target.value)}><option value="" disabled>Select your country</option>{countries.map(item => <option key={item.code} value={item.code}>{item.name} · {item.currency}</option>)}</select></label><label>Preferred language<select value={code} onChange={event => setCode(event.target.value)}>{languages.map(item => <option key={item.code} value={item.code}>{item.native}</option>)}</select></label><div className="locale-setup-currency"><span>PRICES DISPLAYED IN</span><strong>{selectedCountry.currency}</strong></div><button disabled={!countryCode} onClick={() => { saveCountry(countryCode); setShowLocaleSetup(false); }}>Continue to Aryhills <ArrowUpRight size={16}/></button></div></div>}
     <a className="skip-link" href="#main-content">Skip to content</a>
     <motion.div className="scroll-progress" style={{ scaleX: pageProgress }} aria-hidden="true" />
     <div className="announcement"><span>ILESA, OSUN STATE</span><span className="announcement-line" /><span>A HILLTOP RETREAT ABOVE THE EVERYDAY</span><a href="tel:+2348050303270">+234 805 030 3270 <ArrowUpRight size={12}/></a></div>
@@ -268,7 +324,7 @@ function HotelSite() {
 
     <section className="rooms section-pad" id="rooms">
       <Reveal><div className="section-heading"><div><div className="eyebrow"><span/> STAY A LITTLE LONGER</div><h2>Spaces to call<br/><em>your own.</em></h2></div><button className="text-link" onClick={() => scrollTo('#booking')}>{t('explore')} <ArrowUpRight size={15}/></button></div></Reveal>
-      <div className="room-grid">{rooms.map((room, i) => <Reveal key={room.name} delay={Math.min(i * .045, .27)} className="room-card"><button className="room-card-open" type="button" onClick={() => setSelectedRoom(room)} aria-label={`View details for ${room.name}`}><div className="room-image"><img src={room.image} alt={room.name} loading="lazy" decoding="async"/><span className="room-count">{String(i + 1).padStart(2, '0')} / {String(rooms.length).padStart(2, '0')}</span><span className="room-view-label">VIEW ROOM <ArrowUpRight size={14}/></span></div><div className="room-meta"><span>{room.tier}</span><span>{room.size}</span></div><h3>{room.name}</h3><p>{room.detail}</p><div className="room-price"><strong>{room.price}</strong><span> / night</span></div></button><button className="room-enquire-link" type="button" onClick={() => openEnquiry('room', room.name)}>Enquire about this room <ArrowUpRight size={14}/></button></Reveal>)}</div>
+      <div className="room-grid">{rooms.map((room, i) => <Reveal key={room.name} delay={Math.min(i * .045, .27)} className="room-card"><button className="room-card-open" type="button" onClick={() => setSelectedRoom(room)} aria-label={`View details for ${room.name}`}><div className="room-image"><img src={room.image} alt={room.name} loading="lazy" decoding="async"/><span className="room-count">{String(i + 1).padStart(2, '0')} / {String(rooms.length).padStart(2, '0')}</span><span className="room-view-label">VIEW ROOM <ArrowUpRight size={14}/></span></div><div className="room-meta"><span>{room.tier}</span><span>{room.size}</span></div><h3>{room.name}</h3><p>{room.detail}</p><div className="room-price"><strong>{money(amountFromPrice(room.price))}</strong><span> / night</span></div></button><button className="room-enquire-link" type="button" onClick={() => openEnquiry('room', room.name)}>Enquire about this room <ArrowUpRight size={14}/></button></Reveal>)}</div>
       <p className="rate-note">Rates are indicative and subject to confirmation by the hotel. Breakfast inclusions vary by room; please confirm when booking. Pay at the hotel.</p>
     </section>
 
@@ -277,7 +333,7 @@ function HotelSite() {
 
     <section className="spaces section-pad" id="spaces">
       <Reveal><div className="section-heading"><div><div className="eyebrow"><span/> MADE FOR MOMENTS</div><h2>Gather well.<br/><em>Celebrate fully.</em></h2></div><p>From meaningful meetings to celebrations worth remembering, find a space that brings people together.</p></div></Reveal>
-      <div className="venue-showcase">{venues.map((venue, i) => <Reveal key={venue.title} delay={i * .08} className={`venue-card venue-card-${i + 1}`}><div className="venue-card-image"><img src={venue.image} alt={venue.title + ' at Aryhills'} loading="lazy" decoding="async"/><span className="venue-card-index">0{i + 1} / 05</span><span className="venue-card-label">{venue.label}</span><span className="venue-card-image-shade"/></div><div className="venue-card-copy"><div className="venue-card-topline"><span>{venue.type}</span><strong>FROM {venue.price}</strong></div><h3>{venue.title}</h3><p>{venue.detail}</p><div className="venue-card-bottom"><span>{venue.note}</span><button type="button" onClick={() => openEnquiry('event', '', venue.title)}>Enquire about this space <ArrowUpRight size={15}/></button></div></div></Reveal>)}</div>
+      <div className="venue-showcase">{venues.map((venue, i) => <Reveal key={venue.title} delay={i * .08} className={`venue-card venue-card-${i + 1}`}><div className="venue-card-image"><img src={venue.image} alt={venue.title + ' at Aryhills'} loading="lazy" decoding="async"/><span className="venue-card-index">0{i + 1} / 05</span><span className="venue-card-label">{venue.label}</span><span className="venue-card-image-shade"/></div><div className="venue-card-copy"><div className="venue-card-topline"><span>{venue.type}</span><strong>FROM {money(amountFromPrice(venue.price))}</strong></div><h3>{venue.title}</h3><p>{venue.detail}</p><div className="venue-card-bottom"><span>{venue.note}</span><button type="button" onClick={() => openEnquiry('event', '', venue.title)}>Enquire about this space <ArrowUpRight size={15}/></button></div></div></Reveal>)}</div>
     </section>
 
     <section className="final-cta"><div className="cta-orb"/><Reveal><div className="eyebrow light"><span/> YOUR PLACE ON THE HILL</div><h2>Whenever you're<br/><em>ready to unwind.</em></h2><p>We'll take care of the welcome. You take care of the moment.</p><button className="cta-button" onClick={() => scrollTo('#booking')}>Make a reservation <ArrowUpRight size={16}/></button></Reveal></section>
@@ -333,6 +389,6 @@ function HotelSite() {
         </> : <div className="enquiry-success" role="status" aria-live="polite"><div className="enquiry-success-mark" aria-hidden="true"><Check/></div><div className="eyebrow"><span/> {enquiryType === 'room' ? 'RESERVATION REQUEST RECEIVED' : 'ENQUIRY RECEIVED'}</div><h2 id="enquiry-title">{enquiryType === 'room' ? 'Your stay request is with our team.' : 'Thank you. We’ll be in touch.'}</h2><p>{enquiryResult.message}</p><div className="enquiry-reference">REQUEST REFERENCE <strong>{enquiryResult.reference}</strong></div><button className="enquiry-submit" onClick={()=>setEnquiryOpen(false)}>Close</button></div>}
       </section>
     </div>}
-    <footer><div className="footer-main"><a className="wordmark footer-mark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a><p>A quieter kind of hotel.<br/>Perched above it all in Ilesa.</p><div className="footer-contact"><span>FIND US</span><p>Kajola Street, Ilesa,<br/>Osun State, Nigeria</p><a href="tel:+2348050303270">+234 805 030 3270 <ArrowUpRight size={13}/></a></div><div className="footer-links"><span>EXPLORE</span>{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}</div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Aryhills Hotel & Towers</span><span>MADE FOR THE ART OF ARRIVING.</span><a href="https://aryhills.com/policies">Hotel policies <ArrowUpRight size={12}/></a></div></footer>
+    <footer><div className="footer-main"><a className="wordmark footer-mark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a><p>A quieter kind of hotel.<br/>Perched above it all in Ilesa.</p><div className="footer-contact"><span>FIND US</span><p>Kajola Street, Ilesa,<br/>Osun State, Nigeria</p><a href="tel:+2348050303270">+234 805 030 3270 <ArrowUpRight size={13}/></a></div><div className="footer-links"><span>EXPLORE</span>{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}</div><div className="footer-preferences"><span>YOUR PREFERENCES</span><label>Country<select aria-label="Choose country" value={countryCode} onChange={event => saveCountry(event.target.value)}>{countries.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}</select></label><label>Language<LanguageSwitcher/></label><div className="footer-currency"><span>DISPLAY CURRENCY</span><strong>{selectedCountry.currency}</strong></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Aryhills Hotel & Towers</span><span>MADE FOR THE ART OF ARRIVING.</span><a href="https://aryhills.com/policies">Hotel policies <ArrowUpRight size={12}/></a></div></footer>
   </main>;
 }
