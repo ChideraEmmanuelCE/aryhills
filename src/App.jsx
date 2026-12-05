@@ -136,13 +136,13 @@ export default function App() {
   const submitEnquiry = async (event) => {
     event.preventDefault();
     if (enquiryBusyRef.current) return;
-    enquiryBusyRef.current = true;
     setEnquiryError('');
     if (enquiryType === 'room' && (checkIn || checkOut)) {
       if (!checkIn || !checkOut) { setEnquiryError('Please select both check-in and check-out dates, or leave both blank.'); return; }
       if (checkIn < localDate()) { setEnquiryError('Check-in cannot be in the past.'); return; }
       if (checkOut <= checkIn) { setEnquiryError('Check-out must be at least one day after check-in.'); return; }
     }
+    enquiryBusyRef.current = true;
     setEnquiryBusy(true);
     try {
       const response = await fetch(import.meta.env.VITE_SUPABASE_URL + '/functions/v1/guest-enquiry', {
