@@ -69,7 +69,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const [open,setOpen]=useState(false),[step,setStep]=useState('welcome');
  const [checkIn,setCheckIn]=useState(''),[checkOut,setCheckOut]=useState('');
  const [adults,setAdults]=useState('2'),[children,setChildren]=useState('0'),[childAges,setChildAges]=useState('');
- const [roomCount,setRoomCount]=useState('1'),[room,setRoom]=useState('');
+ const [roomCount,setRoomCount]=useState('1'),[room,setRoom]=useState(''),[roomSort,setRoomSort]=useState('low');
  const guests=Number(adults)+Number(children);
  const guestLabels={en:{adults:'Adults',children:'Children',ages:'Children’s ages (optional)'},es:{adults:'Adultos',children:'Niños',ages:'Edades de los niños (opcional)'},fr:{adults:'Adultes',children:'Enfants',ages:'Âges des enfants (facultatif)'},ar:{adults:'البالغون',children:'الأطفال',ages:'أعمار الأطفال (اختياري)'},pt:{adults:'Adultos',children:'Crianças',ages:'Idades das crianças (opcional)'},de:{adults:'Erwachsene',children:'Kinder',ages:'Alter der Kinder (optional)'},yo:{adults:'Àgbà',children:'Ọmọde',ages:'Ọjọ́-orí àwọn ọmọ (àṣàyàn)'},ha:{adults:'Manya',children:'Yara',ages:'Shekarun yara (na zaɓi)'},ig:{adults:'Ndị okenye',children:'Ụmụaka',ages:'Afọ ụmụaka (nhọrọ)'}}[chatLanguage]||{adults:'Adults',children:'Children',ages:'Children’s ages (optional)'};
  const [availability,setAvailability]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -203,8 +203,9 @@ export default function BookingConcierge({onBook,onEnquire,money}){
     {step==='rooms'&&<div className="concierge-form-card">
       <div className="concierge-rate"><b>{formatDate(checkIn)} – {formatDate(checkOut)} · {nightsBetween(checkIn,checkOut)} night(s)</b><small>{roomCount} room(s) · {adults} adult(s) · {children} child(ren)</small></div>
       <div className="ari-room-picker-heading"><b>{availability?.inventory_configured?'Rooms available for your dates':'Choose a room category'}</b><small>{availability?.inventory_configured?'Only categories with enough live inventory are shown.':'13 published room and apartment categories · indicative rates, subject to hotel confirmation.'}</small></div>
+      <div className="ari-room-sort"><label>Sort by price<select value={roomSort} onChange={e=>setRoomSort(e.target.value)}><option value="low">Lowest first</option><option value="high">Highest first</option></select></label></div>
       <div className="ari-room-options">
-        {roomCatalog.filter(([name])=>!availability?.inventory_configured||Number((availability.room_types||[]).find(item=>item.name===name)?.available_rooms||0)>=Number(roomCount)).map(([name,rate,image,category,description,details])=>{
+        {roomCatalog.filter(([name])=>!availability?.inventory_configured||Number((availability.room_types||[]).find(item=>item.name===name)?.available_rooms||0)>=Number(roomCount)).sort((a,b)=>roomSort==='high'?b[1]-a[1]:a[1]-b[1]).map(([name,rate,image,category,description,details])=>{
           const liveCount=(availability?.room_types||[]).find(item=>item.name===name)?.available_rooms;
           return <article key={name} className={'ari-room-option'+(room===name?' selected':'')}>
           <button type="button" className="ari-room-option-image" onClick={()=>window.dispatchEvent(new CustomEvent('aryhills:open-gallery',{detail:{src:image,category}}))} aria-label={`View ${name} photographs in the gallery`}><img src={image} alt={name} loading="lazy" decoding="async"/><span>VIEW PHOTOS</span></button>
