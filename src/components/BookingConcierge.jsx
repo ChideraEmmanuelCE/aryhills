@@ -43,7 +43,7 @@ const nightsBetween = (start,end) => start&&end&&end>start ? Math.round((Date.pa
 export default function BookingConcierge({onBook,onEnquire,money}){
  const {code:siteLanguage,setCode:setSiteLanguage}=useLanguage();
  const [chatLanguage,setChatLanguage]=useState(ariLanguages.includes(siteLanguage)?siteLanguage:'en');
- useEffect(()=>setChatLanguage(ariLanguages.includes(siteLanguage)?siteLanguage:'en'),[siteLanguage]);
+ useEffect(()=>{const next=ariLanguages.includes(siteLanguage)?siteLanguage:'en';setChatLanguage(next);setMessages([{from:'assistant',text:ariText(next,'welcome')}]);},[siteLanguage]);
  const tr=key=>ariText(chatLanguage,key);
  const [open,setOpen]=useState(false),[step,setStep]=useState('welcome');
  const [checkIn,setCheckIn]=useState(''),[checkOut,setCheckOut]=useState('');
@@ -142,7 +142,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  };
  const handleSubmit=e=>{e.preventDefault();answer(draft);};
  return <>
-  <button className="concierge-launcher" onClick={()=>setOpen(true)} aria-label="Open Ari Assist"><span className="concierge-launcher-icon"><MessageCircle size={20}/><i/></span><span><b>Chat with Ari Assist</b><small>{chatLanguage==="es"?"Reservas y atención al huésped":chatLanguage==="fr"?"Réservations et assistance":chatLanguage==="ar"?"الحجوزات ومساعدة النزلاء":"Bookings & guest assistance"}</small></span><ArrowRight size={17}/></button>
+  <button className="concierge-launcher concierge-launcher-icon-only" onClick={()=>setOpen(true)} aria-label="Open Ari Assist" title="Ari Assist"><span className="concierge-launcher-icon"><MessageCircle size={23}/><i/></span></button>
   <AnimatePresence>{open&&<motion.aside className="concierge-panel" lang={chatLanguage} dir={chatLanguage==="ar"?"rtl":"ltr"} role="dialog" aria-modal="true" aria-label="Ari Assist booking assistant" initial={{opacity:0,y:22,scale:.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:18}} transition={{duration:.25}}>
    <header className="concierge-head"><div className="concierge-avatar"><Sparkles size={18}/></div><div><b>Ari Assist</b><small><i/> {chatLanguage==="es"?"Asistente digital de Aryhills":chatLanguage==="fr"?"Assistant numérique Aryhills":chatLanguage==="ar"?"مساعد الحجز الرقمي في Aryhills":chatLanguage==="pt"?"Assistente digital de reservas Aryhills":chatLanguage==="de"?"Digitaler Buchungsassistent von Aryhills":chatLanguage==="yo"?"Olùrànlọ́wọ́ ìforúkọsílẹ̀ Aryhills":chatLanguage==="ha"?"Mataimakin ajiyar ɗaki na Aryhills":chatLanguage==="ig"?"Onye enyemaka ndoputa Aryhills":"Aryhills digital booking assistant"}</small><label className="ari-language-control"><span>{tr("language")}</span><select value={chatLanguage} onChange={e=>{setChatLanguage(e.target.value);setSiteLanguage(e.target.value);add(ariText(e.target.value,"welcome"));}}>{languages.filter(item=>ariLanguages.includes(item.code)).map(item=><option key={item.code} value={item.code}>{item.native}</option>)}</select></label></div><button onClick={()=>setOpen(false)} aria-label="Close Ari Assist"><X size={19}/></button></header>
    <div className="concierge-messages" ref={scrollRef} aria-live="polite">
