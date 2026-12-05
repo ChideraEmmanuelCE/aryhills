@@ -75,7 +75,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const [availability,setAvailability]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [selectedRoomIds,setSelectedRoomIds]=useState([]);
  const [draft,setDraft]=useState(''),[unanswered,setUnanswered]=useState('');
- const [contactName,setContactName]=useState(''),[contactPhone,setContactPhone]=useState(''),[contactEmail,setContactEmail]=useState(''),[submitting,setSubmitting]=useState(false);
+ const [contactName,setContactName]=useState(''),[contactPhone,setContactPhone]=useState(''),[contactEmail,setContactEmail]=useState(''),[arrivalTime,setArrivalTime]=useState(''),[specialRequests,setSpecialRequests]=useState(''),[submitting,setSubmitting]=useState(false);
  const [bookingReference,setBookingReference]=useState(''),[trackingPhone,setTrackingPhone]=useState(''),[trackingBusy,setTrackingBusy]=useState(false),[submittedReference,setSubmittedReference]=useState('');
  const [messages,setMessages]=useState([{from:'assistant',text:ariText(siteLanguage,'welcome')}]);
  const scrollRef=useRef(null);
@@ -83,7 +83,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const fmt=n=>money?money(n):'₦'+Number(n).toLocaleString('en-NG');
  const add=(text,from='assistant')=>setMessages(v=>[...v,{from,text}]);
  useEffect(()=>{if(scrollRef.current)scrollRef.current.scrollTop=scrollRef.current.scrollHeight;},[messages,step,error]);
- const resetBooking=(language=chatLanguage)=>{setStep('dates');setCheckIn('');setCheckOut('');setAdults('2');setChildren('0');setChildAges('');setRoomCount('1');setRoom('');setSelectedRoomIds([]);setAvailability(null);setError('');add(ariText(language,'bookPrompt'));};
+ const resetBooking=(language=chatLanguage)=>{setStep('dates');setCheckIn('');setCheckOut('');setAdults('2');setChildren('0');setChildAges('');setArrivalTime('');setSpecialRequests('');setRoomCount('1');setRoom('');setSelectedRoomIds([]);setAvailability(null);setError('');add(ariText(language,'bookPrompt'));};
  const showRates=(language=chatLanguage)=>{add(ariText(language,'rates')+'\n'+roomCatalog.map(([name,rate])=>name+': '+fmt(rate)).join('\n')+'\n'+ariText(language,'rateNote'));};
  const check=async()=>{
    setError('');
@@ -135,9 +135,9 @@ export default function BookingConcierge({onBook,onEnquire,money}){
        }
      }
    }catch(error){setSubmitting(false);setError(error.message||'Could not refresh room availability.');return;}
-   const detail=['RESERVATION REQUEST VIA ARI ASSIST','Arrival: '+checkIn,'Departure: '+checkOut,'Nights: '+nightsBetween(checkIn,checkOut),'Rooms requested: '+roomCount,'Adults: '+adults,'Children: '+children,'Children ages: '+(childAges.trim()||'Not provided'),'Total guests: '+guests,'Room preference: '+room,'Requested room numbers: '+(availability?.inventory_configured?selectedRoomIds.map(id=>(availability.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean).join(', '):'Not assigned; hotel confirmation required'),'Inventory check: '+(availability?.inventory_configured?'Live inventory checked; subject to final hotel confirmation':'Inventory not configured; manual confirmation required')].join('\n');
+   const detail=['RESERVATION REQUEST VIA ARI ASSIST','Arrival: '+checkIn,'Departure: '+checkOut,'Nights: '+nightsBetween(checkIn,checkOut),'Rooms requested: '+roomCount,'Adults: '+adults,'Children: '+children,'Children ages: '+(childAges.trim()||'Not provided'),'Total guests: '+guests,'Expected arrival time: '+(arrivalTime||'Not specified'),'Special requests: '+(specialRequests.trim()||'None'),'Room preference: '+room,'Requested room numbers: '+(availability?.inventory_configured?selectedRoomIds.map(id=>(availability.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean).join(', '):'Not assigned; hotel confirmation required'),'Inventory check: '+(availability?.inventory_configured?'Live inventory checked; subject to final hotel confirmation':'Inventory not configured; manual confirmation required')].join('\n');
    try{
-     const result=await onBook?.({checkIn,checkOut,roomType:room,roomIds:selectedRoomIds,roomNumbers:selectedRoomIds.map(id=>(availability?.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean),guests:Number(guests),adults:Number(adults),children:Number(children),childAges:childAges.trim(),roomCount:Number(roomCount),message:detail,contactName:contactName.trim(),contactPhone:contactPhone.trim(),contactEmail:contactEmail.trim()});
+     const result=await onBook?.({checkIn,checkOut,roomType:room,roomIds:selectedRoomIds,roomNumbers:selectedRoomIds.map(id=>(availability?.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean),guests:Number(guests),adults:Number(adults),children:Number(children),childAges:childAges.trim(),arrivalTime,specialRequests:specialRequests.trim(),roomCount:Number(roomCount),message:detail,contactName:contactName.trim(),contactPhone:contactPhone.trim(),contactEmail:contactEmail.trim()});
      setSubmittedReference(result?.reference||'');
      setStep('sent');
      add(tr('sent')+(result?.reference?' Reference: '+result.reference+'.':'')+' This is an enquiry, not a confirmed reservation.');
@@ -211,7 +211,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
         </article>)}
       </div>
       {availability?.inventory_configured&&room&&<div className="ari-room-picks"><p>Select {roomCount} individual room(s) from the live inventory</p>{((availability.room_types||[]).find(item=>item.name===room)?.rooms||[]).map(item=><label key={item.id}><input type="checkbox" checked={selectedRoomIds.includes(item.id)} disabled={!selectedRoomIds.includes(item.id)&&selectedRoomIds.length>=Number(roomCount)} onChange={e=>setSelectedRoomIds(current=>e.target.checked?[...current,item.id]:current.filter(id=>id!==item.id))}/><span><b>{item.room_number}</b><small>{item.floor_label||room}</small></span></label>)}</div>}
-      {selected&&<div className="concierge-rate"><b>{selected[0]}</b><strong>{fmt(selected[1])}<small> / room / night · indicative</small></strong><button type="button" className="concierge-secondary" onClick={()=>window.dispatchEvent(new CustomEvent('aryhills:open-gallery',{detail:{src:selected[2],category:selected[3]}}))}>View room photographs in gallery</button></div>}
+      {selected&&<div className="concierge-rate"><b>{selected[0]}</b><strong>{fmt(selected[1])}<small> / room / night · indicative</small></strong><small>Estimated stay total: {fmt(Number(selected[1])*Number(roomCount)*nightsBetween(checkIn,checkOut))} for {roomCount} room(s) · {nightsBetween(checkIn,checkOut)} night(s). Final rate is confirmed by the hotel.</small><button type="button" className="concierge-secondary" onClick={()=>window.dispatchEvent(new CustomEvent('aryhills:open-gallery',{detail:{src:selected[2],category:selected[3]}}))}>View room photographs in gallery</button></div>}
       {availability?.inventory_configured&&!(availability.room_types||[]).some(item=>Number(item.available_rooms)>=Number(roomCount))&&<p className="concierge-error">No category currently shows enough available rooms for this request. Try different dates or contact reservations.</p>}
       <button onClick={proceed}>{tr("continue")} <ArrowRight size={15}/></button>
       <button type="button" className="concierge-secondary" onClick={()=>{setStep('dates');add('No problem. Let’s change the dates or number of rooms.');}}>{tr("changeDates")}</button>
@@ -222,6 +222,8 @@ export default function BookingConcierge({onBook,onEnquire,money}){
       <label>{tr("fullName")}<input type="text" autoComplete="name" value={contactName} onChange={e=>setContactName(e.target.value)} placeholder={tr("namePlaceholder")}/></label>
       <label>{tr("phone")}<input type="tel" autoComplete="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder={tr("phonePlaceholder")}/></label>
       <label>{tr("email")}<input type="email" autoComplete="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder={tr("emailPlaceholder")}/></label>
+      <label>Expected arrival time (optional)<input type="time" value={arrivalTime} onChange={e=>setArrivalTime(e.target.value)}/></label>
+      <label>Special requests (optional)<textarea rows={3} value={specialRequests} onChange={e=>setSpecialRequests(e.target.value)} placeholder="For example: early check-in request, anniversary setup, room preference…"/></label>
       <button disabled={submitting} onClick={submitBooking}>{submitting?tr('sending'):tr('sendRequest')} <ArrowRight size={15}/></button>
       <button type="button" className="concierge-secondary" onClick={()=>setStep('rooms')}>{tr("backRooms")}</button>
     </div>}
