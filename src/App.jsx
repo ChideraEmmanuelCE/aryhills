@@ -44,7 +44,7 @@ const countries = [
   {code:'SA',name:'Saudi Arabia',currency:'SAR',locale:'ar-SA',languages:['ar','en'],defaultLanguage:'ar'},
   {code:'GH',name:'Ghana',currency:'GHS',locale:'en-GH',languages:['en'],defaultLanguage:'en'},
   {code:'KE',name:'Kenya',currency:'KES',locale:'sw-KE',languages:['sw','en'],defaultLanguage:'sw'},
-  {code:'ZA',name:'South Africa',currency:'ZAR',locale:'zu-ZA',languages:['zu','en'],defaultLanguage:'zu'},
+  {code:'ZA',name:'South Africa',currency:'ZAR',locale:'zu-ZA',languages:['zu','xh','af','st','tn','nso','ts','ss','ve','nr','en'],defaultLanguage:'zu'},
   {code:'IT',name:'Italy',currency:'EUR',locale:'it-IT',languages:['it','en'],defaultLanguage:'it'},
   {code:'NL',name:'Netherlands',currency:'EUR',locale:'nl-NL',languages:['nl','en'],defaultLanguage:'nl'},
   {code:'PT',name:'Portugal',currency:'EUR',locale:'pt-PT',languages:['pt','en'],defaultLanguage:'pt'},
