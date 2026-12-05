@@ -30,10 +30,14 @@ Deno.serve(async req=>{
    const blockedStatus=new Set(["maintenance","out_of_service","cleaning"]);
    const overlapIds=new Set((overlapping.data||[]).filter(r=>r.room_id).map(r=>r.room_id));
    const availableRooms=(rooms.data||[]).filter(room=>{
-    if(blockedStatus.has(room.status)||overlapIds.has(room.id))return false;
+    if(blockedStatus.has(room.status)||room.status==="occupied"||overlapIds.has(room.id))return false;
     const linked=reservedByRoom.get(room.id)||[];
-    // Manually locked rooms without active dated reservations stay blocked until staff releases them.
-    if(["reserved","occupied"].includes(room.status)&&linked.length===0)return false;
+    // A reserved room may be sold before a later stay, but not after a stay that has not been checked out.
+    if(room.status==="reserved"){
+     if(linked.length===0)return false;
+     if(linked.some(reservation=>reservation.check_out<=start))return false;
+     if(!linked.every(reservation=>reservation.check_in>=end))return false;
+    }
     return true;
    }).map(room=>({id:room.id,room_number:room.room_number,room_type_id:room.room_type_id,floor_label:room.floor_label}));
    const result=types.data.map(t=>{
