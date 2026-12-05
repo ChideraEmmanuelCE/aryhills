@@ -944,3 +944,32 @@ main::after{content:"";position:fixed;inset:0;z-index:120;pointer-events:none;op
 .workorder-grid textarea{width:100%;min-width:0;resize:vertical;border:1px solid #e0e5dc;background:#fff;padding:10px;color:#39483c;font:11px/1.7 'DM Sans',sans-serif;border-radius:4px}
 .bulk-room-form textarea{min-height:100px}
 @media(max-width:560px){.bulk-room-form>.panel-head{flex-direction:column;gap:10px}.workorder-grid .workorder-wide{grid-column:auto}}
+
+
+/* Front-desk weekly reservation calendar */
+.reservation-view-switch{display:inline-flex;gap:3px;padding:3px;border:1px solid #dfe4da;border-radius:5px;background:#f5f6f1}
+.reservation-view-switch button{border:0;background:transparent;padding:8px 11px;color:#758071;font:600 9px 'DM Sans',sans-serif;cursor:pointer}
+.reservation-view-switch button.is-active{background:#fff;color:#294333;box-shadow:0 1px 4px rgba(30,45,34,.1)}
+.reservation-calendar{margin:20px 0 24px;padding:18px;background:#f8f8f4;border:1px solid #e5e8df;border-radius:5px}
+.reservation-calendar-toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px}
+.reservation-calendar-toolbar>div:first-child{display:grid;gap:5px}
+.reservation-calendar-toolbar>div:first-child span{font-size:8px;letter-spacing:.15em;color:#8c7958}
+.reservation-calendar-toolbar>div:first-child strong{font:500 21px 'Playfair Display',serif;color:#304537}
+.reservation-calendar-toolbar>div:last-child{display:flex;gap:6px;flex-wrap:wrap}
+.reservation-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.reservation-day{min-width:0;min-height:190px;padding:10px 8px;background:#fff;border:1px solid #e8eae3;border-radius:4px;display:flex;flex-direction:column}
+.reservation-day.is-today{border-color:#8b9d83;box-shadow:inset 0 2px #526b53}
+.reservation-day-heading{display:flex;align-items:center;justify-content:space-between;padding-bottom:9px;border-bottom:1px solid #edf0e9}
+.reservation-day-heading span{font-size:7px;letter-spacing:.12em;color:#858c7e}
+.reservation-day-heading strong{font:500 18px 'Playfair Display',serif;color:#344a38}
+.reservation-day-items{display:grid;gap:6px;padding-top:8px;flex:1;align-content:start}
+.reservation-day-item{display:grid;gap:3px;padding:7px 6px;background:#f2f3ed;border-left:2px solid #b49a6c;min-width:0}
+.reservation-day-item.is-confirmed{border-left-color:#607e61;background:#edf3eb}
+.reservation-day-item.is-checked-in{border-left-color:#345b43;background:#e7efe7}
+.reservation-day-item b,.reservation-day-item span,.reservation-day-item small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reservation-day-item b{font-size:9px;color:#344538}.reservation-day-item span{font-size:8px;color:#70786d}.reservation-day-item small{font-size:7px;color:#879082}
+.reservation-day-empty{margin:8px 0;color:#b0b4aa;font-size:8px;text-align:center}
+.reservation-day-count{margin-top:8px;padding-top:7px;border-top:1px solid #edf0e9;color:#8a9185;font-size:7px}
+.reservation-calendar-note{margin:12px 0 0;color:#7e877b;font-size:9px;line-height:1.6}
+@media(max-width:900px){.reservation-calendar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.reservation-day{min-height:150px}}
+@media(max-width:560px){.reservation-calendar{padding:11px}.reservation-calendar-toolbar{align-items:flex-start;flex-direction:column}.reservation-calendar-toolbar>div:last-child{width:100%}.reservation-calendar-toolbar .outline-action{padding:8px}.reservation-calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.reservation-day{min-height:130px}.reservation-view-switch button{padding:8px}}
