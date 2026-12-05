@@ -16,21 +16,32 @@ Deno.serve(async req=>{
   if(body.action==="availability"){
    const start=String(body.check_in||""),end=String(body.check_out||""),today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos"}).format(new Date());
    if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||end<=start||start<today)return reply({error:"Choose valid future dates."},400,origin);
-   const [types,rooms,reservations]=await Promise.all([
+   const [types,rooms,overlapping,unassigned,allAssignments]=await Promise.all([
     db.from("room_types").select("id,name,base_rate").eq("is_active",true).order("name"),
-    db.from("rooms").select("id,room_type_id,status"),
-    db.from("reservations").select("room_id,room_type_id,status").lt("check_in",end).gt("check_out",start).in("status",["pending","confirmed","checked_in"])
+    db.from("rooms").select("id,room_number,room_type_id,status,floor_label").order("room_number"),
+    db.from("reservations").select("id,room_id,room_type_id,status,check_in,check_out").lt("check_in",end).gt("check_out",start).in("status",["pending","confirmed","checked_in"]),
+    db.from("reservations").select("id,room_type_id,status,check_in,check_out").is("room_id",null).lt("check_in",end).gt("check_out",start).in("status",["pending","confirmed","checked_in"]),
+    db.from("reservations").select("id,room_id,status,check_in,check_out").not("room_id","is",null).in("status",["pending","confirmed","checked_in"])
    ]);
-   if(types.error||rooms.error||reservations.error)throw new Error("Availability could not be checked.");
-   if(!types.data?.length||!rooms.data?.length)return reply({inventory_configured:false,room_types:[]},200,origin);
+   if(types.error||rooms.error||overlapping.error||unassigned.error||allAssignments.error)throw new Error("Availability could not be checked.");
+   if(!types.data?.length||!rooms.data?.length)return reply({inventory_configured:false,room_types:[],available_rooms:[]},200,origin);
+   const reservedByRoom=new Map();
+   for(const reservation of allAssignments.data||[]){const list=reservedByRoom.get(reservation.room_id)||[];list.push(reservation);reservedByRoom.set(reservation.room_id,list);}
+   const blockedStatus=new Set(["maintenance","out_of_service","cleaning"]);
+   const overlapIds=new Set((overlapping.data||[]).filter(r=>r.room_id).map(r=>r.room_id));
+   const availableRooms=(rooms.data||[]).filter(room=>{
+    if(blockedStatus.has(room.status)||overlapIds.has(room.id))return false;
+    const linked=reservedByRoom.get(room.id)||[];
+    // Manually locked rooms without active dated reservations stay blocked until staff releases them.
+    if(["reserved","occupied"].includes(room.status)&&linked.length===0)return false;
+    return true;
+   }).map(room=>({id:room.id,room_number:room.room_number,room_type_id:room.room_type_id,floor_label:room.floor_label}));
    const result=types.data.map(t=>{
-    const inventory=rooms.data.filter(r=>r.room_type_id===t.id&&!["maintenance","out_of_service","cleaning"].includes(r.status));
-    const reservedIds=new Set(reservations.data.filter(r=>r.room_id).map(r=>r.room_id));
-    const assigned=inventory.filter(r=>reservedIds.has(r.id)).length;
-    const unassigned=reservations.data.filter(r=>!r.room_id&&r.room_type_id===t.id).length;
-    return {id:t.id,name:t.name,rate:t.base_rate,available_rooms:Math.max(0,inventory.length-assigned-unassigned)};
+    const available=availableRooms.filter(r=>r.room_type_id===t.id);
+    const pendingType=(unassigned.data||[]).filter(r=>r.room_type_id===t.id).length;
+    return {id:t.id,name:t.name,rate:t.base_rate,available_rooms:Math.max(0,available.length-pendingType),rooms:available};
    });
-   return reply({inventory_configured:true,room_types:result},200,origin);
+   return reply({inventory_configured:true,room_types:result,available_rooms:availableRooms},200,origin);
   }
   if(["track_booking","submit_review"].includes(body.action)){
    const ref=String(body.reference||"").trim().toUpperCase().slice(0,24),phone=digits(String(body.phone||""));
