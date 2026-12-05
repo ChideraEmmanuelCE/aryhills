@@ -20,7 +20,8 @@ export const languages=[
 {code:'ko',native:'한국어',dir:'ltr',locale:'ko-KR'},
 {code:'ca',native:'Català',dir:'ltr',locale:'ca-ES'},
 {code:'gl',native:'Galego',dir:'ltr',locale:'gl-ES'},
-{code:'eu',native:'Euskara',dir:'ltr',locale:'eu-ES'}
+{code:'eu',native:'Euskara',dir:'ltr',locale:'eu-ES'},
+{code:'zu',native:'isiZulu',dir:'ltr',locale:'zu-ZA'}
 ];
 const translations={
 fr:{stay:'Séjour',experience:'Expérience',spaces:'Espaces & événements',gallery:'Galerie',story:'Notre histoire',reserve:'Réserver un séjour',discover:'Découvrir Aryhills',check:'Vérifier les disponibilités',guests:'Voyageurs',checkin:'Arrivée',checkout:'Départ',bookingTitle:'Faites place à un meilleur séjour.',bookingNote:'Réservation directe · Paiement à l’hôtel · Sans frais',explore:'Découvrir toutes les chambres',send:'Envoyer la demande',sending:'Envoi en cours…',name:'Votre nom',phone:'Téléphone',email:'Adresse e-mail'},
@@ -533,6 +534,28 @@ gl:{'the everyday.':'día a día.','The Aryhills experience':'A experiencia Aryh
 eu:{'the everyday.':'egunerokoa.','The Aryhills experience':'Aryhills esperientzia','Explore the hotel’s apartment-style accommodation, with space to settle in.':'Ezagutu hotelaren apartamentu motako ostatua, eroso egoteko espazioarekin.','A look inside the places to dine, unwind and spend time together.':'Ikusi jateko, atseden hartzeko eta elkarrekin egoteko espazioak.','Take in the outdoor spaces made for a change of pace.':'Gozatu erritmoa aldatzeko sortutako kanpoko espazioez.','A closer look at the hotel’s meeting and boardroom setting.':'Ikusi gertutik hotelaren bilera-gelak eta batzar-gela.','Guest rooms and suites':'Gonbidatuentzako gelak eta suiteak','The tower collection':'Tower bilduma','Food and drink':'Janaria eta edaria','Leisure spaces':'Aisialdirako espazioak','Meetings':'Bilerak'}
 });
 
+// Public-site fallback translation: dictionary entries stay instant; unmatched copy is translated
+// in small batches and cached for this browser session. This also covers lazy-loaded sections.
+const remoteTranslationCache = new Map();
+const remoteTranslationPending = new Map();
+const remoteTranslationInFlight = new Set();
+const remoteTranslationUrl = (code, text) => 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=' + encodeURIComponent(code) + '&dt=t&q=' + encodeURIComponent(text);
+const requestRemoteTranslation = async (code, source) => {
+  const key = code + ':' + source;
+  if (remoteTranslationCache.has(key)) return remoteTranslationCache.get(key);
+  if (remoteTranslationInFlight.has(key)) return null;
+  remoteTranslationInFlight.add(key);
+  try {
+    const response = await fetch(remoteTranslationUrl(code, source), { credentials: 'omit' });
+    if (!response.ok) throw new Error('Translation service unavailable');
+    const payload = await response.json();
+    const translated = Array.isArray(payload?.[0]) ? payload[0].map(part => part?.[0] || '').join('') : '';
+    if (!translated || translated === source) return null;
+    remoteTranslationCache.set(key, translated);
+    return translated;
+  } catch { return null; }
+  finally { remoteTranslationInFlight.delete(key); }
+};
 const observerInstall=(code)=>{
  if(!document.body)return ()=>{};
  const translateNode=node=>{
@@ -549,6 +572,16 @@ const observerInstall=(code)=>{
    const next=translated!==trimmed?source.replace(trimmed,translated):source;
    if(current!==next)node.nodeValue=next;
    node.__aryhillsApplied=next;
+   if(code!=='en' && translated===trimmed && trimmed.length>1 && trimmed.length<220 && /[A-Za-z]/.test(trimmed) && !/^(ARYHILLS|HOTEL|NGN|USD|EUR|GBP)$/i.test(trimmed)){
+    requestRemoteTranslation(code,trimmed).then(result=>{
+     if(!result || !node.isConnected || node.__aryhillsSource!==source || document.documentElement.dataset.language!==code)return;
+     const latest=node.nodeValue;
+     if(latest!==node.__aryhillsApplied && latest!==source)return;
+     const translatedNode=source.replace(trimmed,result);
+     node.nodeValue=translatedNode;
+     node.__aryhillsApplied=translatedNode;
+    });
+   }
   } else if(node.nodeType===Node.ELEMENT_NODE){
    if(['SCRIPT','STYLE'].includes(node.tagName)||node.isContentEditable)return;
    for(const attr of ['placeholder','aria-label','title','alt']){
