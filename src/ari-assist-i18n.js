@@ -61,8 +61,24 @@ export function ariIntent(text,language="en"){
 }
 export function ariText(language,key){return copy[language]?.[key]||copy.en[key]||key}
 export function ariCount(text,language="en"){
- const digits=text.match(/[0-9٠-٩۰-۹]{1,2}/);if(digits){const normalized=digits[0].replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c));return Number(normalized);}
- const raw=text.toLocaleLowerCase();if(language==="ar"){if(/غرفتين|غرفتان|اثنين|اثنتين/.test(raw))return 2;if(/ثلاث غرف|ثلاثة/.test(raw))return 3;if(/أربع غرف|اربعة/.test(raw))return 4;if(/خمس غرف|خمسة/.test(raw))return 5;if(/غرفة واحدة|غرفة/.test(raw))return 1;}for(const [word,count] of Object.entries(countWords[language]||{})){if(raw.includes(word))return count;}
- const en=raw.match(/\b(one|two|three|four|five|1|2|3|4|5)\b/);if(en){const map={one:1,two:2,three:3,four:4,five:5};return Number(en[1])||map[en[1]];}
+ const raw=text.toLocaleLowerCase();
+ const nouns={en:"rooms?",es:"habitaciones?",fr:"chambres?",pt:"quartos?",de:"zimmern?",yo:"yàrá",ha:"ɗaki|ɗakuna",ig:"ọnụ\\s*ụlọ|ụlọ"};
+ const roomNoun=nouns[language]||"rooms?";
+ const numeric=raw.match(new RegExp("(?:^|\\s)([0-9٠-٩۰-۹]{1,2})\\s*(?:"+roomNoun+")","i"));
+ if(numeric){
+   const normalized=numeric[1].replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c));
+   return Number(normalized);
+ }
+ if(language==="ar"){
+   if(/غرفتين|غرفتان/.test(raw))return 2;
+   if(/ثلاث غرف|ثلاثة غرف/.test(raw))return 3;
+   if(/أربع غرف|اربعة غرف/.test(raw))return 4;
+   if(/خمس غرف|خمسة غرف/.test(raw))return 5;
+   if(/غرفة واحدة|غرفة/.test(raw))return 1;
+   return null;
+ }
+ for(const [word,count] of Object.entries(countWords[language]||{})){
+   if(new RegExp("(?:^|\\s)"+word+"\\s*(?:"+roomNoun+")","i").test(raw))return count;
+ }
  return null;
 }
