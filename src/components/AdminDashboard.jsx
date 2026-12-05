@@ -69,7 +69,7 @@ export default function AdminDashboard({profile,onSignOut}){
  {active==='Reservations'&&<ReservationTable rows={filtered} rooms={rooms} guests={guests} roomTypes={roomTypes} loading={dataLoading} query={query} setQuery={setQuery} filter={filter} setFilter={setFilter} onCreate={async values=>{
  const session=await getSession();if(!session)throw new Error('Your session has expired. Sign in again.');
  const {walk_in,room_id,...reservationValues}=values;
- const row=await insertRow('reservations',{...reservationValues,status:room_id?'pending':'inquiry',room_id:null,created_by:session.user?.id||null},session.access_token);
+ const row=await insertRow('reservations',{...reservationValues,source:walk_in?'walk_in':(reservationValues.source||'front_desk'),status:room_id?'pending':'inquiry',room_id:null,created_by:session.user?.id||null},session.access_token);
  let status='Inquiry',assignedRoomId=null;
  if(room_id){
   try{
