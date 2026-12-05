@@ -428,6 +428,18 @@ export default function GallerySection() {
   const [activePhotos, setActivePhotos] = useState([]);
   const current = active < 0 ? null : activePhotos[active];
 
+  useEffect(() => {
+    const handleRoomGalleryRequest = event => {
+      const { src, category } = event.detail || {};
+      const groupPhotos = photos.filter(photo => photo.category === category);
+      const index = groupPhotos.findIndex(photo => photo.src === src);
+      if (index >= 0) openPhoto(groupPhotos, index);
+      else if (groupPhotos.length) openPhoto(groupPhotos, 0);
+    };
+    window.addEventListener('aryhills:open-gallery', handleRoomGalleryRequest);
+    return () => window.removeEventListener('aryhills:open-gallery', handleRoomGalleryRequest);
+  }, []);
+
   const openPhoto = (groupPhotos, index) => {
     setActivePhotos(groupPhotos);
     setActive(index);
