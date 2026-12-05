@@ -44,6 +44,14 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState(null);
   useEffect(() => {
+    if (!selectedRoom) return;
+    const previousOverflow = document.body.style.overflow;
+    const onKeyDown = (event) => { if (event.key === 'Escape') setSelectedRoom(null); };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener('keydown', onKeyDown); };
+  }, [selectedRoom]);
+  useEffect(() => {
     if (!menuOpen) return;
     const closeOnEscape = (event) => {
       if (event.key === 'Escape') setMenuOpen(false);
