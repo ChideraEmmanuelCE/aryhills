@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 const AdminAuthGate = lazy(() => import('./components/AdminAuthGate.jsx'));
 const GallerySection = lazy(() => import('./components/GallerySection.jsx'));
+const ExploreSection = lazy(() => import('./components/ExploreSection.jsx'));
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Menu, X, Waves, Trees, Utensils, Sparkles, MapPin, Clock3, Users, BedDouble } from 'lucide-react';
 
 const rooms = [
@@ -195,6 +196,8 @@ export default function App() {
         <Reveal delay={.3} className="experience-card"><div className="experience-icon"><Sparkles/></div><span>04 / FEEL AT HOME</span><h3>Warm service</h3><p>Attentive, human hospitality that makes everything feel effortless.</p></Reveal>
       </div>
     </section>
+
+    <Suspense fallback={null}><ExploreSection /></Suspense>
 
     <section className="rooms section-pad" id="rooms">
       <Reveal><div className="section-heading"><div><div className="eyebrow"><span/> STAY A LITTLE LONGER</div><h2>Spaces to call<br/><em>your own.</em></h2></div><button className="text-link" onClick={() => scrollTo('#booking')}>Explore all rooms <ArrowUpRight size={15}/></button></div></Reveal>
