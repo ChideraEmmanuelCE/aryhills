@@ -1595,3 +1595,21 @@ img{filter:saturate(.84) contrast(.96) brightness(.98)}
 
 .concierge-form-card .concierge-secondary{background:transparent;color:#263d49;border:1px solid rgba(35,52,62,.2);justify-content:center;margin-top:-3px}
 .concierge-form-card .concierge-secondary:hover{background:#eee9df;border-color:#b58c68}
+
+
+.ari-language-control{display:flex;align-items:center;gap:7px;margin-top:7px;font:500 9px 'Manrope',sans-serif;color:rgba(255,255,255,.68)}
+.ari-language-control select{max-width:145px;padding:5px 22px 5px 8px;border:1px solid rgba(255,255,255,.22);border-radius:4px;background:#29362f;color:#fff;font-size:10px}
+.ari-room-picks{display:grid;gap:7px;padding:10px 0;border-top:1px solid rgba(35,52,62,.12);border-bottom:1px solid rgba(35,52,62,.12)}
+.ari-room-picks>p{margin:0 0 3px;color:#596158;font:600 10px 'Manrope',sans-serif;line-height:1.5}
+.ari-room-picks label{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid rgba(35,52,62,.13);border-radius:4px;background:#fff;cursor:pointer}
+.ari-room-picks label:has(input:checked){border-color:#9a7a56;background:#f5efe6}
+.ari-room-picks label input{accent-color:#35483a;width:15px;height:15px}
+.ari-room-picks label span{display:grid;gap:2px}
+.ari-room-picks label b{font-size:11px;color:#263d49}
+.ari-room-picks label small{font-size:9px;color:#74776c}
+.walkin-toggle{display:flex!important;align-items:center;gap:10px;padding:12px;border:1px solid rgba(181,140,104,.45);background:#f7f2e9;font-size:11px!important;line-height:1.5}
+.walkin-toggle input{width:16px;height:16px;accent-color:#35483a}
+.concierge-head>div:nth-child(2){min-width:0;flex:1}
+.concierge-head{align-items:flex-start}
+.concierge-head>button{flex:0 0 auto}
+@media(max-width:640px){.ari-language-control select{max-width:120px}.ari-room-picks label{padding:8px}}
