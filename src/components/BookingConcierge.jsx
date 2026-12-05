@@ -83,7 +83,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const check=async()=>{
    setError('');
    if(!checkIn||!checkOut||checkIn<today()||checkOut<=checkIn){setError(tr('checkDates'));return;}
-   if(Number(roomCount)<1||Number(roomCount)>5){setError(tr('roomCountError'));return;}
+   if(Number(roomCount)<1||Number(roomCount)>10){setError(tr('roomCountError'));return;}
    setBusy(true);add(tr('checking')+' '+formatDate(checkIn)+' – '+formatDate(checkOut)+'.');
    try{
      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:import.meta.env.VITE_SUPABASE_ANON_KEY},body:JSON.stringify({action:'availability',check_in:checkIn,check_out:checkOut})});
@@ -150,7 +150,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    if(/track|tracking|booking status|reservation status|check my booking|rastrear|estado de reserva|suivi de réservation|تتبع الحجز|حالة الحجز/i.test(q)){setStep('tracking');add((trackCopy[lang]||trackCopy.en).prompt);return;}
    if(intent==='book'||/\b(?:i need|i want|looking for|find me|reserve|book|booking)\b.{0,45}\b(?:room|suite|apartment|accommodation|stay)\b/i.test(q)){
      const count=ariCount(q,lang);resetBooking(lang);
-     if(count&&count<=5){setRoomCount(String(count));add(ariText(lang,'bookPrompt')+' ('+count+')');}
+     if(count&&count<=10){setRoomCount(String(count));add(ariText(lang,'bookPrompt')+' ('+count+')');}
      return;
    }
    if(intent==='price'){showRates(lang);return;}
@@ -182,7 +182,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
       <button onClick={()=>answer('Tell me about hotel policies.')}>{tr("policies")}</button>
     </div>}
     {step==='dates'&&<div className="concierge-form-card">
-      <label>{tr("rooms")}<select value={roomCount} onChange={e=>setRoomCount(e.target.value)}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} {n===1?'room':'rooms'}</option>)}</select></label>
+      <label>{tr("rooms")}<select value={roomCount} onChange={e=>setRoomCount(e.target.value)}>{Array.from({length:10},(_,i)=>i+1).map(n=><option key={n} value={n}>{n} {n===1?'room':'rooms'}</option>)}</select></label>
       <label>{tr("arrival")}<input type="date" min={today()} value={checkIn} onChange={e=>setCheckIn(e.target.value)}/></label>
       <label>{tr("departure")}<input type="date" min={checkIn||today()} value={checkOut} onChange={e=>setCheckOut(e.target.value)}/></label>
       <label>{tr("guests")}<select value={guests} onChange={e=>setGuests(e.target.value)}>{Array.from({length:12},(_,i)=>i+1).map(n=><option key={n} value={n}>{n} {n===1?'guest':'guests'}</option>)}</select></label>
