@@ -29,8 +29,8 @@ const answers = [
   {keys:['event','wedding','meeting','conference','boardroom','hall'],q:'Can I book an event or meeting space?',a:'Yes. The hotel lists a garden, poolside event space, a 100-guest event hall, restaurant event space and a 20-seat boardroom. Send your preferred date, guest count and event type and the team can confirm arrangements.'},
   {keys:['key card','lost key','room key'],q:'What happens if I lose my room key?',a:'The published replacement fee for a lost key card is ₦10,000.'}
 ];
-export default function BookingConcierge({onBook,money}){
- const [open,setOpen]=useState(false),[step,setStep]=useState('welcome'),[checkIn,setCheckIn]=useState(''),[checkOut,setCheckOut]=useState(''),[guests,setGuests]=useState('2'),[room,setRoom]=useState(''),[availability,setAvailability]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[draft,setDraft]=useState('');
+export default function BookingConcierge({onBook,onEnquire,money}){
+ const [open,setOpen]=useState(false),[step,setStep]=useState('welcome'),[checkIn,setCheckIn]=useState(''),[checkOut,setCheckOut]=useState(''),[guests,setGuests]=useState('2'),[room,setRoom]=useState(''),[availability,setAvailability]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[draft,setDraft]=useState(''),[unanswered,setUnanswered]=useState('');
  const scrollRef=useRef(null);
  const [messages,setMessages]=useState([{from:'assistant',text:'Welcome to Aryhills. I’m here to make planning your stay easier. Ask me anything, or let me guide you through a reservation.'}]);
  const add=(text,from='assistant')=>setMessages(v=>[...v,{from,text}]);
@@ -52,7 +52,7 @@ export default function BookingConcierge({onBook,money}){
    const match=answers.find(item=>item.keys.some(key=>normalized.includes(key)));
    if(match){add(match.a);return;}
    if(/\b(room|suite|apartment)\b/.test(normalized)){add('Aryhills offers Classic rooms, Luxury rooms and suites, an Exclusive room category, and Tower apartments. Published indicative rates range from ₦32,750 to ₦130,000 per night. Tell me your dates and I can help you start a reservation request.');return;}
-   add('I don’t have a verified answer to that yet. I can help with room rates, booking dates, payment, breakfast, check-in, facilities, dining, pool hours, events and hotel policies. For anything else, I can pass your question to the reservations team.');
+   setUnanswered(q);add('I don’t have a verified answer to that yet. I can help with room rates, booking dates, payment, breakfast, check-in, facilities, dining, pool hours, events and hotel policies. You can also send this question directly to the reservations team.');
  };
  const check=async()=>{
    setError('');
@@ -92,7 +92,7 @@ export default function BookingConcierge({onBook,money}){
     {step==='dates'&&<div className="concierge-form-card"><label>Arrival<input type="date" min={today()} value={checkIn} onChange={e=>setCheckIn(e.target.value)}/></label><label>Departure<input type="date" min={checkIn||today()} value={checkOut} onChange={e=>setCheckOut(e.target.value)}/></label><button disabled={busy} onClick={check}>{busy?'Checking…':'Check these dates'} <ArrowRight size={15}/></button></div>}
     {step==='rooms'&&<div className="concierge-form-card"><label>Guests<select value={guests} onChange={e=>setGuests(e.target.value)}>{[1,2,3,4,5,6,8,10,12].map(n=><option key={n} value={n}>{n} {n===1?'guest':'guests'}</option>)}</select></label><label>Room preference<select value={room} onChange={e=>setRoom(e.target.value)}><option value="">Choose a room</option><option>Any available room</option>{rooms.map(r=><option key={r[0]}>{r[0]}</option>)}</select></label>{selected&&<div className="concierge-rate"><b>{selected[0]}</b><strong>{fmt(selected[1])}<small> / night</small></strong></div>}{availability?.inventory_configured&&<div className="concierge-live-availability">{availability.room_types?.map(r=><div key={r.id}><span>{r.name}</span><b>{r.available_rooms} available</b></div>)}</div>}<button onClick={proceed}>Continue to reservation request <ArrowRight size={15}/></button></div>}
     {step==='sent'&&<div className="concierge-complete"><Check size={20}/><b>Your request is ready.</b><span>Complete your name and contact details in the reservation form. The hotel will confirm availability, final rates and payment instructions.</span><button onClick={()=>{setStep('welcome');add('What else can I help with?');}}>Ask another question</button></div>}
-    {error&&<p className="concierge-error" role="alert">{error}</p>}
+    {unanswered&&<button className="concierge-handoff" onClick={()=>{onEnquire?.({subject:'Question from Aryhills Concierge',kind:'general',message:'Guest question: '+unanswered});setUnanswered('');setOpen(false);}}>Send question to reservations <ArrowRight size={14}/></button>}{error&&<p className="concierge-error" role="alert">{error}</p>}
    </div>
    <form className="concierge-compose" onSubmit={e=>{e.preventDefault();answerQuestion(draft);}}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Ask about rooms, policies, facilities…" aria-label="Ask Aryhills Concierge a question"/><button type="submit" aria-label="Send message" disabled={!draft.trim()}><Send size={16}/></button></form>
    <footer className="concierge-foot"><span>ARYHILLS HOTEL & TOWERS</span><small>Reservations are confirmed by the hotel team.</small></footer>
