@@ -1136,3 +1136,6 @@ main[data-season="easter"] .seasonal-mark::after{content:"";position:absolute;in
 main[data-season="lunar-new-year"] .seasonal-mark{border-color:#b84b3d;color:#a63d32;box-shadow:0 0 0 2px rgba(184,75,61,.09)}
 main[data-season="eid"] .seasonal-mark{border-color:#bda36f;box-shadow:0 0 0 2px rgba(189,163,111,.13)}
 @media(prefers-reduced-motion:reduce){.locale-select-trigger,.locale-options-list button,.locale-continue{transition:none}}
+
+main[data-season="diwali"] .seasonal-mark{border-color:#b88a43;color:#84612d;box-shadow:0 0 0 2px rgba(184,138,67,.12)}
+main[data-season="diwali"] .seasonal-mark::after{content:"";position:absolute;inset:-4px;border:1px dotted #c6a05e;border-radius:50%;pointer-events:none}
