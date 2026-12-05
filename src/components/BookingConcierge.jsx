@@ -81,6 +81,8 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    if(!room){setError(tr('chooseRoom'));return;}
    if(availability?.inventory_configured&&((availability.room_types||[]).find(item=>item.name===room)?.rooms||[]).length>0&&selectedRoomIds.length!==Number(roomCount)){setError(chatLanguage==='es'?'Selecciona exactamente '+roomCount+' habitaciones.':chatLanguage==='fr'?'Sélectionnez exactement '+roomCount+' chambres.':chatLanguage==='ar'?'يرجى اختيار '+roomCount+' غرف بالضبط.':'Select exactly '+roomCount+' individual rooms.');return;}
    const live=(availability?.room_types||[]).find(item=>item.name===room);
+   const liveRoomIds=new Set((live?.rooms||[]).map(item=>item.id));
+   if(selectedRoomIds.some(id=>!liveRoomIds.has(id))){setError(tr('roomChanged'));return;}
    if(availability?.inventory_configured&&(!live||Number(live.available_rooms)<Number(roomCount))){setError(tr('none'));return;}
    add(tr('contactPrompt'));
    setStep('contact');
@@ -98,7 +100,8 @@ export default function BookingConcierge({onBook,onEnquire,money}){
      if(latest.inventory_configured){
        const liveType=(latest.room_types||[]).find(item=>item.name===room);
        const liveIds=new Set((latest.available_rooms||[]).map(item=>item.id));
-       const stillAvailable=selectedRoomIds.every(id=>liveIds.has(id));
+       const liveTypeRoomIds=new Set((liveType?.rooms||[]).map(item=>item.id));
+       const stillAvailable=selectedRoomIds.every(id=>liveIds.has(id)&&liveTypeRoomIds.has(id));
        if(!liveType||Number(liveType.available_rooms)<Number(roomCount)||!stillAvailable){
          setAvailability(latest);
          setSelectedRoomIds(current=>current.filter(id=>liveIds.has(id)));
@@ -161,7 +164,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
     </div>}
     {step==='rooms'&&<div className="concierge-form-card">
       <div className="concierge-rate"><b>{formatDate(checkIn)} – {formatDate(checkOut)} · {nightsBetween(checkIn,checkOut)} night(s)</b><small>{roomCount} room(s) · {guests} guest(s)</small></div>
-      {availability?.inventory_configured&&<label>{tr("chooseRoom")}<select value={room} onChange={e=>setRoom(e.target.value)}><option value="">{tr("chooseRoom")}</option>{(availability.room_types||[]).filter(item=>Number(item.available_rooms)>=Number(roomCount)).map(item=><option key={item.id} value={item.name}>{item.name} · {item.available_rooms} available</option>)}</select></label>}
+      {availability?.inventory_configured&&<label>{tr("chooseRoom")}<select value={room} onChange={e=>{setRoom(e.target.value);setSelectedRoomIds([]);}}><option value="">{tr("chooseRoom")}</option>{(availability.room_types||[]).filter(item=>Number(item.available_rooms)>=Number(roomCount)).map(item=><option key={item.id} value={item.name}>{item.name} · {item.available_rooms} available</option>)}</select></label>}
       {!availability?.inventory_configured&&<label>{tr("roomPreference")}<select value={room} onChange={e=>setRoom(e.target.value)}><option value="">{tr("chooseRoom")}</option><option>Any available room</option>{roomCatalog.map(([name])=><option key={name}>{name}</option>)}</select></label>}
       {availability?.inventory_configured&&room&&<div className="ari-room-picks"><p>{tr('available')}</p>{((availability.room_types||[]).find(item=>item.name===room)?.rooms||[]).map(item=><label key={item.id}><input type="checkbox" checked={selectedRoomIds.includes(item.id)} disabled={!selectedRoomIds.includes(item.id)&&selectedRoomIds.length>=Number(roomCount)} onChange={e=>setSelectedRoomIds(current=>e.target.checked?[...current,item.id]:current.filter(id=>id!==item.id))}/><span><b>{item.room_number}</b><small>{item.floor_label||room}</small></span></label>)}</div>}
       {selected&&<div className="concierge-rate"><b>{selected[0]}</b><strong>{fmt(selected[1])}<small> / room / night · indicative</small></strong></div>}
