@@ -450,7 +450,7 @@ export default function GallerySection() {
 
   return <section className="gallery-section section-pad" id="gallery">
     <div className="gallery-heading">
-      <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .3 }} transition={{ duration: .85, ease }}>
+      <motion.div initial={{ opacity: 0, y: 34, filter: "blur(5px)" }} whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: true, amount: .3 }} transition={{ duration: 1.05, ease }}>
         <div className="eyebrow"><span/> A LOOK INSIDE ARYHILLS</div>
         <h2>Spaces worth<br/><em>remembering.</em></h2>
       </motion.div>
@@ -465,7 +465,7 @@ export default function GallerySection() {
         const isExpanded = Boolean(expanded[collection.name]);
         const shownPhotos = isExpanded ? groupPhotos : groupPhotos.slice(0, 4);
         return <section className="gallery-collection" key={collection.name} aria-labelledby={`gallery-title-${groupIndex}`}>
-          <div className="gallery-collection-heading">
+          <motion.div className="gallery-collection-heading" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .35 }} transition={{ duration: .8, ease }}>
             <div className="gallery-collection-title">
               <span className="gallery-collection-number">{collection.number}</span>
               <div>
