@@ -1818,3 +1818,59 @@ html[dir="rtl"] .concierge-launcher-icon-only{right:auto;left:28px}
 @media(prefers-reduced-motion:reduce){
   .booking-command{transition:none}
 }
+
+
+/* The story section now carries the visual rhythm forward from the reservation desk */
+.intro{
+  position:relative;
+  overflow:hidden;
+  padding-top:clamp(104px,10vw,148px);
+  background:linear-gradient(180deg,#f0ede6 0%,#eeebe3 100%);
+}
+.intro:before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:10.5%;
+  right:10.5%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(167,126,93,.48) 18%,rgba(167,126,93,.14) 82%,transparent);
+}
+.intro>.eyebrow{position:relative}
+.intro h2{max-width:760px}
+.intro-aside{border-left:1px solid rgba(167,126,93,.35);padding-left:27px}
+.intro-photo{
+  height:clamp(390px,48vw,610px);
+  margin-top:clamp(42px,5vw,72px);
+  isolation:isolate;
+  box-shadow:0 34px 90px rgba(22,35,43,.17);
+}
+.intro-photo:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(90deg,rgba(17,31,39,.2),transparent 42%),linear-gradient(0deg,rgba(17,31,39,.3),transparent 32%);
+}
+.intro-photo img{filter:saturate(.72) contrast(.95) brightness(.91);transform:scale(1.015)}
+.intro-photo:hover img{transform:scale(1.045)}
+.intro-photo .photo-stamp{z-index:2;right:clamp(20px,4vw,48px);bottom:clamp(20px,4vw,48px)}
+.intro-photo-index{
+  position:absolute;z-index:2;left:clamp(20px,4vw,48px);bottom:clamp(25px,4vw,48px);
+  display:flex;align-items:center;gap:13px;color:rgba(255,255,255,.82);
+  font:600 8px/1 'Manrope',sans-serif;letter-spacing:.19em;
+}
+.intro-photo-index i{display:block;width:26px;height:1px;background:#d0ad88}
+@media(max-width:640px){
+  .intro{padding-top:78px}
+  .intro:before{left:7%;right:7%}
+  .intro-aside{padding-left:17px;padding-top:10px}
+  .intro-photo{height:clamp(300px,92vw,410px);margin-top:30px}
+  .intro-photo-index{left:16px;bottom:18px;gap:8px;font-size:6px;letter-spacing:.13em}
+  .intro-photo-index i{width:15px}
+  .intro-photo .photo-stamp{width:82px;height:82px;right:14px;bottom:14px;font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .intro-photo img{transition:none}
+}
