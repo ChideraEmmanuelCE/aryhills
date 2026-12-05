@@ -135,6 +135,8 @@ export default function App() {
   const openEnquiry = (type = 'room', room = '', venue = '') => { setEnquiryType(type); setEnquiryRoom(room); setEnquiryVenue(venue); setEnquiryResult(null); setEnquiryError(''); setEnquiryOpen(true); };
   const submitEnquiry = async (event) => {
     event.preventDefault();
+    if (enquiryBusyRef.current) return;
+    enquiryBusyRef.current = true;
     setEnquiryError('');
     if (enquiryType === 'room' && (checkIn || checkOut)) {
       if (!checkIn || !checkOut) { setEnquiryError('Please select both check-in and check-out dates, or leave both blank.'); return; }
@@ -152,7 +154,7 @@ export default function App() {
       if (!response.ok) throw new Error(data.error || 'We could not submit your enquiry. Please try again.');
       setEnquiryResult(data);
     } catch (error) { setEnquiryError(error.message || 'Connection problem. Please try again.'); }
-    finally { setEnquiryBusy(false); }
+    finally { enquiryBusyRef.current = false; setEnquiryBusy(false); }
   };
   const nav = [['Stay', '#rooms'], ['Experience', '#experience'], ['Spaces & events', '#spaces'], ['Gallery', '#gallery'], ['Our story', '#story']];
   const scrollTo = (id) => { document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); setMenuOpen(false); };
@@ -229,15 +231,15 @@ export default function App() {
 
 
     {enquiryOpen && <div className="enquiry-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !enquiryBusy) setEnquiryOpen(false); }}>
-      <section className="enquiry-dialog" role="dialog" aria-modal="true" aria-labelledby="enquiry-title">
-        <button className="enquiry-close" type="button" aria-label="Close enquiry form" onClick={() => setEnquiryOpen(false)}>×</button>
+      <section className="enquiry-dialog" role="dialog" aria-modal="true" aria-labelledby="enquiry-title" aria-describedby="enquiry-description">
+        <button className="enquiry-close" type="button" aria-label="Close enquiry form" disabled={enquiryBusy} onClick={() => setEnquiryOpen(false)}>×</button>
         {!enquiryResult ? <>
           <div className="eyebrow"><span/> A NOTE TO ARYHILLS</div>
           <h2 id="enquiry-title">{enquiryType === 'event' ? 'Plan something memorable.' : 'Let’s plan your stay.'}</h2>
-          <p className="enquiry-intro">Share a few details and our team will get back to you to confirm availability, current rates and next steps. This is an enquiry, not a confirmed booking.</p>
+          <p className="enquiry-intro" id="enquiry-description">Share a few details and our team will get back to you to confirm availability, current rates and next steps. This is an enquiry, not a confirmed booking.</p>
           {enquiryRoom && <div className="enquiry-selected">ROOM OF INTEREST <strong>{enquiryRoom}</strong></div>}
           {enquiryVenue && <div className="enquiry-selected">SPACE OF INTEREST <strong>{enquiryVenue}</strong></div>}
-          <form className="enquiry-form" onSubmit={submitEnquiry}>
+          <form className="enquiry-form" onSubmit={submitEnquiry} aria-busy={enquiryBusy}>
             <label>Your name<input required minLength="2" maxLength="120" autoComplete="name" value={contactName} onChange={e=>setContactName(e.target.value)} placeholder="Full name"/></label>
             <div className="enquiry-form-row">
               <label>Phone number<input required type="tel" autoComplete="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder="+234…"/></label>
