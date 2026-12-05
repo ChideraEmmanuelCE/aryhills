@@ -24,7 +24,9 @@ const roomCatalog = [
 const knowledge = [
   {keys:['check in','check-in','arrival time','check out','check-out','departure time'],a:'Check-in begins at 1:00 PM and check-out is by 12:00 PM. Early check-in is subject to availability.'},
   {keys:['breakfast','morning meal'],a:'Complimentary breakfast for one guest is included with most rooms. Breakfast is served from 7:00 AM to 10:30 AM; exact inclusions are confirmed with your reservation.'},
-  {keys:['how many rooms','number of rooms','room types','types of room','what rooms','show rooms','room options'],a:'Aryhills currently publishes 13 room and apartment categories across Classic, Luxury, Exclusive and Tower collections. I can show the options with their indicative nightly rates and photographs. Live physical-room availability must be confirmed for your dates.'},
+  {keys:['how many rooms','number of rooms','room types','types of room','what rooms','show rooms','room options'],a:'Aryhills publishes 13 room and apartment categories across Classic, Luxury, Exclusive and Tower collections. To see which options are available, I need your arrival and departure dates and how many rooms you need.'},
+  {keys:['presidential suite','president suite'],a:'Aryhills does not currently list a room named Presidential Suite. Its flagship published option is the Luxury Ambassadorial Suite, from ₦130,000 per night, subject to confirmation.'},
+  {keys:['room occupancy','how many people','how many can stay','capacity of room','room size','bed type'],a:'Most listed Classic and Luxury rooms are shown for up to two adults, with queen or king beds depending on the category. Tower apartment occupancy must be confirmed directly with the hotel. Tell me which room you are considering and I can share its published details.'},
   {keys:['children','child','kids','baby','infant'],a:'Standard room listings show occupancy for up to two adults and no child allocation on the published room details. Please tell reservations the ages and number of children so the team can confirm a suitable room and occupancy.'},
   {keys:['extra bed','additional bed','cot','crib'],a:'I do not have a verified extra-bed or cot policy. I can pass the request to the reservations team for confirmation.'},
   {keys:['late checkout','late check-out','early checkin','early check-in'],a:'Check-in begins at 1:00 PM and check-out is by 12:00 PM. Early check-in is subject to availability. Please ask the hotel team to confirm late check-out.'},
@@ -154,6 +156,12 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    if(intent==='book'||/\b(?:i need|i want|looking for|find me|reserve|book|booking)\b.{0,45}\b(?:room|suite|apartment|accommodation|stay)\b/i.test(q)){
      const count=ariCount(q,lang);resetBooking(lang);
      if(count&&count<=10){setRoomCount(String(count));add(ariText(lang,'bookPrompt')+' ('+count+')');}
+     const adultMatch=q.match(/\\b(\\d+)\\s*adults?\\b/i);
+     const childMatch=q.match(/\\b(\\d+)\\s*child(?:ren)?|\\b(\\d+)\\s*kids?\\b/i);
+     if(adultMatch)setAdults(String(Math.min(20,Math.max(1,Number(adultMatch[1])))));
+     if(childMatch)setChildren(String(Math.min(10,Math.max(0,Number(childMatch[1]||childMatch[2])))));
+     const agesMatch=q.match(/(?:ages?|aged)\\s*[: ]\\s*([0-9, /and-]+)/i);
+     if(agesMatch)setChildAges(agesMatch[1].trim());
      return;
    }
    if(intent==='price'){showRates(lang);return;}
