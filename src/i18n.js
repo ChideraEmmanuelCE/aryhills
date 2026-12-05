@@ -538,25 +538,32 @@ eu:{'the everyday.':'egunerokoa.','The Aryhills experience':'Aryhills esperientz
 // in small batches and cached for this browser session. This also covers lazy-loaded sections.
 const remoteTranslationCache = new Map();
 const remoteTranslationPending = new Map();
-const remoteTranslationInFlight = new Set();
+const remoteTranslationQueue = [];
+let remoteTranslationActive = 0;
 const remoteTranslationUrl = (code, text) => 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=' + encodeURIComponent(code) + '&dt=t&q=' + encodeURIComponent(text);
-const requestRemoteTranslation = async (code, source) => {
+const drainRemoteTranslationQueue = () => {
+  while (remoteTranslationActive < 4 && remoteTranslationQueue.length) {
+    const item = remoteTranslationQueue.shift();
+    remoteTranslationActive += 1;
+    fetch(remoteTranslationUrl(item.code, item.source), { credentials: 'omit' })
+      .then(response => { if (!response.ok) throw new Error('Translation service unavailable'); return response.json(); })
+      .then(payload => {
+        const translated = Array.isArray(payload?.[0]) ? payload[0].map(part => part?.[0] || '').join('') : '';
+        const result = translated && translated !== item.source ? translated : null;
+        if (result) remoteTranslationCache.set(item.key, result);
+        item.resolve(result);
+      })
+      .catch(() => item.resolve(null))
+      .finally(() => { remoteTranslationActive -= 1; remoteTranslationPending.delete(item.key); drainRemoteTranslationQueue(); });
+  }
+};
+const requestRemoteTranslation = (code, source) => {
   const key = code + ':' + source;
-  if (remoteTranslationCache.has(key)) return remoteTranslationCache.get(key);
+  if (remoteTranslationCache.has(key)) return Promise.resolve(remoteTranslationCache.get(key));
   if (remoteTranslationPending.has(key)) return remoteTranslationPending.get(key);
-  const task = (async () => {
-    try {
-      const response = await fetch(remoteTranslationUrl(code, source), { credentials: 'omit' });
-      if (!response.ok) throw new Error('Translation service unavailable');
-      const payload = await response.json();
-      const translated = Array.isArray(payload?.[0]) ? payload[0].map(part => part?.[0] || '').join('') : '';
-      if (!translated || translated === source) return null;
-      remoteTranslationCache.set(key, translated);
-      return translated;
-    } catch { return null; }
-    finally { remoteTranslationPending.delete(key); }
-  })();
+  const task = new Promise(resolve => remoteTranslationQueue.push({ key, code, source, resolve }));
   remoteTranslationPending.set(key, task);
+  drainRemoteTranslationQueue();
   return task;
 };
 const observerInstall=(code)=>{
