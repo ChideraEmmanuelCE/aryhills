@@ -301,7 +301,7 @@ function HotelSite() {
     </section>
 
     <section className="intro section-pad" id="story">
-      <Reveal><div className="eyebrow"><span/> THE ART OF ARRIVING</div><h2>A little above<br/>the <em>everyday.</em></h2></Reveal>
+      <Reveal><div className="eyebrow"><span/> THE ART OF ARRIVING</div><h2>A little above<br/><em>the everyday.</em></h2></Reveal>
       <Reveal delay={.15}><div className="intro-aside"><p>Set on a quiet hilltop on Kajola Street, Aryhills is a modern boutique hotel shaped around the things that matter: a comfortable room, a warm welcome and the freedom to slow down.</p><button className="text-link" onClick={() => scrollTo('#experience')}>The Aryhills experience <ArrowUpRight size={15}/></button></div></Reveal>
       <div className="intro-photo"><img src="https://aryhills.com/__l5e/assets-v1/7783ecc4-c6ae-47aa-90df-c11fdd5dc4e0/aryhills-common-area-02.jpg" alt="Warm, contemporary hotel lounge" loading="lazy" decoding="async"/><div className="photo-stamp">A PLACE<br/>TO EXHALE</div></div>
     </section>
