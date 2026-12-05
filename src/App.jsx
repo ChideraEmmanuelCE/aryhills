@@ -110,7 +110,7 @@ export default function App() {
 
 function HotelSite() {
   const { t, code, setCode } = useLanguage();
-  const [countryCode, setCountryCode] = useState(() => { try { return localStorage.getItem('aryhills-country') || ''; } catch { return ''; } });
+  const [countryCode, setCountryCode] = useState(() => { try { return localStorage.getItem('aryhills-country') || 'NG'; } catch { return ''; } });
   const [showLocaleSetup, setShowLocaleSetup] = useState(() => { try { return !localStorage.getItem('aryhills-country'); } catch { return true; } });
   const [currencyRates, setCurrencyRates] = useState(null);
   const selectedCountry = countries.find(country => country.code === countryCode) || countries[0];
