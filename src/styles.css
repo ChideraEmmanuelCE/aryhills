@@ -1936,7 +1936,7 @@ html[dir="rtl"] .concierge-launcher-icon-only{right:auto;left:28px}
 /* Warm editorial hero: one full-bleed image, changing between real hotel spaces */
 .hero.hero-redesign{background:#5b4635}
 .hero-redesign .hero-image{
-  inset:-1.5%;background-size:cover;background-position:center 48%;
+  inset:-1.5%;background-size:cover;background-position:center 48%;animation:none;
   filter:saturate(.72) sepia(.08) contrast(1.02) brightness(.86);
   will-change:opacity,transform;
 }
