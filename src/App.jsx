@@ -160,6 +160,7 @@ export default function App() {
   const scrollTo = (id) => { document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); setMenuOpen(false); };
 
   return <main>
+    <a className="skip-link" href="#main-content">Skip to content</a>
     <motion.div className="scroll-progress" style={{ scaleX: pageProgress }} aria-hidden="true" />
     <div className="announcement"><span>ILESA, OSUN STATE</span><span className="announcement-line" /><span>A HILLTOP RETREAT ABOVE THE EVERYDAY</span><a href="tel:+2348050303270">+234 805 030 3270 <ArrowUpRight size={12}/></a></div>
     <header className="nav-wrap">
@@ -170,7 +171,7 @@ export default function App() {
     </header>
     {menuOpen && <nav className="mobile-menu" id="mobile-navigation" aria-label="Mobile navigation">{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}<ArrowUpRight size={16}/></button>)}<button onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={16}/></button></nav>}
 
-    <section className="hero" ref={heroRef}>
+    <section className="hero" id="main-content" tabIndex="-1" ref={heroRef}>
       <motion.div className="hero-image" style={{ y: heroParallax, scale: heroScale }} />
       <div className="hero-shade" />
       {showHeroScene && <Suspense fallback={null}><HeroScene /></Suspense>}
