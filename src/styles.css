@@ -1589,3 +1589,6 @@ img{filter:saturate(.84) contrast(.96) brightness(.98)}
 .concierge-quick-actions button:hover{border-color:#b58c68;background:#f0ece3}
 .concierge-form-card input:focus,.concierge-form-card select:focus{outline:1px solid #b58c68;border-color:#b58c68}
 @media(max-width:640px){.concierge-compose{padding:9px 10px}.concierge-compose input{font-size:16px;padding:11px 10px}.concierge-compose button{width:40px;height:40px;flex-basis:40px}}
+
+.concierge-handoff{margin:0 0 0 30px;padding:12px 13px;border:1px solid rgba(181,140,104,.55);background:#f5eee4;color:#263d49;display:flex;align-items:center;justify-content:space-between;font:600 9px 'Manrope',sans-serif;letter-spacing:.03em}
+.concierge-handoff:hover{background:#e9dfd1}
