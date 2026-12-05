@@ -41,7 +41,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const quick=(q,a)=>{add(q,'guest');add(a);};
  const answerQuestion=(raw)=>{
    const q=raw.trim();if(!q)return;
-   add(q,'guest');setDraft('');
+   add(q,'guest');setDraft('');setUnanswered('');
    const normalized=q.toLowerCase();
    if(/\b(book|booking|reserve|reservation|availability|available room|stay with you)\b/.test(normalized)){begin();return;}
    if(/\b(price|prices|rate|rates|cost|how much)\b/.test(normalized)){
