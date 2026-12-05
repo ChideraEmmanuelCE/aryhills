@@ -98,16 +98,25 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const answer=(raw)=>{
    const q=raw.trim();if(!q)return;
    add(q,'guest');setDraft('');setUnanswered('');
-   const n=clean(q);
-   if(/\b(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(n)){add('Welcome. I’m Ari Assist. Are you planning a stay, checking room rates, or looking for hotel information?');return;}
-   if(/\b(book|booking|reserve|reservation|stay with you|need a room|want a room)\b/.test(n)){const count=parseCount(n);resetBooking();if(count&&count<=5){setRoomCount(String(count));}if(count&&count<=5)add('I’ve noted '+count+' room'+(count===1?'':'s')+'.');return;}
-   if(/\b(price|prices|rate|rates|cost|how much)\b/.test(n)){showRates();return;}
-   if(/\b(availability|available room|vacant room|free room)\b/.test(n)){resetBooking();return;}
-   const info=knowledge.find(item=>item.keys.some(key=>n.includes(key)));
-   if(info){add(info.a);return;}
-   if(/\b(room|suite|apartment)\b/.test(n)){add('Aryhills offers Classic rooms, Luxury rooms and suites, an Exclusive room category, and Tower apartments. Published indicative rates range from ₦32,750 to ₦130,000 per night. I can check dates against the live inventory if you would like to book.');return;}
-   if(/\b(thank|thanks)\b/.test(n)){add('You’re welcome. I’m here whenever you need help with your stay.');return;}
-   setUnanswered(q);add('I don’t have a verified answer for that yet. I can answer questions about rooms, rates, check-in, payment, breakfast, facilities, dining, pool hours, events and hotel policies. I can also pass your question to the reservations team.');
+   const lang=detectAriLanguage(q,chatLanguage==='en'?'en':chatLanguage)||chatLanguage;
+   if(lang!==chatLanguage&&chatLanguage==='en')setChatLanguage(lang);
+   const intent=ariIntent(q,lang);
+   if(intent==='greeting'){add(ariText(lang,'greeting'));return;}
+   if(intent==='book'){
+     const count=ariCount(q,lang);resetBooking();
+     if(count&&count<=5){setRoomCount(String(count));add(ariText(lang,'bookPrompt')+' ('+count+')');}
+     return;
+   }
+   if(intent==='price'){showRates();return;}
+   const responseKeys={payment:'paymentAnswer',breakfast:'breakfast',pool:'pool',checkin:'checkinAnswer',location:'location',restaurant:'restaurant',facilities:'facilitiesAnswer'};
+   if(responseKeys[intent]){add(ariText(lang,responseKeys[intent]));return;}
+   if(intent==='thanks'){add(ariText(lang,'thanks'));return;}
+   const info=knowledge.find(item=>item.keys.some(key=>clean(q).includes(key)));
+   if(info&&lang==='en'){add(info.a);return;}
+   if(/room|suite|apartment|habitación|chambre|quarto|zimmer/i.test(q)){
+     add(lang==='es'?'Aryhills ofrece habitaciones Classic, habitaciones y suites Luxury, habitaciones Exclusive y apartamentos Tower. Las tarifas orientativas publicadas oscilan entre ₦32.750 y ₦130.000 por noche.':lang==='fr'?'Aryhills propose des chambres Classic, des chambres et suites Luxury, des chambres Exclusive et des appartements Tower. Les tarifs indicatifs vont de ₦32 750 à ₦130 000 par nuit.':lang==='ar'?'يوفر Aryhills غرف Classic وأجنحة Luxury وغرف Exclusive وشقق Tower. تتراوح الأسعار الإرشادية بين ₦32,750 و₦130,000 لليلة.':'Aryhills offers Classic rooms, Luxury rooms and suites, Exclusive rooms and Tower apartments. Published indicative rates range from ₦32,750 to ₦130,000 per night.');return;
+   }
+   setUnanswered(q);add(ariText(lang,'noAnswer'));
  };
  const handleSubmit=e=>{e.preventDefault();answer(draft);};
  return <>
