@@ -148,13 +148,13 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    const intent=ariIntent(q,lang);
    if(intent==='greeting'){add(ariText(lang,'greeting'));return;}
    if(/track|tracking|booking status|reservation status|check my booking|rastrear|estado de reserva|suivi de réservation|تتبع الحجز|حالة الحجز/i.test(q)){setStep('tracking');add((trackCopy[lang]||trackCopy.en).prompt);return;}
-   if(intent==='book'||/\\b(?:i need|i want|looking for|find me|reserve|book|booking)\\b.{0,45}\\b(?:room|suite|apartment|accommodation|stay)\\b/i.test(q)){
+   if(intent==='book'||/\b(?:i need|i want|looking for|find me|reserve|book|booking)\b.{0,45}\b(?:room|suite|apartment|accommodation|stay)\b/i.test(q)){
      const count=ariCount(q,lang);resetBooking(lang);
      if(count&&count<=5){setRoomCount(String(count));add(ariText(lang,'bookPrompt')+' ('+count+')');}
      return;
    }
    if(intent==='price'){showRates(lang);return;}
-   if(/\\b(?:room types|types of room|show me rooms|room options|available rooms|list rooms)\\b/i.test(q)){showRates(lang);return;}
+   if(/\b(?:room types|types of room|show me rooms|room options|available rooms|list rooms)\b/i.test(q)){showRates(lang);return;}
    const responseKeys={payment:'paymentAnswer',breakfast:'breakfast',pool:'pool',checkin:'checkinAnswer',location:'location',restaurant:'restaurant',facilities:'facilitiesAnswer'};
    if(responseKeys[intent]){add(ariText(lang,responseKeys[intent]));return;}
    if(intent==='thanks'){add(ariText(lang,'thanks'));return;}
