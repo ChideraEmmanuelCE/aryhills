@@ -70,13 +70,39 @@ ig:{'THE ART OF ARRIVING':'NKÀ ỌBỊBỊ','THE EXPERIENCE':'AHỤMỊHE','STA
 const observerInstall=(code)=>{
  if(!document.body)return ()=>{};
  const translateNode=node=>{
-  if(node.nodeType===Node.TEXT_NODE){const raw=node.__aryhillsSource??node.nodeValue;if(!raw||!raw.trim())return;node.__aryhillsSource=raw;const value=phraseBook[code]?.[raw.trim()];if(value)node.nodeValue=raw.replace(raw.trim(),value);else if(node.__aryhillsTranslated)node.nodeValue=raw;node.__aryhillsTranslated=Boolean(value);}
-  else if(node.nodeType===Node.ELEMENT_NODE){if(['SCRIPT','STYLE','TEXTAREA','INPUT'].includes(node.tagName)||node.isContentEditable)return;for(const attr of ['placeholder','aria-label','title']){if(node.hasAttribute(attr)){const original=node.getAttribute('data-i18n-'+attr)??node.getAttribute(attr);node.setAttribute('data-i18n-'+attr,original);if(phraseBook[code]?.[original])node.setAttribute(attr,phraseBook[code][original]);else node.setAttribute(attr,original);}}}
+  if(node.nodeType===Node.TEXT_NODE){
+   const current=node.nodeValue;
+   if(!current||!current.trim())return;
+   const previous=node.__aryhillsApplied;
+   const source=previous!==undefined&&current===previous?node.__aryhillsSource:current;
+   node.__aryhillsSource=source;
+   const trimmed=source.trim();
+   const translated=phraseBook[code]?.[trimmed];
+   const next=translated?source.replace(trimmed,translated):source;
+   if(current!==next)node.nodeValue=next;
+   node.__aryhillsApplied=next;
+  } else if(node.nodeType===Node.ELEMENT_NODE){
+   if(['SCRIPT','STYLE','TEXTAREA','INPUT'].includes(node.tagName)||node.isContentEditable)return;
+   for(const attr of ['placeholder','aria-label','title']){
+    if(!node.hasAttribute(attr))continue;
+    const current=node.getAttribute(attr);
+    const previous=node.getAttribute('data-aryhills-applied-'+attr);
+    const source=previous!==null&&current===previous?node.getAttribute('data-aryhills-source-'+attr):current;
+    node.setAttribute('data-aryhills-source-'+attr,source);
+    const next=phraseBook[code]?.[source]||source;
+    if(current!==next)node.setAttribute(attr,next);
+    node.setAttribute('data-aryhills-applied-'+attr,next);
+   }
+  }
  };
  const walk=node=>{translateNode(node);if(node.childNodes)node.childNodes.forEach(walk)};
  walk(document.body);
- const observer=new MutationObserver(records=>records.forEach(record=>{if(record.type==='childList')record.addedNodes.forEach(walk);else if(record.type==='characterData')translateNode(record.target)}));
- observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ const observer=new MutationObserver(records=>records.forEach(record=>{
+  if(record.type==='childList')record.addedNodes.forEach(walk);
+  else if(record.type==='characterData')translateNode(record.target);
+  else if(record.type==='attributes')translateNode(record.target);
+ }));
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
  return ()=>observer.disconnect();
 };
 
