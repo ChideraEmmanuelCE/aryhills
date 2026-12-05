@@ -53,7 +53,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const [selectedRoomIds,setSelectedRoomIds]=useState([]);
  const [draft,setDraft]=useState(''),[unanswered,setUnanswered]=useState('');
  const [contactName,setContactName]=useState(''),[contactPhone,setContactPhone]=useState(''),[contactEmail,setContactEmail]=useState(''),[submitting,setSubmitting]=useState(false);
- const [bookingReference,setBookingReference]=useState(''),[trackingPhone,setTrackingPhone]=useState(''),[trackingBusy,setTrackingBusy]=useState(false);
+ const [bookingReference,setBookingReference]=useState(''),[trackingPhone,setTrackingPhone]=useState(''),[trackingBusy,setTrackingBusy]=useState(false),[submittedReference,setSubmittedReference]=useState('');
  const [messages,setMessages]=useState([{from:'assistant',text:ariText(siteLanguage,'welcome')}]);
  const scrollRef=useRef(null);
  const selected=useMemo(()=>roomCatalog.find(r=>r[0]===room),[room]);
@@ -114,8 +114,10 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    }catch(error){setSubmitting(false);setError(error.message||'Could not refresh room availability.');return;}
    const detail=['RESERVATION REQUEST VIA ARI ASSIST','Arrival: '+checkIn,'Departure: '+checkOut,'Nights: '+nightsBetween(checkIn,checkOut),'Rooms requested: '+roomCount,'Guests: '+guests,'Room preference: '+room,'Requested room numbers: '+(availability?.inventory_configured?selectedRoomIds.map(id=>(availability.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean).join(', '):'Not assigned; hotel confirmation required'),'Inventory check: '+(availability?.inventory_configured?'Live inventory checked; subject to final hotel confirmation':'Inventory not configured; manual confirmation required')].join('\n');
    try{
-     await onBook?.({checkIn,checkOut,roomType:room,roomIds:selectedRoomIds,roomNumbers:selectedRoomIds.map(id=>(availability?.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean),guests:Number(guests),roomCount:Number(roomCount),message:detail,contactName:contactName.trim(),contactPhone:contactPhone.trim(),contactEmail:contactEmail.trim()});
-     setStep('sent');add(tr('sent'));
+     const result=await onBook?.({checkIn,checkOut,roomType:room,roomIds:selectedRoomIds,roomNumbers:selectedRoomIds.map(id=>(availability?.available_rooms||[]).find(r=>r.id===id)?.room_number).filter(Boolean),guests:Number(guests),roomCount:Number(roomCount),message:detail,contactName:contactName.trim(),contactPhone:contactPhone.trim(),contactEmail:contactEmail.trim()});
+     setSubmittedReference(result?.reference||'');
+     setStep('sent');
+     add(tr('sent')+(result?.reference?' Reference: '+result.reference+'.':'')+' This is an enquiry, not a confirmed reservation.');
    }catch(e){setError(e.message||'I could not send your request. Please check your details and try again.');}
    finally{setSubmitting(false);}
  };
@@ -186,7 +188,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
       <button disabled={submitting} onClick={submitBooking}>{submitting?tr('sending'):tr('sendRequest')} <ArrowRight size={15}/></button>
       <button type="button" className="concierge-secondary" onClick={()=>setStep('rooms')}>{tr("backRooms")}</button>
     </div>}
-    {step==='sent'&&<div className="concierge-complete"><Check size={20}/><b>Details prepared.</b><span>Complete the contact step to send your request. Aryhills will confirm availability, final rates and payment instructions. No room is reserved until the hotel confirms.</span><button onClick={()=>{setStep('welcome');add('What else can I help with?');}}>Ask another question</button></div>}
+    {step==='sent'&&<div className="concierge-complete"><Check size={20}/><b>Enquiry received.</b>{submittedReference&&<strong className="concierge-reference">Reference: {submittedReference}</strong>}<span>Your request has reached the hotel team. This is not a confirmed reservation and no room is held yet. Aryhills will contact you to confirm availability, final rates and payment arrangements.</span><button onClick={()=>{setStep('welcome');add('What else can I help with?');}}>Ask another question</button></div>}
     {unanswered&&<button className="concierge-handoff" onClick={()=>{onEnquire?.({subject:'Question from Ari Assist',kind:'general',message:'Guest question: '+unanswered});setUnanswered('');setOpen(false);}}>Send question to reservations <ArrowRight size={14}/></button>}
     {error&&<p className="concierge-error" role="alert">{error}</p>}
    </div>
