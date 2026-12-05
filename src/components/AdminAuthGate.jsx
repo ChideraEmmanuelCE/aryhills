@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AdminDashboard from './AdminDashboard.jsx';
 import { clearSession, getSession, getUser, selectRows, signIn, signOut } from '../lib/supabase.js';
 
@@ -9,6 +9,7 @@ export default function AdminAuthGate() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const signInBusy = useRef(false);
 
   async function validateSession(session) {
     const user = await getUser(session.access_token);
@@ -44,13 +45,15 @@ export default function AdminAuthGate() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (signInBusy.current) return;
+    signInBusy.current = true;
     setBusy(true); setError('');
     try {
       const session = await signIn(email.trim(), password);
       await validateSession(session);
     } catch (err) {
       setError(err.message || 'Unable to sign in. Check your details and try again.');
-    } finally { setBusy(false); }
+    } finally { signInBusy.current = false; setBusy(false); }
   }
 
   async function handleSignOut() {
