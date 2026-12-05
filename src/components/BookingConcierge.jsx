@@ -208,7 +208,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
           const liveCount=(availability?.room_types||[]).find(item=>item.name===name)?.available_rooms;
           return <article key={name} className={'ari-room-option'+(room===name?' selected':'')}>
           <button type="button" className="ari-room-option-image" onClick={()=>window.dispatchEvent(new CustomEvent('aryhills:open-gallery',{detail:{src:image,category}}))} aria-label={`View ${name} photographs in the gallery`}><img src={image} alt={name} loading="lazy" decoding="async"/><span>VIEW PHOTOS</span></button>
-          <div className="ari-room-option-copy"><span>{category.toUpperCase()}</span><b>{name}</b><p>{description}</p><small className="ari-room-option-details">{details}</small><small className="ari-room-option-availability">{availability?.inventory_configured?liveCount+' room(s) available for your dates':'Live availability confirmed by hotel'}</small><strong>{fmt(rate)}<small> / night</small></strong></div>
+          <div className="ari-room-option-copy"><span>{category.toUpperCase()}</span><b>{name}</b><p>{description}</p><small className="ari-room-option-details">{details}</small><small className="ari-room-option-availability">{availability?.inventory_configured?liveCount+' room(s) available for your dates' :'Availability requires hotel confirmation'}</small><strong>{fmt(rate)}<small> / night</small></strong></div>
           <button type="button" className="ari-room-option-select" onClick={()=>{setRoom(name);setSelectedRoomIds([]);}}>{room===name?'SELECTED':'CHOOSE THIS ROOM'}</button>
         </article>})}
       </div>
