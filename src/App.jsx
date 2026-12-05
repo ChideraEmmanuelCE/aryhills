@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion
 const AdminAuthGate = lazy(() => import('./components/AdminAuthGate.jsx'));
 const GallerySection = lazy(() => import('./components/GallerySection.jsx'));
 const ExploreSection = lazy(() => import('./components/ExploreSection.jsx'));
+const GuestExperienceHub = lazy(() => import('./components/GuestExperienceHub.jsx'));
 import { useLanguage, languages } from './i18n.js';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Menu, X, Waves, Trees, Utensils, Sparkles, MapPin, Clock3, Users, BedDouble } from 'lucide-react';
 
@@ -250,7 +251,7 @@ function HotelSite() {
       if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) previouslyFocused.focus();
     };
   }, [enquiryOpen]);
-  const openEnquiry = (type = 'room', room = '', venue = '') => { setEnquiryType(type); setEnquiryRoom(room); setEnquiryVenue(venue); setRoomCount('1'); setEnquiryResult(null); setEnquiryError(''); setEnquiryOpen(true); };
+  const openEnquiry = (type = 'room', room = '', venue = '', note = '') => { setEnquiryType(type); setEnquiryRoom(room); setEnquiryVenue(venue); setEnquiryMessage(note); setRoomCount('1'); setEnquiryResult(null); setEnquiryError(''); setEnquiryOpen(true); };
   const submitEnquiry = async (event) => {
     event.preventDefault();
     if (enquiryBusyRef.current) return;
@@ -287,7 +288,7 @@ function HotelSite() {
     } catch (error) { setEnquiryError(error.message || 'Connection problem. Please try again.'); }
     finally { enquiryBusyRef.current = false; setEnquiryBusy(false); }
   };
-  const nav = [[t('stay'), '#rooms'], [t('experience'), '#experience'], [t('spaces'), '#spaces'], [t('gallery'), '#gallery'], [t('story'), '#story']];
+  const nav = [[t('stay'), '#rooms'], [t('experience'), '#experience'], ['Guest services', '#guest-services'], [t('spaces'), '#spaces'], [t('gallery'), '#gallery'], [t('story'), '#story']];
   const scrollTo = (id) => { document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); setMenuOpen(false); };
 
   return <main data-season={seasonalTheme} data-country={selectedCountry.code}>
@@ -362,6 +363,8 @@ function HotelSite() {
       <Reveal><div className="section-heading"><div><div className="eyebrow"><span/> MADE FOR MOMENTS</div><h2>Gather well.<br/><em>Celebrate fully.</em></h2></div><p>From meaningful meetings to celebrations worth remembering, find a space that brings people together.</p></div></Reveal>
       <div className="venue-showcase">{venues.map((venue, i) => <Reveal key={venue.title} delay={i * .08} className={`venue-card venue-card-${i + 1}`}><div className="venue-card-image"><img src={venue.image} alt={venue.title + ' at Aryhills'} loading="lazy" decoding="async"/><span className="venue-card-index">0{i + 1} / 05</span><span className="venue-card-label">{venue.label}</span><span className="venue-card-image-shade"/></div><div className="venue-card-copy"><div className="venue-card-topline"><span>{venue.type}</span><strong>FROM {money(amountFromPrice(venue.price))}</strong></div><h3>{venue.title}</h3><p>{venue.detail}</p><div className="venue-card-bottom"><span>{venue.note}</span><button type="button" onClick={() => openEnquiry('event', '', venue.title)}>Enquire about this space <ArrowUpRight size={15}/></button></div></div></Reveal>)}</div>
     </section>
+
+    <Suspense fallback={null}><GuestExperienceHub onEnquire={({subject,kind="general",message=""})=>openEnquiry(kind,"",subject,message)} onBook={({checkIn:arrival,checkOut:departure,roomType})=>{setCheckIn(arrival);setCheckOut(departure);openEnquiry("room",roomType);}} /></Suspense>
 
     <section className="final-cta"><div className="cta-orb"/><Reveal><div className="eyebrow light"><span/> YOUR PLACE ON THE HILL</div><h2>Whenever you're<br/><em>ready to unwind.</em></h2><p>We'll take care of the welcome. You take care of the moment.</p><button className="cta-button" onClick={() => scrollTo('#booking')}>Make a reservation <ArrowUpRight size={16}/></button></Reveal></section>
 
