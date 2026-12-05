@@ -25,6 +25,7 @@ const knowledge = [
   {keys:['check in','check-in','arrival time','check out','check-out','departure time'],a:'Check-in begins at 1:00 PM and check-out is by 12:00 PM. Early check-in is subject to availability.'},
   {keys:['breakfast','morning meal'],a:'Complimentary breakfast for one guest is included with most rooms. Breakfast is served from 7:00 AM to 10:30 AM; exact inclusions are confirmed with your reservation.'},
   {keys:['how many rooms','number of rooms','room types','types of room','what rooms','show rooms','room options'],a:'Aryhills publishes 13 room and apartment categories across Classic, Luxury, Exclusive and Tower collections. To see which options are available, I need your arrival and departure dates and how many rooms you need.'},
+  {keys:['room number','physical room','room 1','room 2','room 10'],a:'The published hotel catalogue lists room categories and rates, not the hotel’s complete physical room-number inventory. I can check date-specific room numbers only when the hotel’s live inventory is configured; otherwise the reservations team must confirm them.'},
   {keys:['presidential suite','president suite'],a:'Aryhills does not currently list a room named Presidential Suite. Its flagship published option is the Luxury Ambassadorial Suite, from ₦130,000 per night, subject to confirmation.'},
   {keys:['room occupancy','how many people','how many can stay','capacity of room','room size','bed type'],a:'Most listed Classic and Luxury rooms are shown for up to two adults, with queen or king beds depending on the category. Tower apartment occupancy must be confirmed directly with the hotel. Tell me which room you are considering and I can share its published details.'},
   {keys:['children','child','kids','baby','infant'],a:'Standard room listings show occupancy for up to two adults and no child allocation on the published room details. Please tell reservations the ages and number of children so the team can confirm a suitable room and occupancy.'},
@@ -175,6 +176,11 @@ export default function BookingConcierge({onBook,onEnquire,money}){
      if(childMatch)setChildren(String(Math.min(10,Math.max(0,Number(childMatch[1]||childMatch[2])))));
      const agesMatch=q.match(/(?:ages?|aged)\s*[: ]\s*([0-9, /and-]+)/i);
      if(agesMatch)setChildAges(agesMatch[1].trim());
+     return;
+   }
+   const namedRoom=roomCatalog.find(([name])=>clean(q).includes(clean(name)));
+   if(namedRoom&&/price|cost|rate|how much|tell me|details|describe|about|cuánto|combien|السعر|quanto|preis/i.test(q)){
+     add(namedRoom[0]+': '+fmt(namedRoom[1])+' per room, per night, subject to confirmation. '+namedRoom[4]+' '+namedRoom[5]+'.');
      return;
    }
    if(intent==='price'){showRates(lang);return;}
