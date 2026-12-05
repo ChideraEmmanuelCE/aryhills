@@ -714,7 +714,7 @@ button,.text-link,.cta-button,.nav-book{-webkit-tap-highlight-color:transparent}
 .text-link:hover svg,.nav-book:hover svg,.booking-submit:hover svg,.cta-button:hover svg{transform:translate(3px,-3px)}
 .hero{overflow:hidden}
 .hero-image{will-change:transform;animation:heroBreath 28s ease-in-out infinite alternate}
-@keyframes heroBreath{from{filter:saturate(.92);transform:scale(1)}to{filter:saturate(1.06);transform:scale(1.045)}}
+@keyframes heroBreath{from{filter:saturate(.92);background-position:47% 50%}to{filter:saturate(1.06);background-position:53% 51%}}
 .hero-index i{transform-origin:top;animation:indexPulse 2.8s ease-in-out infinite}
 @keyframes indexPulse{0%,100%{transform:scaleY(.65);opacity:.5}50%{transform:scaleY(1);opacity:1}}
 .booking-shell{position:relative;z-index:4;box-shadow:0 22px 65px rgba(32,40,30,.09);transition:transform .55s cubic-bezier(.19,1,.22,1),box-shadow .55s}
@@ -772,3 +772,50 @@ main::after{content:"";position:fixed;inset:0;z-index:120;pointer-events:none;op
 @keyframes dialogRise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:760px){.booking-shell{box-shadow:0 14px 38px rgba(32,40,30,.08)}.experience-card:hover,.room-card:hover{transform:none;box-shadow:none}.venue-row:hover{padding-left:0;padding-right:0}main::after{opacity:.018}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* Living details: editorial motion, tactile surfaces and clearer interaction feedback */
+:root{--motion-ease:cubic-bezier(.19,1,.22,1)}
+.hero-image{animation:heroBreath 28s ease-in-out infinite alternate}
+.hero-copy .text-link{position:relative;isolation:isolate}
+.hero-copy .text-link::after{content:"";position:absolute;left:0;right:100%;bottom:-1px;height:1px;background:#e0cda8;transition:right .55s var(--motion-ease)}
+.hero-copy .text-link:hover::after{right:0}
+.booking-shell::before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,#b89b70 25%,#d8c8a7 50%,#b89b70 75%,transparent);transform:scaleX(.25);transform-origin:center;opacity:.65;transition:transform .8s var(--motion-ease),opacity .5s}
+.booking-shell:hover::before{transform:scaleX(1);opacity:1}
+.booking-submit{position:relative;overflow:hidden;isolation:isolate}
+.booking-submit::before,.nav-book::before,.cta-button::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.2) 48%,transparent 70%);transform:translateX(-130%);transition:transform .85s var(--motion-ease);pointer-events:none}
+.booking-submit:hover::before,.nav-book:hover::before,.cta-button:hover::before{transform:translateX(130%)}
+.intro-photo img,.interlude>img{will-change:transform}
+.experience-card{isolation:isolate}
+.experience-card::after{content:"";position:absolute;right:18px;top:20px;width:6px;height:6px;border-radius:50%;background:#b89b70;opacity:0;transform:scale(.4);transition:opacity .4s,transform .5s var(--motion-ease)}
+.experience-card:hover::after{opacity:1;transform:scale(1)}
+.room-image::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 48%,transparent 66%);transform:translateX(-130%);transition:transform 1s var(--motion-ease);pointer-events:none}
+.room-card:hover .room-image::before{transform:translateX(130%)}
+.room-card h3{transition:color .35s,transform .5s var(--motion-ease)}
+.room-card:hover h3{color:#64745e;transform:translateX(3px)}
+.venue-row{isolation:isolate}
+.venue-row::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.46),transparent 75%);transform:scaleX(0);transform-origin:left;transition:transform .65s var(--motion-ease)}
+.venue-row:hover::before{transform:scaleX(1)}
+.explore-card{transform:translateZ(0)}
+.explore-card::after{content:"";position:absolute;inset:10px;border:1px solid rgba(255,255,255,.42);opacity:0;transform:scale(.975);transition:opacity .55s,transform .7s var(--motion-ease);pointer-events:none}
+.explore-card:hover::after{opacity:1;transform:scale(1)}
+.explore-card img{will-change:transform}
+.gallery-tile::after{content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.48);opacity:0;transform:scale(.975);transition:opacity .5s,transform .7s var(--motion-ease);pointer-events:none}
+.gallery-tile:hover::after,.gallery-tile:focus-visible::after{opacity:1;transform:scale(1)}
+.gallery-collection-action button:focus-visible,.gallery-tile:focus-visible{outline-offset:5px}
+.final-cta{background-size:140% 140%;animation:ctaAtmosphere 18s ease-in-out infinite alternate}
+@keyframes ctaAtmosphere{from{background-position:0% 30%}to{background-position:100% 70%}}
+.footer-links button{position:relative}
+.footer-links button::after{content:"";position:absolute;left:0;right:100%;bottom:-5px;height:1px;background:#c8b78c;transition:right .4s var(--motion-ease)}
+.footer-links button:hover::after{right:0}
+@media(max-width:760px){
+ .explore-card::after,.gallery-tile::after{inset:5px}
+ .room-card:hover h3{transform:none}
+ .booking-shell:hover{transform:none}
+ .final-cta{animation:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-image{animation:none!important}
+ .final-cta{animation:none!important}
+ .booking-submit::before,.nav-book::before,.cta-button::before,.room-image::before{display:none}
+}
