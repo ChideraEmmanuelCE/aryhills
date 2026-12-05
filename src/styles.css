@@ -1783,3 +1783,38 @@ html[dir="rtl"] .concierge-launcher-icon-only{right:auto;left:28px}
  .hero-redesign .hero-image{animation:none}
  .hero-feature-image img{transition:none}
 }
+
+
+/* Seamless transition from the cinematic hero into the reservation desk */
+.booking-command{
+  margin-top:-42px;
+  padding:clamp(34px,4.2vw,58px) clamp(26px,5.5vw,82px);
+  border:1px solid rgba(255,255,255,.82);
+  background:linear-gradient(118deg,#faf8f2 0%,#f3f0e7 100%);
+  box-shadow:0 30px 88px rgba(17,29,23,.17);
+}
+.booking-command:before{
+  content:"";position:absolute;top:0;left:5.5%;right:5.5%;height:2px;
+  background:linear-gradient(90deg,transparent,#b89b78 18%,#d7c5a7 50%,#b89b78 82%,transparent);
+}
+.booking-command-intro .eyebrow{display:flex;align-items:center;gap:10px}
+.booking-command-intro h2{font-size:clamp(36px,4vw,54px);line-height:.98}
+.booking-command-intro p{max-width:340px}
+.booking-command .booking-fields label>div{min-height:43px;align-items:center}
+.booking-command .booking-fields input,.booking-command .booking-fields select{min-height:32px}
+.booking-command .booking-fields input:focus-visible,.booking-command .booking-fields select:focus-visible{
+  outline:2px solid rgba(167,126,93,.55);outline-offset:4px;border-radius:2px;
+}
+.booking-command-foot{letter-spacing:.13em}
+@media(max-width:900px){
+  .booking-command{margin-top:-34px;padding:36px 5%}
+}
+@media(max-width:640px){
+  .booking-command{margin-top:-20px;padding:34px 7% 30px}
+  .booking-command-intro h2{font-size:clamp(37px,10vw,46px)}
+  .booking-command-foot{display:grid;grid-template-columns:1fr;gap:8px}
+  .booking-command-foot span{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .booking-command{transition:none}
+}
