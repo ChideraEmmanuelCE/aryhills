@@ -44,7 +44,7 @@ const countries = [
   {code:'SA',name:'Saudi Arabia',currency:'SAR',locale:'ar-SA',languages:['ar','en'],defaultLanguage:'ar'},
   {code:'GH',name:'Ghana',currency:'GHS',locale:'en-GH',languages:['en'],defaultLanguage:'en'},
   {code:'KE',name:'Kenya',currency:'KES',locale:'sw-KE',languages:['sw','en'],defaultLanguage:'sw'},
-  {code:'ZA',name:'South Africa',currency:'ZAR',locale:'en-ZA',languages:['en'],defaultLanguage:'en'},
+  {code:'ZA',name:'South Africa',currency:'ZAR',locale:'zu-ZA',languages:['zu','en'],defaultLanguage:'zu'},
   {code:'IT',name:'Italy',currency:'EUR',locale:'it-IT',languages:['it','en'],defaultLanguage:'it'},
   {code:'NL',name:'Netherlands',currency:'EUR',locale:'nl-NL',languages:['nl','en'],defaultLanguage:'nl'},
   {code:'PT',name:'Portugal',currency:'EUR',locale:'pt-PT',languages:['pt','en'],defaultLanguage:'pt'},
@@ -58,6 +58,28 @@ const countries = [
   {code:'BR',name:'Brazil',currency:'BRL',locale:'pt-BR',languages:['pt','en'],defaultLanguage:'pt'},
   {code:'MX',name:'Mexico',currency:'MXN',locale:'es-MX',languages:['es','en'],defaultLanguage:'es'}
 ];
+const easterSunday = year => {
+  const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
+  return new Date(year,month-1,day);
+};
+const seasonalWindow = (date,start,end) => date >= start && date <= end;
+const getSeasonalTheme = (countryCode, now = new Date()) => {
+  const year=now.getFullYear(), month=now.getMonth(), day=now.getDate();
+  if ((month===11 && day>=1) || (month===0 && day<=6)) return 'christmas';
+  if (countryCode==='CN') {
+    const lunarNewYear={2025:'2025-01-29',2026:'2026-02-17',2027:'2027-02-06',2028:'2028-01-26',2029:'2029-02-13',2030:'2030-02-03',2031:'2031-01-23',2032:'2032-02-11',2033:'2033-01-31',2034:'2034-02-19',2035:'2035-02-08'};
+    const date=lunarNewYear[year];
+    if(date){const start=new Date(date+'T00:00:00');const end=new Date(start);end.setDate(end.getDate()+15);if(seasonalWindow(now,start,end))return 'lunar-new-year';}
+  }
+  if (['NG','GB','US','DE','ES','FR','CA','GH','KE','ZA','IT','NL','PT','AU','IE','BR','MX'].includes(countryCode)) {
+    const easter=easterSunday(year), start=new Date(easter);start.setDate(start.getDate()-7);const end=new Date(easter);end.setDate(end.getDate()+2);
+    if(seasonalWindow(now,start,end))return 'easter';
+  }
+  if (['AE','SA','QA'].includes(countryCode)) {
+    try {const parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',day:'numeric'}).formatToParts(now);const m=Number(parts.find(x=>x.type==='month')?.value),d=Number(parts.find(x=>x.type==='day')?.value);if((m===10&&d<=5)||(m===12&&d>=8&&d<=13))return 'eid';} catch {}
+  }
+  return 'none';
+};
 const formatPrice = (amount, currency, locale, rates) => {
   const rate = currency === 'NGN' ? 1 : rates?.[currency];
   if (!Number.isFinite(rate)) return currency === 'NGN' ? new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(amount) : `— ${currency}`;
@@ -87,6 +109,7 @@ function HotelSite() {
   const [showLocaleSetup, setShowLocaleSetup] = useState(() => { try { return !localStorage.getItem('aryhills-country'); } catch { return true; } });
   const [currencyRates, setCurrencyRates] = useState(null);
   const selectedCountry = countries.find(country => country.code === countryCode) || countries[0];
+  const seasonalTheme = getSeasonalTheme(selectedCountry.code);
   const countryLanguages = selectedCountry.languages.map(code => languages.find(language => language.code === code)).filter(Boolean);
   const updateCountry = value => { const next = countries.find(country => country.code === value); if (!next) return; saveCountry(value); setCode(next.defaultLanguage); };
   const previewCountry = value => { const next = countries.find(country => country.code === value); if (!next) return; setCountryCode(value); setCode(next.defaultLanguage); };
@@ -103,6 +126,8 @@ function HotelSite() {
   const money = amount => formatPrice(amount, currency, selectedCountry.locale, currencyRates);
   const saveCountry = value => { setCountryCode(value); try { localStorage.setItem('aryhills-country', value); } catch {} };
   const [menuOpen, setMenuOpen] = useState(false);
+  const [countryPickerOpen, setCountryPickerOpen] = useState(false);
+  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   useEffect(() => { let active = true; fetch('https://open.er-api.com/v6/latest/NGN').then(response => { if (!response.ok) throw new Error('Exchange rates unavailable'); return response.json(); }).then(data => { if (active && data.result === 'success') setCurrencyRates(data.rates); }).catch(() => {}); return () => { active = false; }; }, []);
   const [selectedRoom, setSelectedRoom] = useState(null);
   useEffect(() => {
@@ -259,13 +284,13 @@ function HotelSite() {
   const nav = [[t('stay'), '#rooms'], [t('experience'), '#experience'], [t('spaces'), '#spaces'], [t('gallery'), '#gallery'], [t('story'), '#story']];
   const scrollTo = (id) => { document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); setMenuOpen(false); };
 
-  return <main>
-    {showLocaleSetup && <div className="locale-setup-backdrop" role="dialog" aria-modal="true" aria-labelledby="locale-setup-title"><div className="locale-setup-panel"><div className="locale-setup-topline"><span className="locale-setup-kicker">ARYHILLS · GUEST PREFERENCES</span><span className="locale-setup-step">01 / 02</span></div><h2 id="locale-setup-title">A stay that feels <em>closer.</em></h2><p>Set your location and language. We’ll tailor the experience and display prices in your local currency.</p><div className="locale-choice-block"><span className="locale-choice-number">01</span><label htmlFor="welcome-country">Where are you visiting from?</label><select id="welcome-country" value={countryCode} onChange={event => previewCountry(event.target.value)}><option value="" disabled>Select your country</option>{countries.map(item => <option key={item.code} value={item.code}>{countryName(item)}</option>)}</select></div>{countryCode && <div className="locale-choice-block locale-language-choice"><span className="locale-choice-number">02</span><label htmlFor="welcome-language">Choose your preferred language</label><select id="welcome-language" value={countryLanguages.some(item => item.code === code) ? code : selectedCountry.defaultLanguage} onChange={event => setCode(event.target.value)}>{countryLanguages.map(item => <option key={item.code} value={item.code}>{item.native}</option>)}</select><small className="locale-language-note">Languages available for {countryName(selectedCountry)}</small></div>}<div className="locale-setup-summary"><div><span>COUNTRY</span><strong>{countryName(selectedCountry)}</strong></div><div><span>DISPLAY CURRENCY</span><strong>{selectedCountry.currency}</strong></div></div><button className="locale-continue" disabled={!countryCode} onClick={() => { saveCountry(countryCode); setShowLocaleSetup(false); }}>Continue to Aryhills <ArrowUpRight size={16}/></button><small className="locale-setup-footnote">You can change these preferences anytime in the footer.</small></div></div>}
+  return <main data-season={seasonalTheme} data-country={selectedCountry.code}>
+    {showLocaleSetup && <div className="locale-setup-backdrop" role="dialog" aria-modal="true" aria-labelledby="locale-setup-title"><motion.div className="locale-setup-panel" initial={{opacity:0,y:22,scale:.975}} animate={{opacity:1,y:0,scale:1}} transition={{duration:.55,ease:[.19,1,.22,1]}}><div className="locale-setup-topline"><span className="locale-setup-kicker">ARYHILLS · GUEST PREFERENCES</span><span className="locale-setup-step">01 / 02</span></div><h2 id="locale-setup-title">A stay that feels <em>closer.</em></h2><p>Set your location and language. We’ll tailor the experience and display prices in your local currency.</p><div className="locale-choice-block"><span className="locale-choice-number">01</span><label>Where are you visiting from?</label><div className="locale-custom-select"><button type="button" className="locale-select-trigger" aria-expanded={countryPickerOpen} onClick={()=>{setCountryPickerOpen(value=>!value);setLanguagePickerOpen(false);}}><span>{countryCode?countryName(selectedCountry):'Select your country'}</span><ChevronDown size={16}/></button>{countryPickerOpen && <motion.div className="locale-options-list" initial={{opacity:0,y:-7}} animate={{opacity:1,y:0}} transition={{duration:.2}} role="listbox" aria-label="Choose country">{countries.map(item=><button type="button" role="option" aria-selected={countryCode===item.code} className={countryCode===item.code?'is-selected':''} key={item.code} onClick={()=>{previewCountry(item.code);setCountryPickerOpen(false);setLanguagePickerOpen(false);}}><span>{countryName(item)}</span><small>{item.code}</small></button>)}</motion.div>}</div></div>{countryCode && <div className="locale-choice-block locale-language-choice"><span className="locale-choice-number">02</span><label>Choose your preferred language</label><div className="locale-custom-select"><button type="button" className="locale-select-trigger" aria-expanded={languagePickerOpen} onClick={()=>{setLanguagePickerOpen(value=>!value);setCountryPickerOpen(false);}}><span>{countryLanguages.find(item=>item.code===code)?.native || countryLanguages[0]?.native}</span><ChevronDown size={16}/></button>{languagePickerOpen && <motion.div className="locale-options-list locale-language-options" initial={{opacity:0,y:-7}} animate={{opacity:1,y:0}} transition={{duration:.2}} role="listbox" aria-label="Choose language">{countryLanguages.map(item=><button type="button" role="option" aria-selected={code===item.code} className={code===item.code?'is-selected':''} key={item.code} onClick={()=>{setCode(item.code);setLanguagePickerOpen(false);}}><span>{item.native}</span><small>{item.code.toUpperCase()}</small></button>)}</motion.div>}</div><small className="locale-language-note">Languages available for {countryName(selectedCountry)}</small></div>}<div className="locale-setup-summary"><div><span>COUNTRY</span><strong>{countryName(selectedCountry)}</strong></div><div><span>DISPLAY CURRENCY</span><strong>{selectedCountry.currency}</strong></div></div><button className="locale-continue" disabled={!countryCode} onClick={() => { saveCountry(countryCode); setShowLocaleSetup(false); setCountryPickerOpen(false); setLanguagePickerOpen(false); }}>Continue to Aryhills <ArrowUpRight size={16}/></button><small className="locale-setup-footnote">You can change these preferences anytime in the footer.</small></motion.div></div>}
     <a className="skip-link" href="#main-content">Skip to content</a>
     <motion.div className="scroll-progress" style={{ scaleX: pageProgress }} aria-hidden="true" />
     <div className="announcement"><span>ILESA, OSUN STATE</span><span className="announcement-line" /><span>A HILLTOP RETREAT ABOVE THE EVERYDAY</span><a href="tel:+2348050303270">+234 805 030 3270 <ArrowUpRight size={12}/></a></div>
     <header className="nav-wrap">
-      <a className="wordmark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a>
+      <a className="wordmark" href="#"><span className={`wordmark-symbol seasonal-mark seasonal-mark-${seasonalTheme}`}><span className="wordmark-initial">A</span>{seasonalTheme === 'christmas' && <span className="seasonal-hat" aria-hidden="true"><i/><b/></span>}</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a>
       <nav>{nav.map(([label, id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}</nav>
       <button className="nav-locale-button" type="button" onClick={() => setShowLocaleSetup(true)} aria-label="Change country and language"><MapPin size={14}/><span>{selectedCountry.code} · {currentLanguage.native}</span><ChevronDown size={13}/></button><button className="nav-book" onClick={() => scrollTo('#booking')}>{t('reserve')} <ArrowUpRight size={15}/></button>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-navigation">{menuOpen ? <X/> : <Menu/>}</button>
