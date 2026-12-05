@@ -31,6 +31,7 @@ export default function ExploreSection() {
         initial={{opacity:0,y:42,scale:.975,filter:"blur(5px)"}}
         whileInView={{opacity:1,y:0,scale:1,filter:"blur(0px)"}}
         viewport={{once:true,amount:.12}}
+        whileHover={{y:-7}} whileTap={{scale:.99}}
         transition={{duration:1.05,delay:(index%3)*.11,ease}}
       >
         <img src={space.image} alt={`Aryhills ${space.title}`} loading={index<4?'eager':'lazy'} decoding="async"/>
