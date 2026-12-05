@@ -44,6 +44,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  const [guests,setGuests]=useState('2'),[roomCount,setRoomCount]=useState('1'),[room,setRoom]=useState('');
  const [availability,setAvailability]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [draft,setDraft]=useState(''),[unanswered,setUnanswered]=useState('');
+ const [contactName,setContactName]=useState(''),[contactPhone,setContactPhone]=useState(''),[contactEmail,setContactEmail]=useState(''),[submitting,setSubmitting]=useState(false);
  const [messages,setMessages]=useState([{from:'assistant',text:'Hello, I’m Ari Assist, Aryhills’ digital booking assistant. Tell me what you need in your own words. I can guide your reservation, check the live inventory and answer questions about the hotel.'}]);
  const scrollRef=useRef(null);
  const selected=useMemo(()=>roomCatalog.find(r=>r[0]===room),[room]);
@@ -69,13 +70,23 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    finally{setBusy(false);}
  };
  const proceed=()=>{
+   setError('');
    if(!room){setError('Choose a room preference before continuing.');return;}
    const live=(availability?.room_types||[]).find(item=>item.name===room);
    if(availability?.inventory_configured&&(!live||Number(live.available_rooms)<Number(roomCount))){setError('The live inventory does not show enough rooms in that category. Choose another category or try different dates.');return;}
-   const detail=['RESERVATION REQUEST VIA ARI ASSIST','Arrival: '+checkIn,'Departure: '+checkOut,'Nights: '+nightsBetween(checkIn,checkOut),'Rooms requested: '+roomCount,'Guests: '+guests,'Room preference: '+room,'Inventory check: '+(availability?.inventory_configured?'Live inventory checked; subject to final hotel confirmation':'Inventory not configured; manual confirmation required')].join('\n');
-   add('I’ve prepared your stay details. The next step is to provide your contact details so Aryhills reservations can confirm the booking and share verified payment instructions.');
-   onBook?.({checkIn,checkOut,roomType:room,guests:Number(guests),roomCount:Number(roomCount),message:detail});
-   setStep('sent');setOpen(false);
+   add('Good choice. I have your dates, guest count and room preference. Please share the contact details for the reservation request.');
+   setStep('contact');
+ };
+ const submitBooking=async()=>{
+   setError('');
+   if(!contactName.trim()||!contactPhone.trim()){setError('Please enter your name and phone number so the hotel can contact you.');return;}
+   setSubmitting(true);
+   const detail=['RESERVATION REQUEST VIA ARI ASSIST','Arrival: '+checkIn,'Departure: '+checkOut,'Nights: '+nightsBetween(checkIn,checkOut),'Rooms requested: '+roomCount,'Guests: '+guests,'Room preference: '+room,'Inventory check: '+(availability?.inventory_configured?'Live inventory checked; subject to final hotel confirmation':'Inventory not configured; manual confirmation required')].join('\\n');
+   try{
+     await onBook?.({checkIn,checkOut,roomType:room,guests:Number(guests),roomCount:Number(roomCount),message:detail,contactName:contactName.trim(),contactPhone:contactPhone.trim(),contactEmail:contactEmail.trim()});
+     setStep('sent');add('Your reservation request has been sent to Aryhills. The hotel team will contact you to confirm availability, final rates and payment instructions. Your room is not reserved until the hotel confirms it.');
+   }catch(e){setError(e.message||'I could not send your request. Please check your details and try again.');}
+   finally{setSubmitting(false);}
  };
  const answer=(raw)=>{
    const q=raw.trim();if(!q)return;
@@ -121,6 +132,14 @@ export default function BookingConcierge({onBook,onEnquire,money}){
       {availability?.inventory_configured&&!(availability.room_types||[]).some(item=>Number(item.available_rooms)>=Number(roomCount))&&<p className="concierge-error">No category currently shows enough available rooms for this request. Try different dates or contact reservations.</p>}
       <button onClick={proceed}>Continue with this selection <ArrowRight size={15}/></button>
       <button type="button" className="concierge-secondary" onClick={()=>{setStep('dates');add('No problem. Let’s change the dates or number of rooms.');}}>Change dates or room count</button>
+    </div>}
+    {step==='contact'&&<div className="concierge-form-card">
+      <div className="concierge-rate"><b>Reservation request summary</b><small>{roomCount} room(s) · {guests} guest(s) · {nightsBetween(checkIn,checkOut)} night(s)</small><small>{formatDate(checkIn)} to {formatDate(checkOut)} · {room}</small></div>
+      <label>Full name<input type="text" autoComplete="name" value={contactName} onChange={e=>setContactName(e.target.value)} placeholder="Name for the reservation"/></label>
+      <label>Phone number<input type="tel" autoComplete="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder="Phone number"/></label>
+      <label>Email address (optional)<input type="email" autoComplete="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder="Email address"/></label>
+      <button disabled={submitting} onClick={submitBooking}>{submitting?'Sending request…':'Send reservation request'} <ArrowRight size={15}/></button>
+      <button type="button" className="concierge-secondary" onClick={()=>setStep('rooms')}>Back to room selection</button>
     </div>}
     {step==='sent'&&<div className="concierge-complete"><Check size={20}/><b>Details prepared.</b><span>Complete the contact step to send your request. Aryhills will confirm availability, final rates and payment instructions. No room is reserved until the hotel confirms.</span><button onClick={()=>{setStep('welcome');add('What else can I help with?');}}>Ask another question</button></div>}
     {unanswered&&<button className="concierge-handoff" onClick={()=>{onEnquire?.({subject:'Question from Ari Assist',kind:'general',message:'Guest question: '+unanswered});setUnanswered('');setOpen(false);}}>Send question to reservations <ArrowRight size={14}/></button>}
