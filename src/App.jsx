@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion
 const AdminAuthGate = lazy(() => import('./components/AdminAuthGate.jsx'));
 const GallerySection = lazy(() => import('./components/GallerySection.jsx'));
 const ExploreSection = lazy(() => import('./components/ExploreSection.jsx'));
+import { useLanguage, LanguageSwitcher } from './i18n.js';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Menu, X, Waves, Trees, Utensils, Sparkles, MapPin, Clock3, Users, BedDouble } from 'lucide-react';
 
 const rooms = [
@@ -50,6 +51,7 @@ export default function App() {
 }
 
 function HotelSite() {
+  const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState(null);
   useEffect(() => {
@@ -203,7 +205,7 @@ function HotelSite() {
     } catch (error) { setEnquiryError(error.message || 'Connection problem. Please try again.'); }
     finally { enquiryBusyRef.current = false; setEnquiryBusy(false); }
   };
-  const nav = [['Stay', '#rooms'], ['Experience', '#experience'], ['Spaces & events', '#spaces'], ['Gallery', '#gallery'], ['Our story', '#story']];
+  const nav = [[t('stay'), '#rooms'], [t('experience'), '#experience'], [t('spaces'), '#spaces'], [t('gallery'), '#gallery'], [t('story'), '#story']];
   const scrollTo = (id) => { document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); setMenuOpen(false); };
 
   return <main>
@@ -213,7 +215,7 @@ function HotelSite() {
     <header className="nav-wrap">
       <a className="wordmark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a>
       <nav>{nav.map(([label, id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}</nav>
-      <button className="nav-book" onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={15}/></button>
+      <LanguageSwitcher/><button className="nav-book" onClick={() => scrollTo('#booking')}>{t('reserve')} <ArrowUpRight size={15}/></button>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-navigation">{menuOpen ? <X/> : <Menu/>}</button>
     </header>
     {menuOpen && <nav className="mobile-menu" id="mobile-navigation" aria-label="Mobile navigation">{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}<ArrowUpRight size={16}/></button>)}<button onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={16}/></button></nav>}
@@ -229,21 +231,21 @@ function HotelSite() {
           <motion.em className="hero-title-line" variants={{ hidden: { opacity: 0, y: 34, clipPath: 'inset(0 0 100% 0)' }, visible: { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', transition: { duration: 1.15, ease: [.19, 1, .22, 1] } } }}>higher ground.</motion.em>
         </motion.h1>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .65 }}>A thoughtful hilltop stay in Ilesa. Unhurried mornings, warm hospitality and room to breathe.</motion.p>
-        <motion.button className="text-link light-link" onClick={() => scrollTo('#experience')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .8 }}>Discover Aryhills <ArrowDown size={15}/></motion.button>
+        <motion.button className="text-link light-link" onClick={() => scrollTo('#experience')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .8 }}>{t('discover')} <ArrowDown size={15}/></motion.button>
       </div>
       <div className="hero-index"><span>01</span><i/><span>04</span></div>
       <div className="hero-caption"><MapPin size={13}/> KAJOLA STREET, ILESA</div>
     </section>
 
     <section className="booking-shell" id="booking">
-      <div className="booking-intro"><span className="eyebrow">YOUR STAY, YOUR PACE</span><strong>Make room for a better stay.</strong></div>
+      <div className="booking-intro"><span className="eyebrow">YOUR STAY, YOUR PACE</span><strong>{t('bookingTitle')}</strong></div>
       <div className="booking-fields">
-        <label><span>CHECK IN</span><div><CalendarDays size={16}/><input type="date" min={localDate()} value={checkIn} onChange={e => { setCheckIn(e.target.value); if (checkOut && e.target.value && checkOut <= e.target.value) setCheckOut(''); }}/></div></label>
-        <label><span>CHECK OUT</span><div><CalendarDays size={16}/><input type="date" min={checkIn || localDate()} value={checkOut} onChange={e => setCheckOut(e.target.value)}/></div></label>
-        <label><span>GUESTS</span><div><Users size={16}/><select value={guests} onChange={e => setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select><ChevronDown size={14}/></div></label>
-        <button className="booking-submit" onClick={() => openEnquiry('room')}>Check availability <ArrowUpRight size={16}/></button>
+        <label><span>{t('checkin').toUpperCase()}</span><div><CalendarDays size={16}/><input type="date" min={localDate()} value={checkIn} onChange={e => { setCheckIn(e.target.value); if (checkOut && e.target.value && checkOut <= e.target.value) setCheckOut(''); }}/></div></label>
+        <label><span>{t('checkout').toUpperCase()}</span><div><CalendarDays size={16}/><input type="date" min={checkIn || localDate()} value={checkOut} onChange={e => setCheckOut(e.target.value)}/></div></label>
+        <label><span>{t('guests').toUpperCase()}</span><div><Users size={16}/><select value={guests} onChange={e => setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select><ChevronDown size={14}/></div></label>
+        <button className="booking-submit" onClick={() => openEnquiry('room')}>{t('check')} <ArrowUpRight size={16}/></button>
       </div>
-      <p className="booking-note"><Check size={13}/> Direct reservations · Pay at the hotel · No booking fees</p>
+      <p className="booking-note"><Check size={13}/> {t('bookingNote')}</p>
     </section>
 
     <section className="intro section-pad" id="story">
@@ -265,7 +267,7 @@ function HotelSite() {
     <Suspense fallback={null}><ExploreSection /></Suspense>
 
     <section className="rooms section-pad" id="rooms">
-      <Reveal><div className="section-heading"><div><div className="eyebrow"><span/> STAY A LITTLE LONGER</div><h2>Spaces to call<br/><em>your own.</em></h2></div><button className="text-link" onClick={() => scrollTo('#booking')}>Explore all rooms <ArrowUpRight size={15}/></button></div></Reveal>
+      <Reveal><div className="section-heading"><div><div className="eyebrow"><span/> STAY A LITTLE LONGER</div><h2>Spaces to call<br/><em>your own.</em></h2></div><button className="text-link" onClick={() => scrollTo('#booking')}>{t('explore')} <ArrowUpRight size={15}/></button></div></Reveal>
       <div className="room-grid">{rooms.map((room, i) => <Reveal key={room.name} delay={Math.min(i * .045, .27)} className="room-card"><button className="room-card-open" type="button" onClick={() => setSelectedRoom(room)} aria-label={`View details for ${room.name}`}><div className="room-image"><img src={room.image} alt={room.name} loading="lazy" decoding="async"/><span className="room-count">{String(i + 1).padStart(2, '0')} / {String(rooms.length).padStart(2, '0')}</span><span className="room-view-label">VIEW ROOM <ArrowUpRight size={14}/></span></div><div className="room-meta"><span>{room.tier}</span><span>{room.size}</span></div><h3>{room.name}</h3><p>{room.detail}</p><div className="room-price"><strong>{room.price}</strong><span> / night</span></div></button><button className="room-enquire-link" type="button" onClick={() => openEnquiry('room', room.name)}>Enquire about this room <ArrowUpRight size={14}/></button></Reveal>)}</div>
       <p className="rate-note">Rates are indicative and subject to confirmation by the hotel. Breakfast inclusions vary by room; please confirm when booking. Pay at the hotel.</p>
     </section>
@@ -304,10 +306,10 @@ function HotelSite() {
           <p className="enquiry-intro" id="enquiry-description">Share a few details and our team will get back to you to confirm availability, current rates and next steps. This is an enquiry, not a confirmed booking.</p>
           {enquiryVenue && <div className="enquiry-selected">SPACE OF INTEREST <strong>{enquiryVenue}</strong></div>}
           <form className="enquiry-form" onSubmit={submitEnquiry} aria-busy={enquiryBusy}>
-            <label>Your name<input required minLength="2" maxLength="120" autoComplete="name" value={contactName} onChange={e=>setContactName(e.target.value)} placeholder="Full name"/></label>
+            <label>{t('name')}<input required minLength="2" maxLength="120" autoComplete="name" value={contactName} onChange={e=>setContactName(e.target.value)} placeholder="Full name"/></label>
             <div className="enquiry-form-row">
-              <label>Phone number<input required type="tel" autoComplete="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder="+234…"/></label>
-              <label>Email address<input type="email" autoComplete="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder="Optional"/></label>
+              <label>{t('phone')}<input required type="tel" autoComplete="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder="+234…"/></label>
+              <label>{t('email')}<input type="email" autoComplete="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder="Optional"/></label>
             </div>
             {enquiryType === 'room' && <>
               <label>Room preference<select value={enquiryRoom} onChange={e=>setEnquiryRoom(e.target.value)}><option value="">Any available room</option>{rooms.map(room=><option key={room.name} value={room.name}>{room.name} · {room.price}/night</option>)}</select></label>
@@ -326,7 +328,7 @@ function HotelSite() {
             <label>{enquiryType === 'event' ? 'Event details' : 'Anything else we should know?'}<textarea rows="3" maxLength="1600" value={enquiryMessage} onChange={e=>setEnquiryMessage(e.target.value)} placeholder={enquiryType === 'event' ? 'Date, number of attendees and the kind of event…' : 'Arrival time, room preferences or special requests…'}/></label>
             <label className="enquiry-honeypot" aria-hidden="true">Website<input tabIndex="-1" autoComplete="off" value={websiteTrap} onChange={e=>setWebsiteTrap(e.target.value)}/></label>
             {enquiryError && <p className="enquiry-error" role="alert">{enquiryError}</p>}
-            <button className="enquiry-submit" type="submit" disabled={enquiryBusy}>{enquiryBusy ? 'Sending enquiry…' : 'Send enquiry'} <ArrowUpRight size={16}/></button>
+            <button className="enquiry-submit" type="submit" disabled={enquiryBusy}>{enquiryBusy ? t('sending') : t('send')} <ArrowUpRight size={16}/></button>
           </form>
         </> : <div className="enquiry-success" role="status" aria-live="polite"><div className="enquiry-success-mark" aria-hidden="true"><Check/></div><div className="eyebrow"><span/> {enquiryType === 'room' ? 'RESERVATION REQUEST RECEIVED' : 'ENQUIRY RECEIVED'}</div><h2 id="enquiry-title">{enquiryType === 'room' ? 'Your stay request is with our team.' : 'Thank you. We’ll be in touch.'}</h2><p>{enquiryResult.message}</p><div className="enquiry-reference">REQUEST REFERENCE <strong>{enquiryResult.reference}</strong></div><button className="enquiry-submit" onClick={()=>setEnquiryOpen(false)}>Close</button></div>}
       </section>
