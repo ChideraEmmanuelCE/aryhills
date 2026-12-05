@@ -300,7 +300,7 @@ function HotelSite() {
        <section className="locale-compact-section"><label htmlFor="locale-language-search">Language</label><input id="locale-language-search" type="search" value={languageSearch} onChange={event=>setLanguageSearch(event.target.value)} placeholder="Search languages"/><div className="locale-compact-list locale-compact-languages" role="listbox" aria-label="Choose language">{languages.filter(item=>(item.native+' '+item.code).toLowerCase().includes(languageSearch.toLowerCase())).map(item=><button type="button" role="option" aria-selected={code===item.code} className={code===item.code?'is-selected':''} key={item.code} onClick={()=>{setCode(item.code);}}><span>{item.native}</span><small>{item.code.toUpperCase()}</small></button>)}</div></section>
       </div>
       <div className="locale-compact-summary"><span>{countryName(selectedCountry)}</span><span>{currentLanguage.native}</span><strong>{selectedCountry.currency}</strong></div>
-      <button className="locale-continue" type="button" onClick={()=>{saveCountry(countryCode);setShowLocaleSetup(false);setCountryPickerOpen(false);setLanguagePickerOpen(false);setCountrySearch('');setLanguageSearch('');}}>Apply preferences <ArrowUpRight size={16}/></button>
+      <button className="locale-continue" type="button" onClick={()=>{saveCountry(countryCode);setShowLocaleSetup(false);setCountrySearch('');setLanguageSearch('');}}>Apply preferences <ArrowUpRight size={16}/></button>
     </motion.section></div>}
     <a className="skip-link" href="#main-content">Skip to content</a>
     <motion.div className="scroll-progress" style={{ scaleX: pageProgress }} aria-hidden="true" />
