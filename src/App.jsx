@@ -118,7 +118,6 @@ function HotelSite() {
   useEffect(() => { const interval = window.setInterval(() => setSeasonalNow(new Date()), 60 * 60 * 1000); return () => window.clearInterval(interval); }, []);
   const seasonalTheme = getSeasonalTheme(selectedCountry.code, seasonalNow);
   const countryLanguages = selectedCountry.languages.map(code => languages.find(language => language.code === code)).filter(Boolean);
-  const updateCountry = value => { const next = countries.find(country => country.code === value); if (!next) return; saveCountry(value); setCode(next.defaultLanguage); };
   const previewCountry = value => { const next = countries.find(country => country.code === value); if (!next) return; setCountryCode(value); setCode(next.defaultLanguage); };
   useEffect(() => { if (countryCode && !selectedCountry.languages.includes(code)) setCode(selectedCountry.defaultLanguage); }, [countryCode, code, selectedCountry]);
   const currentLanguage = languages.find(language => language.code === code) || languages[0];
