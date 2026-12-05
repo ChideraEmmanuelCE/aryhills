@@ -340,7 +340,7 @@ function HotelSite() {
       <div className="hero-bottomline"><span><i/> MADE FOR THE MOMENTS THAT MATTER</span><span>HILLTOP CALM · THOUGHTFUL COMFORT</span></div>
     </section>
 
-    <section className="booking-shell booking-command" id="booking">
+    <motion.section className="booking-shell booking-command" id="booking" initial={{ opacity: 0, y: 34 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.16 }} transition={{ duration: 0.9, ease: [.19, 1, .22, 1] }}>
       <div className="booking-command-intro"><span className="eyebrow"><span/> THE RESERVATION DESK</span><h2>Make room for<br/><em>something good.</em></h2><p>Tell us when you’re coming. We’ll help you find the right space and make the next step clear.</p><span className="booking-trust"><Check size={14}/> Direct reservations · Hotel-confirmed rates</span></div>
       <div className="booking-command-form">
         <div className="booking-fields">
@@ -351,7 +351,7 @@ function HotelSite() {
         </div>
         <div className="booking-command-foot"><span>01 / CHOOSE YOUR DATES</span><span>02 / SELECT A ROOM</span><span>03 / CONFIRM WITH OUR TEAM</span></div>
       </div>
-    </section>
+    </motion.section>
 
     <section className="intro section-pad" id="story">
       <Reveal><div className="eyebrow"><span/> THE ART OF ARRIVING</div><h2>A little above<br/><em>the everyday.</em></h2></Reveal>
