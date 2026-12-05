@@ -70,7 +70,7 @@ export default function AdminDashboard({profile,onSignOut}){
    const token=session.access_token;
    const phone=values.phone.trim();
    const email=values.email.trim().toLowerCase();
-   let guest=guests.find(item=>item.phone.replace(/\\D/g,'')===phone.replace(/\\D/g,'')||(email&&item.email?.toLowerCase()===email));
+   let guest=guests.find(item=>item.phone.replace(/\D/g,'')===phone.replace(/\D/g,'')||(email&&item.email?.toLowerCase()===email));
    if(!guest){
      guest=await insertRow('guests',{first_name:values.first_name.trim(),last_name:values.last_name.trim(),phone,email:email||null},token);
      setGuests(current=>[...current,guest]);
@@ -80,7 +80,9 @@ export default function AdminDashboard({profile,onSignOut}){
    const nights=Math.round((Date.parse(enquiry.check_out+'T00:00:00Z')-Date.parse(enquiry.check_in+'T00:00:00Z'))/86400000);
    const nightlyRate=Number(values.nightly_rate);
    if(!Number.isFinite(nightlyRate)||nightlyRate<0||nights<1)throw new Error('Check the nightly rate and requested stay dates.');
-   const reservation=await insertRow('reservations',{guest_id:guest.id,room_type_id:roomType.id,room_id:null,check_in:enquiry.check_in,check_out:enquiry.check_out,adults:Number(values.adults),children:Number(values.children),status:'pending',payment_status:'pending',nightly_rate:nightlyRate,total_amount:nightlyRate*nights,special_requests:values.special_requests.trim()||null,source:'website_enquiry',created_by:session.user?.id||null},token);
+   const sourceKey='website_enquiry:'+enquiry.reference_code;
+   const existingReservations=await selectRows('reservations',{select:'id,confirmation_code,total_amount,payment_status',source:'eq.'+sourceKey,limit:'1'},token);
+   const reservation=existingReservations[0]||await insertRow('reservations',{guest_id:guest.id,room_type_id:roomType.id,room_id:null,check_in:enquiry.check_in,check_out:enquiry.check_out,adults:Number(values.adults),children:Number(values.children),status:'pending',payment_status:'pending',nightly_rate:nightlyRate,total_amount:nightlyRate*nights,special_requests:values.special_requests.trim()||null,source:sourceKey,created_by:session.user?.id||null},token);
    await updateRow('guest_enquiries',enquiry.id,{status:'converted',updated_at:new Date().toISOString()},token);
    const date=value=>new Date(value+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
    const money=value=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(value||0));
