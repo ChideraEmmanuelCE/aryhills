@@ -327,7 +327,7 @@ function HotelSite() {
         <label><span>{t('checkin').toUpperCase()}</span><div><CalendarDays size={16}/><input type="date" min={localDate()} value={checkIn} onChange={e => { setCheckIn(e.target.value); if (checkOut && e.target.value && checkOut <= e.target.value) setCheckOut(''); }}/></div></label>
         <label><span>{t('checkout').toUpperCase()}</span><div><CalendarDays size={16}/><input type="date" min={checkIn || localDate()} value={checkOut} onChange={e => setCheckOut(e.target.value)}/></div></label>
         <label><span>{t('guests').toUpperCase()}</span><div><Users size={16}/><select value={guests} onChange={e => setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select><ChevronDown size={14}/></div></label>
-        <button className="booking-submit" onClick={() => openEnquiry('room')}>{t('check')} <ArrowUpRight size={16}/></button>
+        <button className="booking-submit" onClick={() => scrollTo('#guest-services')}>{t('check')} <ArrowUpRight size={16}/></button>
       </div>
       <p className="booking-note"><Check size={13}/> {t('bookingNote')}</p>
     </section>
@@ -364,7 +364,7 @@ function HotelSite() {
       <div className="venue-showcase">{venues.map((venue, i) => <Reveal key={venue.title} delay={i * .08} className={`venue-card venue-card-${i + 1}`}><div className="venue-card-image"><img src={venue.image} alt={venue.title + ' at Aryhills'} loading="lazy" decoding="async"/><span className="venue-card-index">0{i + 1} / 05</span><span className="venue-card-label">{venue.label}</span><span className="venue-card-image-shade"/></div><div className="venue-card-copy"><div className="venue-card-topline"><span>{venue.type}</span><strong>FROM {money(amountFromPrice(venue.price))}</strong></div><h3>{venue.title}</h3><p>{venue.detail}</p><div className="venue-card-bottom"><span>{venue.note}</span><button type="button" onClick={() => openEnquiry('event', '', venue.title)}>Enquire about this space <ArrowUpRight size={15}/></button></div></div></Reveal>)}</div>
     </section>
 
-    <Suspense fallback={null}><GuestExperienceHub onEnquire={({subject,kind="general",message=""})=>openEnquiry(kind,"",subject,message)} onBook={({checkIn:arrival,checkOut:departure,roomType})=>{setCheckIn(arrival);setCheckOut(departure);openEnquiry("room",roomType);}} /></Suspense>
+    <Suspense fallback={null}><GuestExperienceHub initialCheckIn={checkIn} initialCheckOut={checkOut} onEnquire={({subject,kind="general",message=""})=>openEnquiry(kind,"",subject,message)} onBook={({checkIn:arrival,checkOut:departure,roomType})=>{setCheckIn(arrival);setCheckOut(departure);openEnquiry("room",roomType);}} /></Suspense>
 
     <section className="final-cta"><div className="cta-orb"/><Reveal><div className="eyebrow light"><span/> YOUR PLACE ON THE HILL</div><h2>Whenever you're<br/><em>ready to unwind.</em></h2><p>We'll take care of the welcome. You take care of the moment.</p><button className="cta-button" onClick={() => scrollTo('#booking')}>Make a reservation <ArrowUpRight size={16}/></button></Reveal></section>
 
