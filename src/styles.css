@@ -2013,3 +2013,9 @@ html[dir="rtl"] .concierge-launcher-icon-only{right:auto;left:28px}
 .ari-room-option.selected .ari-room-option-select{background:#6e5238;border-color:#6e5238;color:#fff}
 .ari-room-picker-heading+ .ari-room-options{scrollbar-color:#b99b7a #eee5d9;scrollbar-width:thin}
 @media(max-width:390px){.ari-room-options{grid-template-columns:1fr}.ari-room-option-image{height:130px}}
+
+.ari-guest-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ari-room-option-copy>p{margin:0;color:#71685d;font:400 9px/1.45 'Manrope',sans-serif;min-height:39px}
+.ari-room-option-copy .ari-room-option-details{font:500 8px/1.45 'Manrope',sans-serif;color:#8b765f;min-height:22px}
+.ari-room-option-copy>strong{margin-top:3px}
+@media(max-width:390px){.ari-room-option-copy>p{min-height:0}.ari-room-option-copy .ari-room-option-details{min-height:0}}
