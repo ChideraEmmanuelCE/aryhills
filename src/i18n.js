@@ -1,4 +1,4 @@
-import {createContext,useContext,useEffect,useMemo,useState} from 'react';
+import {createContext,createElement,useContext,useEffect,useMemo,useState} from 'react';
 export const languages=[
 {code:'en',native:'English',dir:'ltr',locale:'en-NG'},
 {code:'fr',native:'Français',dir:'ltr',locale:'fr-FR'},
@@ -268,9 +268,9 @@ const observerInstall=(code)=>{
 };
 
 const Context=createContext(null);
-export function LanguageProvider({children}){const [code,setCode]=useState(()=>{try{return localStorage.getItem('aryhills-language')||'en'}catch{return 'en'}});const language=languages.find(x=>x.code===code)||languages[0];useEffect(()=>{try{localStorage.setItem('aryhills-language',code)}catch{}document.documentElement.lang=code;document.documentElement.dir=language.dir;document.documentElement.dataset.language=code;return observerInstall(code)},[code,language]);const value=useMemo(()=>({code,language,setCode,t:key=>translations[code]?.[key]||translations.en?.[key]||key}),[code,language]);return <Context.Provider value={value}>{children}</Context.Provider>}
+export function LanguageProvider({children}){const [code,setCode]=useState(()=>{try{return localStorage.getItem('aryhills-language')||'en'}catch{return 'en'}});const language=languages.find(x=>x.code===code)||languages[0];useEffect(()=>{try{localStorage.setItem('aryhills-language',code)}catch{}document.documentElement.lang=code;document.documentElement.dir=language.dir;document.documentElement.dataset.language=code;return observerInstall(code)},[code,language]);const value=useMemo(()=>({code,language,setCode,t:key=>translations[code]?.[key]||translations.en?.[key]||key}),[code,language]);return createElement(Context.Provider,{value},children)}
 export function useLanguage(){return useContext(Context)||{code:'en',language:languages[0],setCode:()=>{},t:key=>key}}
-export function LanguageSwitcher(){const {code,setCode}=useLanguage();return <label className="language-switcher"><span className="sr-only">Choose language</span><select aria-label="Choose language" value={code} onChange={e=>setCode(e.target.value)}>{languages.map(x=><option key={x.code} value={x.code}>{x.native}</option>)}</select></label>}
+export function LanguageSwitcher(){const {code,setCode}=useLanguage();return createElement('label',{className:'language-switcher'},createElement('span',{className:'sr-only'},'Choose language'),createElement('select',{ 'aria-label':'Choose language',value:code,onChange:e=>setCode(e.target.value)},languages.map(x=>createElement('option',{key:x.code,value:x.code},x.native))))}
 
 
 /* Admin workspace navigation and overview localization. */
