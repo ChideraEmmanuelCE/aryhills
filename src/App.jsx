@@ -42,6 +42,7 @@ function Reveal({ children, delay = 0, className = '' }) {
 export default function App() {
   if (window.location.pathname.startsWith('/admin')) return <Suspense fallback={<div className="admin-loading" role="status">Loading Aryhills workspace…</div>}><AdminAuthGate /></Suspense>;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [selectedRoom, setSelectedRoom] = useState(null);
   useEffect(() => {
     if (!menuOpen) return;
     const closeOnEscape = (event) => {
@@ -201,7 +202,7 @@ export default function App() {
 
     <section className="rooms section-pad" id="rooms">
       <Reveal><div className="section-heading"><div><div className="eyebrow"><span/> STAY A LITTLE LONGER</div><h2>Spaces to call<br/><em>your own.</em></h2></div><button className="text-link" onClick={() => scrollTo('#booking')}>Explore all rooms <ArrowUpRight size={15}/></button></div></Reveal>
-      <div className="room-grid">{rooms.map((room, i) => <Reveal key={room.name} delay={i * .08} className="room-card"><div className="room-image"><img src={room.image} alt={room.name} loading="lazy" decoding="async"/><span className="room-count">{String(i + 1).padStart(2, '0')} / {String(rooms.length).padStart(2, '0')}</span><button aria-label={'Enquire about '+room.name} onClick={() => openEnquiry('room', room.name)}><ArrowUpRight/></button></div><div className="room-meta"><span>{room.tier}</span><span>{room.size}</span></div><h3>{room.name}</h3><p>{room.detail}</p><div className="room-price"><strong>{room.price}</strong><span> / night</span></div></Reveal>)}</div>
+      <div className="room-grid">{rooms.map((room, i) => <Reveal key={room.name} delay={Math.min(i * .045, .27)} className="room-card"><button className="room-card-open" type="button" onClick={() => setSelectedRoom(room)} aria-label={`View details for ${room.name}`}><div className="room-image"><img src={room.image} alt={room.name} loading="lazy" decoding="async"/><span className="room-count">{String(i + 1).padStart(2, '0')} / {String(rooms.length).padStart(2, '0')}</span><span className="room-view-label">VIEW ROOM <ArrowUpRight size={14}/></span></div><div className="room-meta"><span>{room.tier}</span><span>{room.size}</span></div><h3>{room.name}</h3><p>{room.detail}</p><div className="room-price"><strong>{room.price}</strong><span> / night</span></div></button><button className="room-enquire-link" type="button" onClick={() => openEnquiry('room', room.name)}>Enquire about this room <ArrowUpRight size={14}/></button></Reveal>)}</div>
       <p className="rate-note">Rates are indicative and subject to confirmation by the hotel. Complimentary breakfast included. Pay at the hotel.</p>
     </section>
 
@@ -216,6 +217,20 @@ export default function App() {
     <section className="final-cta"><div className="cta-orb"/><Reveal><div className="eyebrow light"><span/> YOUR PLACE ON THE HILL</div><h2>Whenever you're<br/><em>ready to unwind.</em></h2><p>We'll take care of the welcome. You take care of the moment.</p><button className="cta-button" onClick={() => scrollTo('#booking')}>Make a reservation <ArrowUpRight size={16}/></button></Reveal></section>
 
 
+    {selectedRoom && <div className="room-detail-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setSelectedRoom(null); }}>
+      <section className="room-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="room-detail-title">
+        <button className="room-detail-close" type="button" aria-label="Close room details" onClick={() => setSelectedRoom(null)}><X size={20}/></button>
+        <div className="room-detail-image"><img src={selectedRoom.image} alt={selectedRoom.name}/><span>{selectedRoom.tier}</span></div>
+        <div className="room-detail-copy">
+          <div className="eyebrow"><span/> YOUR SPACE AT ARYHILLS</div>
+          <h2 id="room-detail-title">{selectedRoom.name}</h2>
+          <p>{selectedRoom.detail}</p>
+          <div className="room-detail-facts"><span><BedDouble size={16}/>{selectedRoom.size}</span><span><Check size={16}/>Breakfast included</span><span><Waves size={16}/>Pool access</span></div>
+          <div className="room-detail-rate"><div><strong>{selectedRoom.price}</strong><small>Indicative rate / night</small></div><button className="booking-submit" onClick={() => { const roomName = selectedRoom.name; setSelectedRoom(null); openEnquiry('room', roomName); }}>Enquire about this room <ArrowUpRight size={16}/></button></div>
+          <small className="room-detail-disclaimer">Rates and availability are confirmed directly by the Aryhills team. This enquiry does not confirm a reservation.</small>
+        </div>
+      </section>
+    </div>}
     {enquiryOpen && <div className="enquiry-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !enquiryBusy) setEnquiryOpen(false); }}>
       <section className="enquiry-dialog" role="dialog" aria-modal="true" aria-labelledby="enquiry-title" aria-describedby="enquiry-description">
         <button className="enquiry-close" type="button" aria-label="Close enquiry form" disabled={enquiryBusy} onClick={() => setEnquiryOpen(false)}>×</button>
