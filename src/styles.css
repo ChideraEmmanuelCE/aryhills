@@ -934,3 +934,13 @@ main::after{content:"";position:fixed;inset:0;z-index:120;pointer-events:none;op
 .enquiry-convert-button:hover{background:#eaf1e8;border-color:#b9cbb7}
 .enquiry-convert-button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:560px){.enquiry-convert-form{padding:13px}.enquiry-convert-form>.panel-head{gap:10px;flex-direction:column}.enquiry-convert-button{font-size:9px;padding:8px 9px}}
+
+
+/* Bulk room register */
+.bulk-room-form>.panel-head{align-items:flex-start;margin-bottom:15px}
+.bulk-room-form>.panel-head h2{font:500 19px 'Playfair Display',serif;color:#2b4032;margin:0 0 5px}
+.bulk-room-form>.panel-head p{font-size:10px;line-height:1.6;color:#7c877b;margin:0}
+.workorder-grid .workorder-wide{grid-column:1/-1}
+.workorder-grid textarea{width:100%;min-width:0;resize:vertical;border:1px solid #e0e5dc;background:#fff;padding:10px;color:#39483c;font:11px/1.7 'DM Sans',sans-serif;border-radius:4px}
+.bulk-room-form textarea{min-height:100px}
+@media(max-width:560px){.bulk-room-form>.panel-head{flex-direction:column;gap:10px}.workorder-grid .workorder-wide{grid-column:auto}}
