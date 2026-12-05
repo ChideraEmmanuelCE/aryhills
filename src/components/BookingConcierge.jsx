@@ -91,7 +91,7 @@ export default function BookingConcierge({onBook,onEnquire,money}){
    const detail=['RESERVATION REQUEST VIA ARI ASSIST','Arrival: '+checkIn,'Departure: '+checkOut,'Nights: '+nightsBetween(checkIn,checkOut),'Rooms requested: '+roomCount,'Guests: '+guests,'Room preference: '+room,'Inventory check: '+(availability?.inventory_configured?'Live inventory checked; subject to final hotel confirmation':'Inventory not configured; manual confirmation required')].join('\n');
    try{
      await onBook?.({checkIn,checkOut,roomType:room,guests:Number(guests),roomCount:Number(roomCount),message:detail,contactName:contactName.trim(),contactPhone:contactPhone.trim(),contactEmail:contactEmail.trim()});
-     setStep('sent');add('Your reservation request has been sent to Aryhills. The hotel team will contact you to confirm availability, final rates and payment instructions. Your room is not reserved until the hotel confirms it.');
+     setStep('sent');add('Your reservation request has been sent to Aryhills. The hotel team will contact you to confirm availability, final rates and payment instructions. {tr("notConfirmed")}');
    }catch(e){setError(e.message||'I could not send your request. Please check your details and try again.');}
    finally{setSubmitting(false);}
  };
@@ -120,48 +120,49 @@ export default function BookingConcierge({onBook,onEnquire,money}){
  };
  const handleSubmit=e=>{e.preventDefault();answer(draft);};
  return <>
-  <button className="concierge-launcher" onClick={()=>setOpen(true)} aria-label="Open Ari Assist"><span className="concierge-launcher-icon"><MessageCircle size={20}/><i/></span><span><b>Chat with Ari Assist</b><small>Bookings & guest assistance</small></span><ArrowRight size={17}/></button>
+  <button className="concierge-launcher" onClick={()=>setOpen(true)} aria-label="Open Ari Assist"><span className="concierge-launcher-icon"><MessageCircle size={20}/><i/></span><span><b>Chat with Ari Assist</b><small>{chatLanguage==="es"?"Reservas y atención al huésped":chatLanguage==="fr"?"Réservations et assistance":chatLanguage==="ar"?"الحجوزات ومساعدة النزلاء":"Bookings & guest assistance"}</small></span><ArrowRight size={17}/></button>
   <AnimatePresence>{open&&<motion.aside className="concierge-panel" role="dialog" aria-modal="true" aria-label="Ari Assist booking assistant" initial={{opacity:0,y:22,scale:.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:18}} transition={{duration:.25}}>
-   <header className="concierge-head"><div className="concierge-avatar"><Sparkles size={18}/></div><div><b>Ari Assist</b><small><i/> Aryhills digital booking assistant</small></div><button onClick={()=>setOpen(false)} aria-label="Close Ari Assist"><X size={19}/></button></header>
+   <header className="concierge-head"><div className="concierge-avatar"><Sparkles size={18}/></div><div><b>Ari Assist</b><small><i/> Aryhills digital booking assistant</small><label className="ari-language-control"><span>{tr("language")}</span><select value={chatLanguage} onChange={e=>{setChatLanguage(e.target.value);setSiteLanguage(e.target.value);add(ariText(e.target.value,"welcome"));}}>{languages.map(item=><option key={item.code} value={item.code}>{item.native}</option>)}</select></label></div><button onClick={()=>setOpen(false)} aria-label="Close Ari Assist"><X size={19}/></button></header>
    <div className="concierge-messages" ref={scrollRef} aria-live="polite">
     {messages.map((m,i)=><div key={i} className={'concierge-message '+m.from}>{m.from==='assistant'&&<span className="concierge-mini-avatar">A</span>}<p>{m.text}</p></div>)}
     {step==='welcome'&&<div className="concierge-quick-actions">
-      <button onClick={resetBooking}><CalendarDays size={15}/> Book a stay <ArrowRight size={14}/></button>
-      <button onClick={showRates}>Room rates</button>
-      <button onClick={()=>answer('How can I pay?')}>Payment</button>
-      <button onClick={()=>answer('What are your check-in and check-out times?')}>Check-in & check-out</button>
-      <button onClick={()=>answer('What facilities are available?')}>Facilities</button>
-      <button onClick={()=>answer('Tell me about hotel policies.')}>Hotel policies</button>
+      <button onClick={resetBooking}><CalendarDays size={15}/> {tr("bookButton")} <ArrowRight size={14}/></button>
+      <button onClick={showRates}>{tr("ratesButton")}</button>
+      <button onClick={()=>answer('How can I pay?')}>{tr("payment")}</button>
+      <button onClick={()=>answer('What are your check-in and check-out times?')}>{tr("checkin")}</button>
+      <button onClick={()=>answer('What facilities are available?')}>{tr("facilities")}</button>
+      <button onClick={()=>answer('Tell me about hotel policies.')}>{tr("policies")}</button>
     </div>}
     {step==='dates'&&<div className="concierge-form-card">
-      <label>Number of rooms<select value={roomCount} onChange={e=>setRoomCount(e.target.value)}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} {n===1?'room':'rooms'}</option>)}</select></label>
-      <label>Arrival date<input type="date" min={today()} value={checkIn} onChange={e=>setCheckIn(e.target.value)}/></label>
-      <label>Departure date<input type="date" min={checkIn||today()} value={checkOut} onChange={e=>setCheckOut(e.target.value)}/></label>
-      <label>Number of guests<select value={guests} onChange={e=>setGuests(e.target.value)}>{Array.from({length:12},(_,i)=>i+1).map(n=><option key={n} value={n}>{n} {n===1?'guest':'guests'}</option>)}</select></label>
-      <button disabled={busy} onClick={check}>{busy?'Checking live inventory…':'Check availability'} <ArrowRight size={15}/></button>
+      <label>{tr("rooms")}<select value={roomCount} onChange={e=>setRoomCount(e.target.value)}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} {n===1?'room':'rooms'}</option>)}</select></label>
+      <label>{tr("arrival")}<input type="date" min={today()} value={checkIn} onChange={e=>setCheckIn(e.target.value)}/></label>
+      <label>{tr("departure")}<input type="date" min={checkIn||today()} value={checkOut} onChange={e=>setCheckOut(e.target.value)}/></label>
+      <label>{tr("guests")}<select value={guests} onChange={e=>setGuests(e.target.value)}>{Array.from({length:12},(_,i)=>i+1).map(n=><option key={n} value={n}>{n} {n===1?'guest':'guests'}</option>)}</select></label>
+      <button disabled={busy} onClick={check}>{busy?tr('checkingNow'):tr('checkAvailability')} <ArrowRight size={15}/></button>
     </div>}
     {step==='rooms'&&<div className="concierge-form-card">
       <div className="concierge-rate"><b>{formatDate(checkIn)} – {formatDate(checkOut)} · {nightsBetween(checkIn,checkOut)} night(s)</b><small>{roomCount} room(s) · {guests} guest(s)</small></div>
-      {availability?.inventory_configured&&<label>Available room category<select value={room} onChange={e=>setRoom(e.target.value)}><option value="">Choose an available category</option>{(availability.room_types||[]).filter(item=>Number(item.available_rooms)>=Number(roomCount)).map(item=><option key={item.id} value={item.name}>{item.name} · {item.available_rooms} available</option>)}</select></label>}
-      {!availability?.inventory_configured&&<label>Room preference<select value={room} onChange={e=>setRoom(e.target.value)}><option value="">Choose a preference</option><option>Any available room</option>{roomCatalog.map(([name])=><option key={name}>{name}</option>)}</select></label>}
+      {availability?.inventory_configured&&<label>{tr("chooseRoom")}<select value={room} onChange={e=>setRoom(e.target.value)}><option value="">{tr("chooseRoom")}</option>{(availability.room_types||[]).filter(item=>Number(item.available_rooms)>=Number(roomCount)).map(item=><option key={item.id} value={item.name}>{item.name} · {item.available_rooms} available</option>)}</select></label>}
+      {!availability?.inventory_configured&&<label>Room preference<select value={room} onChange={e=>setRoom(e.target.value)}><option value="">{tr("chooseRoom")}</option><option>Any available room</option>{roomCatalog.map(([name])=><option key={name}>{name}</option>)}</select></label>}
+      {availability?.inventory_configured&&room&&<div className="ari-room-picks"><p>{tr('available')}</p>{((availability.room_types||[]).find(item=>item.name===room)?.rooms||[]).map(item=><label key={item.id}><input type="checkbox" checked={selectedRoomIds.includes(item.id)} disabled={!selectedRoomIds.includes(item.id)&&selectedRoomIds.length>=Number(roomCount)} onChange={e=>setSelectedRoomIds(current=>e.target.checked?[...current,item.id]:current.filter(id=>id!==item.id))}/><span><b>{item.room_number}</b><small>{item.floor_label||room}</small></span></label>)}</div>}
       {selected&&<div className="concierge-rate"><b>{selected[0]}</b><strong>{fmt(selected[1])}<small> / room / night · indicative</small></strong></div>}
       {availability?.inventory_configured&&!(availability.room_types||[]).some(item=>Number(item.available_rooms)>=Number(roomCount))&&<p className="concierge-error">No category currently shows enough available rooms for this request. Try different dates or contact reservations.</p>}
-      <button onClick={proceed}>Continue with this selection <ArrowRight size={15}/></button>
-      <button type="button" className="concierge-secondary" onClick={()=>{setStep('dates');add('No problem. Let’s change the dates or number of rooms.');}}>Change dates or room count</button>
+      <button onClick={proceed}>{tr("continue")} <ArrowRight size={15}/></button>
+      <button type="button" className="concierge-secondary" onClick={()=>{setStep('dates');add('No problem. Let’s change the dates or number of rooms.');}}>{tr("changeDates")}</button>
     </div>}
     {step==='contact'&&<div className="concierge-form-card">
-      <div className="concierge-rate"><b>Reservation request summary</b><small>{roomCount} room(s) · {guests} guest(s) · {nightsBetween(checkIn,checkOut)} night(s)</small><small>{formatDate(checkIn)} to {formatDate(checkOut)} · {room}</small></div>
-      <label>Full name<input type="text" autoComplete="name" value={contactName} onChange={e=>setContactName(e.target.value)} placeholder="Name for the reservation"/></label>
-      <label>Phone number<input type="tel" autoComplete="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder="Phone number"/></label>
-      <label>Email address (optional)<input type="email" autoComplete="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder="Email address"/></label>
-      <button disabled={submitting} onClick={submitBooking}>{submitting?'Sending request…':'Send reservation request'} <ArrowRight size={15}/></button>
-      <button type="button" className="concierge-secondary" onClick={()=>setStep('rooms')}>Back to room selection</button>
+      <div className="concierge-rate"><b>{tr("summary")}</b><small>{roomCount} room(s) · {guests} guest(s) · {nightsBetween(checkIn,checkOut)} night(s)</small><small>{formatDate(checkIn)} to {formatDate(checkOut)} · {room}</small></div>
+      <label>{tr("fullName")}<input type="text" autoComplete="name" value={contactName} onChange={e=>setContactName(e.target.value)} placeholder="Name for the reservation"/></label>
+      <label>{tr("phone")}<input type="tel" autoComplete="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder="Phone number"/></label>
+      <label>{tr("email")}<input type="email" autoComplete="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder="Email address"/></label>
+      <button disabled={submitting} onClick={submitBooking}>{submitting?tr('sending'):tr('sendRequest')} <ArrowRight size={15}/></button>
+      <button type="button" className="concierge-secondary" onClick={()=>setStep('rooms')}>{tr("backRooms")}</button>
     </div>}
     {step==='sent'&&<div className="concierge-complete"><Check size={20}/><b>Details prepared.</b><span>Complete the contact step to send your request. Aryhills will confirm availability, final rates and payment instructions. No room is reserved until the hotel confirms.</span><button onClick={()=>{setStep('welcome');add('What else can I help with?');}}>Ask another question</button></div>}
     {unanswered&&<button className="concierge-handoff" onClick={()=>{onEnquire?.({subject:'Question from Ari Assist',kind:'general',message:'Guest question: '+unanswered});setUnanswered('');setOpen(false);}}>Send question to reservations <ArrowRight size={14}/></button>}
     {error&&<p className="concierge-error" role="alert">{error}</p>}
    </div>
-   <form className="concierge-compose" onSubmit={handleSubmit}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Ask Ari Assist anything…" aria-label="Message Ari Assist"/><button type="submit" aria-label="Send message" disabled={!draft.trim()}><Send size={16}/></button></form>
+   <form className="concierge-compose" onSubmit={handleSubmit}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={tr("chatPlaceholder")} aria-label="Message Ari Assist"/><button type="submit" aria-label="Send message" disabled={!draft.trim()}><Send size={16}/></button></form>
    <footer className="concierge-foot"><span>ARYHILLS HOTEL & TOWERS</span><small>Live inventory is checked where configured.</small></footer>
   </motion.aside>}</AnimatePresence>
  </>;
