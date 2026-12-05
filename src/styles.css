@@ -556,3 +556,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .admin-shell .workorder-grid textarea,
   .admin-shell .table-tools select{min-height:44px;}
 }
+
+
+/* Keyboard users can bypass the site navigation and move straight to the page content. */
+.skip-link{position:absolute;top:12px;left:12px;z-index:1000;transform:translateY(-180%);padding:12px 16px;background:#f4f0e8;color:#1f3527;border:1px solid #b89b70;text-decoration:none;font:600 12px 'DM Sans',sans-serif;transition:transform .2s ease}
+.skip-link:focus{transform:translateY(0)}
+#main-content:focus{outline:none}
+@media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
