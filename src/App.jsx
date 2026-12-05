@@ -79,7 +79,7 @@ const formatPrice = (amount, currency, locale, rates) => {
   if (!Number.isFinite(rate)) return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(amount);
   return new Intl.NumberFormat(locale || 'en-NG',{style:'currency',currency,maximumFractionDigits:0}).format(amount * rate);
 };
-const amountFromPrice = price => Number(String(price).replace(/[^\\d]/g,''));
+const amountFromPrice = price => Number(String(price).replace(/[^\d]/g,''));
 
 function Reveal({ children, delay = 0, className = '' }) {
   return <motion.div
