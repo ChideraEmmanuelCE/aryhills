@@ -477,8 +477,8 @@ export default function GallerySection() {
               <span>{groupPhotos.length.toString().padStart(2, '0')} PHOTOGRAPHS</span>
               <span>{collection.note}</span>
             </div>
-          </div>
-          <p className="gallery-collection-description">{collection.description}</p>
+          </motion.div>
+          <motion.p className="gallery-collection-description" initial={{ opacity: 0, x: 14 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: .7, delay: .1, ease }}>{collection.description}</motion.p>
           <motion.div className="gallery-grid gallery-collection-grid" layout>
             <AnimatePresence mode="popLayout">
               {shownPhotos.map((photo, index) => <motion.button
@@ -486,6 +486,8 @@ export default function GallerySection() {
                 type="button"
                 className={`gallery-tile gallery-tile-${index % 7}`}
                 layout
+                whileHover={{ y: -5 }}
+                whileTap={{ scale: .985 }}
                 initial={{ opacity: 0, y: 22, scale: .985 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: .97 }}
