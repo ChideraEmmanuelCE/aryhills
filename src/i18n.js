@@ -545,6 +545,62 @@ eu:{'the everyday.':'egunerokoa.','The Aryhills experience':'Aryhills esperientz
 
 // Public-site fallback translation: dictionary entries stay instant; unmatched copy is translated
 // in small batches and cached for this browser session. This also covers lazy-loaded sections.
+Object.assign(phraseBook,{
+ ar:{
+  'A NEW PERSPECTIVE ON HOSPITALITY':'منظور جديد للضيافة',
+  'Arrive somewhere':'صل إلى مكان',
+  'entirely different.':'مختلف تماماً.',
+  'A considered retreat above Ilesa. Thoughtful spaces, intuitive service and time that belongs to you.':'ملاذ هادئ فوق إيلِشا. مساحات مدروسة وخدمة مميزة ووقت تستمتع به.',
+  'A HILLTOP RETREAT ABOVE THE EVERYDAY':'ملاذ على التل بعيداً عن الروتين',
+  'THE ART OF ARRIVING':'فن الوصول',
+  'THE EXPERIENCE':'التجربة',
+  'STAY A LITTLE LONGER':'أطل الإقامة قليلاً',
+  'MADE FOR MOMENTS':'صُمم للحظات المميزة',
+  'A LOOK INSIDE ARYHILLS':'اكتشف أري هيلز',
+  'THE SLOWER HOURS':'لحظات من الهدوء',
+  'YOUR PLACE ON THE HILL':'مكانك على التل',
+  'Rooms & suites':'الغرف والأجنحة',
+  'Explore all rooms':'استكشف جميع الغرف',
+  'Explore our rooms':'استكشف غرفنا',
+  'Make a reservation':'احجز إقامتك',
+  'Reserve a stay':'احجز إقامة',
+  'Discover Aryhills':'اكتشف أري هيلز',
+  'Check availability':'تحقق من التوافر',
+  'Check-in':'تسجيل الوصول',
+  'Check-out':'تسجيل المغادرة',
+  'Guests':'النزلاء',
+  'Rooms':'الغرف',
+  'Gallery':'معرض الصور',
+  'Restaurant':'المطعم',
+  'Restaurant & bar':'المطعم والبار',
+  'Swimming pool':'المسبح',
+  'Pool & gardens':'المسبح والحدائق',
+  'Garden':'الحديقة',
+  'Events':'الفعاليات',
+  'Spaces & events':'القاعات والفعاليات',
+  'Our story':'قصتنا',
+  'Your name':'اسمك',
+  'Phone number':'رقم الهاتف',
+  'Email address':'البريد الإلكتروني',
+  'Send enquiry':'إرسال استفسار',
+  'Sending enquiry…':'جارٍ إرسال الاستفسار…',
+  'Close':'إغلاق',
+  'Available':'متاح',
+  'Unavailable':'غير متاح',
+  'Loading Aryhills workspace…':'جارٍ تحميل مساحة عمل أري هيلز…',
+  'A quieter kind of hotel.':'فندق بإيقاع أكثر هدوءاً.',
+  'Perched above it all in Ilesa.':'على مرتفعات إيلِشا.',
+  'Whenever you’re':'متى ما كنت',
+  'ready to unwind.':'مستعداً للاسترخاء.',
+  'Make your reservation':'قم بالحجز',
+  'Hotel policies':'سياسات الفندق',
+  'Country':'الدولة',
+  'Language':'اللغة',
+  'Apply preferences':'تطبيق التفضيلات',
+  'Search countries':'ابحث عن دولة',
+  'Search languages':'ابحث عن لغة'
+ }
+});
 const remoteTranslationCache = new Map();
 const remoteTranslationPending = new Map();
 const remoteTranslationQueue = [];
