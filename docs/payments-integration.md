@@ -74,3 +74,15 @@ Supabase supplies `SUPABASE_URL` and the server-side secret key. The browser onl
 
 ## Important operational boundary
 Online charging remains unavailable until the hotel supplies and configures gateway credentials, email sender and Ari receiver secrets. No test or live payment should be attempted without those credentials.
+
+## Ari Assist: conversational payment experience
+Guests can type “pay now”, “make payment”, “payment status” or “send me my receipt” in Ari Assist. Ari asks for the booking reference and booking phone, verifies both server-side, and then shows the hotel-confirmed total, amount received, outstanding balance, eligible payment method and issued receipt links inside the Ari conversation panel.
+
+For Paystack, the server initializes the transaction and returns only its short-lived `access_code` to the browser. Ari opens Paystack InlineJS v2 with `resumeTransaction(access_code)`; the gateway's secure iframe/popup collects card details, bank-transfer instructions or USSD selection. Aryhills does not render card-number/CVV inputs and never receives card data. The selected method is enforced in the server-side gateway initialization request. A Paystack popup success callback is not treated as settlement: Ari refreshes the payment record and the backend webhook/verification remains authoritative.
+
+Flutterwave is retained as a configured fallback. Its server-created hosted checkout URL is opened when fallback is used; Ari remains the guest's booking and receipt status surface when they return. No amount or booking total is accepted from the browser.
+
+## Stable preview URL
+Use the branch alias for review, not the per-deployment URL:
+`https://aryhills-hotel-git-rebuild-phase-2-immersive-3d-ridea1.vercel.app`
+Vercel still creates unique deployment URLs for each build, but the branch alias is intended to remain the stable review address.

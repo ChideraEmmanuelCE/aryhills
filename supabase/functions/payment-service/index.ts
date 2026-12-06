@@ -277,7 +277,7 @@ const providerInit = async (provider: string, payment: any, booking: any) => {
     if (!key) throw new Error("Paystack secret key is not configured.");
     const result = await json(paymentUrl("/transaction/initialize"), {
       method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-      body: JSON.stringify({ email: booking.email, amount: Math.round(Number(payment.amount) * 100), currency: "NGN", reference: payment.provider_reference, callback_url: callback, channels: ["card", "bank_transfer", "ussd"], metadata: { booking_reference: booking.reference, payment_id: payment.id } }),
+      body: JSON.stringify({ email: booking.email, amount: Math.round(Number(payment.amount) * 100), currency: "NGN", reference: payment.provider_reference, callback_url: callback, channels: payment.method === "card" ? ["card"] : payment.method === "bank_transfer" ? ["bank_transfer"] : ["ussd"], metadata: { booking_reference: booking.reference, payment_id: payment.id } }),
     });
     return { url: result.data.authorization_url, access_code: result.data.access_code };
   }
@@ -285,7 +285,7 @@ const providerInit = async (provider: string, payment: any, booking: any) => {
   if (!key) throw new Error("Flutterwave secret key is not configured.");
   const result = await json(flwUrl("/payments"), {
     method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-    body: JSON.stringify({ tx_ref: payment.provider_reference, amount: Number(payment.amount), currency: "NGN", redirect_url: callback, customer: { email: booking.email, name: booking.guest, phonenumber: booking.phone }, customizations: { title: "Aryhills Hotel & Towers", description: "Booking payment " + booking.reference }, payment_options: "card,banktransfer,ussd", meta: { payment_id: payment.id, booking_reference: booking.reference } }),
+    body: JSON.stringify({ tx_ref: payment.provider_reference, amount: Number(payment.amount), currency: "NGN", redirect_url: callback, customer: { email: booking.email, name: booking.guest, phonenumber: booking.phone }, customizations: { title: "Aryhills Hotel & Towers", description: "Booking payment " + booking.reference }, payment_options: payment.method === "card" ? "card" : payment.method === "bank_transfer" ? "banktransfer" : "ussd", meta: { payment_id: payment.id, booking_reference: booking.reference } }),
   });
   return { url: result.data.link, access_code: null };
 };
@@ -328,12 +328,12 @@ const initiatePayment = async (req: Request, body: any) => {
   if (!/^[A-Za-z0-9._:-]{12,128}$/.test(idempotency)) throw new Error("A valid payment request key is required.");
   const relation = booking.type === "room" ? { reservation_id: booking.id } : { event_booking_id: booking.id };
   const { data: existingKey } = await db.from("payments").select("*").eq("idempotency_key", idempotency).maybeSingle();
-  if (existingKey) return existingKey.checkout_url ? { checkout_url: existingKey.checkout_url, reference: existingKey.provider_reference } : { error: "This payment request is already being processed." };
+  if (existingKey) return existingKey.checkout_url ? { checkout_url: existingKey.checkout_url, access_code: existingKey.access_code || null, provider: existingKey.provider, reference: existingKey.provider_reference } : { error: "This payment request is already being processed." };
   const { data: settings, error: settingsError } = await db.from("payment_settings").select("*").eq("id", true).single();
   if (settingsError) throw settingsError;
   const { data: prior, error: priorError } = await db.from("payments").select("id,status,checkout_url,expires_at").match(relation).eq("status", "pending").maybeSingle();
   if (priorError) throw priorError;
-  if (prior && prior.expires_at && new Date(prior.expires_at).getTime() > Date.now() && prior.checkout_url) return { checkout_url: prior.checkout_url, reference: "existing-pending-payment" };
+  if (prior && prior.expires_at && new Date(prior.expires_at).getTime() > Date.now() && prior.checkout_url) return { checkout_url: prior.checkout_url, access_code: prior.access_code || null, provider: prior.provider, reference: prior.provider_reference };
   if (prior) await db.from("payments").update({ status: "failed", failure_code: "checkout_expired", failure_message: "Previous checkout expired", updated_at: new Date().toISOString() }).eq("id", prior.id);
   const { data: history } = await db.from("payments").select("amount,refunded_amount,status").match(relation).in("status", ["paid", "partially_paid"]);
   const paid = (history || []).reduce((sum, p) => sum + Number(p.amount) - Number(p.refunded_amount || 0), 0);
@@ -365,7 +365,7 @@ const initiatePayment = async (req: Request, body: any) => {
   }
   await db.from("payments").update({ provider, checkout_url: checkout.url, access_code: checkout.access_code, updated_at: new Date().toISOString() }).eq("id", payment.id);
   try { await deliverAri(5); } catch {}
-  return { checkout_url: checkout.url, reference };
+  return { checkout_url: checkout.url, access_code: checkout.access_code || null, provider, reference };
 };
 const webhook = async (req: Request, raw: string, provider: string) => {
   const signature = provider === "paystack" ? req.headers.get("x-paystack-signature") || "" : req.headers.get("verif-hash") || req.headers.get("flutterwave-signature") || "";
