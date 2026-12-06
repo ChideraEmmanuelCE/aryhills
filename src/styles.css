@@ -2554,3 +2554,218 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible { 
 .metric-card>strong { color:#4b3021; }
 .demo-notice { background:#f4eadb; border-color:#dfc8aa; color:#765238; }
 input,select,textarea { accent-color:#a85f45; }
+
+
+/* Isolated Explore layout: independent of legacy .explore-* rules above. */
+.ary-explore-section {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: clamp(76px, 9vw, 126px) clamp(22px, 8.5vw, 140px);
+  overflow: clip;
+  background: #e9ddcd;
+  color: #38271d;
+}
+.ary-explore-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 350px);
+  align-items: end;
+  gap: clamp(24px, 5vw, 72px);
+  margin: 0 0 clamp(28px, 4vw, 48px);
+}
+.ary-explore-heading h2 {
+  margin: 18px 0 0;
+  max-width: 760px;
+  color: #38271d;
+  font: 500 clamp(48px, 6.4vw, 84px)/.98 'Bodoni Moda', 'Playfair Display', serif;
+  letter-spacing: -.045em;
+}
+.ary-explore-heading h2 em { color: #a85f45; font-weight: 400; }
+.ary-explore-heading > p {
+  max-width: 350px;
+  margin: 0 0 7px;
+  color: #786858;
+  font-size: 13px;
+  line-height: 1.9;
+}
+.ary-explore-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: clamp(170px, 18vw, 250px);
+  gap: clamp(9px, 1.15vw, 15px);
+  width: 100%;
+  min-width: 0;
+}
+.ary-explore-card {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff8ef;
+  background: #d7bea0;
+  border: 1px solid rgba(255,248,239,.5);
+  box-shadow: 0 14px 36px rgba(75,48,33,.12);
+  text-decoration: none;
+}
+.ary-explore-card.ary-explore-card-large {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.ary-explore-card:nth-child(5) { grid-column: span 2; }
+.ary-explore-card img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 1.1s cubic-bezier(.19,1,.22,1), filter .7s ease;
+}
+.ary-explore-card:hover img { transform: scale(1.055); filter: saturate(1.06); }
+.ary-explore-card-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(34,22,15,.02) 24%, rgba(34,22,15,.76) 100%);
+}
+.ary-explore-card-copy {
+  position: absolute;
+  z-index: 2;
+  left: clamp(14px, 1.8vw, 25px);
+  right: 58px;
+  bottom: clamp(14px, 1.8vw, 25px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  transform: none;
+}
+.ary-explore-card-copy small {
+  color: rgba(255,248,239,.82);
+  font-size: 8px;
+  line-height: 1.45;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.ary-explore-card-copy strong {
+  display: block;
+  max-width: 100%;
+  color: #fff8ef;
+  font: 500 clamp(18px, 2vw, 27px)/1.12 'Bodoni Moda', 'Playfair Display', serif;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+.ary-explore-card-arrow {
+  position: absolute;
+  z-index: 3;
+  right: clamp(10px, 1.5vw, 18px);
+  bottom: clamp(10px, 1.5vw, 18px);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f6f0e7;
+  color: #765238;
+  transition: background .25s ease, transform .35s ease;
+}
+.ary-explore-card:hover .ary-explore-card-arrow {
+  background: #c5a06b;
+  transform: rotate(45deg);
+}
+@media (max-width: 900px) {
+  .ary-explore-section { padding-inline: 6.5%; }
+  .ary-explore-grid { grid-auto-rows: clamp(160px, 23vw, 215px); }
+}
+@media (max-width: 640px) {
+  .ary-explore-section {
+    padding: 70px 6.5% 76px;
+    overflow: clip;
+  }
+  .ary-explore-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    margin-bottom: 25px;
+    align-items: start;
+  }
+  .ary-explore-heading h2 {
+    margin: 15px 0 0;
+    max-width: 100%;
+    font-size: clamp(43px, 11.8vw, 55px);
+    line-height: .98;
+  }
+  .ary-explore-heading > p {
+    max-width: 36rem;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.75;
+  }
+  .ary-explore-grid {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .ary-explore-card,
+  .ary-explore-card.ary-explore-card-large,
+  .ary-explore-card:nth-child(5) {
+    grid-column: auto;
+    grid-row: auto;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 1 / 1.08;
+  }
+  .ary-explore-card.ary-explore-card-large,
+  .ary-explore-card:nth-child(5) {
+    grid-column: 1 / -1;
+    aspect-ratio: 1.62 / 1;
+  }
+  .ary-explore-card-copy {
+    left: 12px;
+    right: 40px;
+    bottom: 12px;
+    gap: 4px;
+  }
+  .ary-explore-card-copy small {
+    font-size: 6.5px;
+    line-height: 1.35;
+    letter-spacing: .09em;
+  }
+  .ary-explore-card-copy strong {
+    font-size: clamp(15px, 4.3vw, 19px);
+    line-height: 1.12;
+  }
+  .ary-explore-card-arrow {
+    width: 27px;
+    height: 27px;
+    right: 8px;
+    bottom: 9px;
+  }
+  .ary-explore-card-arrow svg { width: 15px; height: 15px; }
+}
+@media (max-width: 380px) {
+  .ary-explore-section { padding-inline: 5.5%; }
+  .ary-explore-grid { gap: 8px; }
+  .ary-explore-card-copy { left: 10px; right: 35px; bottom: 10px; }
+  .ary-explore-card-copy strong { font-size: 15px; }
+  .ary-explore-card-arrow { width: 24px; height: 24px; right: 7px; bottom: 8px; }
+}
+
+/* Prevent viewport drift without disabling intentional horizontal carousels. */
+html, body, #root { max-width: 100%; min-width: 0; }
+body { overflow-x: clip; }
+#root, main { width: 100%; min-width: 0; }
+main > * { min-width: 0; max-width: 100%; }
