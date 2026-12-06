@@ -3137,3 +3137,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* Refined, low-profile scrollbars for long chat and content surfaces. */
 *{scrollbar-width:thin;scrollbar-color:#c4ad94 transparent}*::-webkit-scrollbar{width:5px;height:5px}*::-webkit-scrollbar-track{background:transparent}*::-webkit-scrollbar-thumb{background:rgba(152,121,87,.48);border-radius:20px;border:1px solid transparent;background-clip:padding-box}*::-webkit-scrollbar-thumb:hover{background:rgba(118,82,56,.7)}
+
+/* Branded, restrained scrollbars for every modal and nested panel */
+html{scrollbar-width:thin;scrollbar-color:#b9a48a #eee8dd}
+*{scrollbar-width:thin;scrollbar-color:#b9a48a transparent}
+*::-webkit-scrollbar{width:6px;height:6px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:#b9a48a;border-radius:20px;border:1px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:#92785c}
+.enquiry-backdrop,.room-detail-backdrop,.ary-calendar-backdrop{overscroll-behavior:contain}
+.enquiry-dialog,.room-detail-dialog,.ary-calendar-popover{scrollbar-width:thin;scrollbar-color:#b9a48a transparent;overscroll-behavior:contain}
+.enquiry-dialog::-webkit-scrollbar,.room-detail-dialog::-webkit-scrollbar,.ary-calendar-popover::-webkit-scrollbar{width:5px}
+.enquiry-dialog::-webkit-scrollbar-thumb,.room-detail-dialog::-webkit-scrollbar-thumb,.ary-calendar-popover::-webkit-scrollbar-thumb{background:#b9a48a;border-radius:20px}
+.ari2-foot{margin-top:4px;padding-top:11px!important;padding-bottom:max(14px,env(safe-area-inset-bottom))!important;border-top:1px solid #eadfd1;line-height:1.65;gap:12px}
+.ari2-foot span:last-child{text-align:right}
+@media(max-width:600px){.ari2-foot{padding-left:13px!important;padding-right:13px!important;font-size:7px!important;letter-spacing:.035em!important}}
