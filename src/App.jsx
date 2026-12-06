@@ -99,12 +99,15 @@ const formatPrice = (amount, currency, locale, rates) => {
 const amountFromPrice = price => Number(String(price).replace(/[^\d]/g,''));
 
 function Reveal({ children, delay = 0, className = '' }) {
+  const reduced = useReducedMotion();
+  const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+  const simplify = reduced || touch;
   return <motion.div
     className={className}
-    initial={{ opacity: 0, y: 38, filter: 'blur(7px)' }}
-    whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-    viewport={{ once: true, amount: 0.18 }}
-    transition={{ duration: 1.05, delay, ease: [.19, 1, .22, 1] }}
+    initial={simplify ? false : { opacity: 0, y: 22 }}
+    whileInView={simplify ? undefined : { opacity: 1, y: 0 }}
+    viewport={{ once: true, amount: 0.12 }}
+    transition={simplify ? { duration: 0 } : { duration: .62, delay: Math.min(delay, .16), ease: [.19, 1, .22, 1] }}
   >{children}</motion.div>;
 }
 
@@ -305,7 +308,7 @@ function HotelSite() {
     finally { enquiryBusyRef.current = false; setEnquiryBusy(false); }
   };
   const nav = [[t('stay'), '#rooms'], [t('experience'), '#experience'], ['Guest services', '#guest-services'], [t('spaces'), '#spaces'], [t('gallery'), '#gallery'], [t('story'), '#story']];
-  const scrollTo = (id) => { document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); setMenuOpen(false); };
+  const scrollTo = (id) => { const touch = window.matchMedia('(pointer: coarse)').matches; document.querySelector(id)?.scrollIntoView({ behavior: reduceMotion || touch ? 'auto' : 'smooth', block: 'start' }); setMenuOpen(false); };
 
   return <main data-season={seasonalTheme} data-country={selectedCountry.code}>
     {showLocaleSetup && <div className="locale-setup-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget){setShowLocaleSetup(false);}}}><motion.section className="locale-setup-panel locale-panel-compact" role="dialog" aria-modal="true" aria-labelledby="locale-setup-title" initial={{opacity:0,y:18,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:10,scale:.98}} transition={{duration:.32,ease:[.19,1,.22,1]}}>
@@ -313,8 +316,8 @@ function HotelSite() {
       <h2 id="locale-setup-title">Your stay, <em>your way.</em></h2>
       <p>Choose your country and the language you want to use across Aryhills.</p>
       <div className="locale-compact-grid">
-       <section className="locale-compact-section"><label htmlFor="locale-country-search">Country</label><input id="locale-country-search" type="search" value={countrySearch} onChange={event=>setCountrySearch(event.target.value)} placeholder="Search countries"/><div className="locale-compact-list" role="listbox" aria-label="Choose country">{countries.filter(item=>(item.name+' '+item.code).toLowerCase().includes(countrySearch.toLowerCase())).map(item=><button type="button" role="option" aria-selected={countryCode===item.code} className={countryCode===item.code?'is-selected':''} key={item.code} onClick={()=>{previewCountry(item.code);try{localStorage.setItem('aryhills-country',item.code)}catch{} }}><span>{countryName(item)}</span><small>{item.code}</small></button>)}</div></section>
-       <section className="locale-compact-section"><label htmlFor="locale-language-search">Language</label><input id="locale-language-search" type="search" value={languageSearch} onChange={event=>setLanguageSearch(event.target.value)} placeholder="Search languages"/><div className="locale-compact-list locale-compact-languages" role="listbox" aria-label="Choose language">{languages.filter(item=>(item.native+' '+item.code).toLowerCase().includes(languageSearch.toLowerCase())).map(item=><button type="button" role="option" aria-selected={code===item.code} className={code===item.code?'is-selected':''} key={item.code} onClick={()=>{setCode(item.code);}}><span>{item.native}</span><small>{item.code.toUpperCase()}</small></button>)}</div></section>
+       <section className="locale-compact-section"><label htmlFor="locale-country-search">Country</label><input id="locale-country-search" type="search" value={countrySearch} onChange={event=>setCountrySearch(event.target.value)} placeholder="Search countries"/><div className="locale-compact-list" role="listbox" aria-label="Choose country">{countries.filter(item=>(item.name+' '+item.code).toLowerCase().includes(countrySearch.toLowerCase())).map(item=><button type="button" role="option" aria-selected={countryCode===item.code} className={countryCode===item.code?'is-selected':''} key={item.code} onClick={()=>{previewCountry(item.code);const nextCountry=countries.find(country=>country.code===item.code);const preferred=languages.find(language=>language.code===nextCountry?.defaultLanguage)||languages.find(language=>language.code==='en');if(preferred)setCode(preferred.code);try{localStorage.setItem('aryhills-country',item.code)}catch{} }}><span>{countryName(item)}</span><small>{item.code}</small></button>)}</div></section>
+       <section className="locale-compact-section"><label htmlFor="locale-language-search">Language</label><input id="locale-language-search" type="search" value={languageSearch} onChange={event=>setLanguageSearch(event.target.value)} placeholder="Search languages"/><div className="locale-compact-list locale-compact-languages" role="listbox" aria-label="Choose language">{languages.filter(item=>selectedCountry.languages.includes(item.code)&&(item.native+' '+item.code).toLowerCase().includes(languageSearch.toLowerCase())).map(item=><button type="button" role="option" aria-selected={code===item.code} className={code===item.code?'is-selected':''} key={item.code} onClick={()=>{setCode(item.code);}}><span>{item.native}</span><small>{item.code.toUpperCase()}</small></button>)}</div></section>
       </div>
       <div className="locale-compact-summary"><span>{countryName(selectedCountry)}</span><span>{currentLanguage.native}</span><strong>{selectedCountry.currency}</strong></div>
       <button className="locale-continue" type="button" onClick={()=>{saveCountry(countryCode);setShowLocaleSetup(false);setCountrySearch('');setLanguageSearch('');}}>Apply preferences <ArrowUpRight size={16}/></button>
