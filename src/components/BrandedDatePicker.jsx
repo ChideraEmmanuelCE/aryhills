@@ -1,0 +1,17 @@
+import {useEffect,useMemo,useRef,useState} from 'react';
+import {useLanguage} from '../i18n.js';
+import {CalendarDays,ChevronLeft,ChevronRight} from 'lucide-react';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+export default function BrandedDatePicker({label,value,onChange,min=''}) {
+ const {language}=useLanguage();
+ const locale=language?.locale||'en-NG';
+ const [open,setOpen]=useState(false),[view,setView]=useState(()=>parse(value)||parse(min)||new Date());
+ const rootRef=useRef(null);
+ useEffect(()=>{if(!open)return;const onKey=e=>{if(e.key==='Escape')setOpen(false);};const onPointer=e=>{if(rootRef.current&&!rootRef.current.contains(e.target))setOpen(false);};document.addEventListener('keydown',onKey);document.addEventListener('pointerdown',onPointer);return()=>{document.removeEventListener('keydown',onKey);document.removeEventListener('pointerdown',onPointer);};},[open]);
+ const first=new Date(view.getFullYear(),view.getMonth(),1),offset=(first.getDay()+6)%7,days=new Date(view.getFullYear(),view.getMonth()+1,0).getDate(),minDate=parse(min),selected=parse(value);
+ const cells=useMemo(()=>Array.from({length:Math.ceil((offset+days)/7)*7},(_,i)=>{const n=i-offset+1;return n<1||n>days?null:new Date(view.getFullYear(),view.getMonth(),n);}),[view.getFullYear(),view.getMonth(),offset,days]);
+ const month=new Intl.DateTimeFormat(locale,{month:'long',year:'numeric'}).format(view),display=selected?new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',year:'numeric'}).format(selected):'Select date',weekdays=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(locale,{weekday:'short'}).format(new Date(2026,0,5+i)));
+ return <div className="ary-date-field" ref={rootRef}><span className="ary-date-label">{label}</span><button type="button" className="ary-date-trigger" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{if(!open)setView(parse(value)||parse(min)||new Date());setOpen(v=>!v);}}><CalendarDays size={17}/><span>{display}</span><ChevronRight size={15}/></button>{open&&<div className="ary-calendar-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}><div className="ary-calendar-popover" role="dialog" aria-label={label+' calendar'} onMouseDown={e=>e.stopPropagation()}><div className="ary-calendar-head"><button type="button" aria-label="Previous month" onClick={()=>setView(new Date(view.getFullYear(),view.getMonth()-1,1))}><ChevronLeft size={17}/></button><strong>{month}</strong><button type="button" aria-label="Next month" onClick={()=>setView(new Date(view.getFullYear(),view.getMonth()+1,1))}><ChevronRight size={17}/></button></div><div className="ary-calendar-grid ary-calendar-weekdays">{weekdays.map((d,i)=><span key={i}>{d}</span>)}</div><div className="ary-calendar-grid">{cells.map((day,i)=>day?<button type="button" key={iso(day)} disabled={!!(minDate&&day<minDate)} className={value===iso(day)?'is-selected':''} aria-label={new Intl.DateTimeFormat(locale,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(day)} aria-pressed={value===iso(day)} onClick={()=>{onChange(iso(day));setOpen(false);}}>{day.getDate()}</button>:<span key={'blank-'+i}/>)}</div><div className="ary-calendar-foot"><button type="button" onClick={()=>setOpen(false)}>Close</button></div></div></div>}</div>;
+}
