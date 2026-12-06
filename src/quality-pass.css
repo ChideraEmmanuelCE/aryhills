@@ -15,3 +15,17 @@ main:not(.admin-shell) button:focus-visible,main:not(.admin-shell) a:focus-visib
 @media(max-width:420px){main:not(.admin-shell) .section-pad{padding-inline:5.5%}main:not(.admin-shell) .booking-shell{padding:24px 5.5%}main:not(.admin-shell) .booking-fields{grid-template-columns:minmax(0,1fr)}main:not(.admin-shell) .booking-fields>*{min-width:0}main:not(.admin-shell) .booking-submit{width:100%;min-width:0;justify-content:space-between}main:not(.admin-shell) .hero-copy{left:6%;right:6%;max-width:none}main:not(.admin-shell) .hero h1{font-size:clamp(43px,12vw,54px);overflow-wrap:anywhere}main:not(.admin-shell) .ary-explore-grid{gap:8px}main:not(.admin-shell) .ary-explore-card-copy{left:9px;right:34px;bottom:9px}main:not(.admin-shell) .ary-explore-card-arrow{width:25px;height:25px;right:7px;bottom:8px}main:not(.admin-shell) .guest-hub-panel{padding:16px}main:not(.admin-shell) .footer-main{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}main:not(.admin-shell) *,main:not(.admin-shell) *:before,main:not(.admin-shell) *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(pointer:coarse){main:not(.admin-shell) .hero-image{will-change:auto!important}main:not(.admin-shell) .scroll-progress{display:none!important}main:not(.admin-shell) .nav-wrap{backdrop-filter:none}}
+
+
+/* Structured guest-service and corporate enquiry forms. */
+.guest-structured-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 12px;min-width:0;align-content:start}
+.guest-structured-form>label{display:grid;gap:7px;min-width:0;color:#897765;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.guest-structured-form input,.guest-structured-form select,.guest-structured-form textarea{width:100%;min-width:0;max-width:100%;border:1px solid #d7bea0;background:#fffaf3;color:#4b3021;padding:12px;font-size:12px;letter-spacing:normal;text-transform:none;border-radius:0;outline-offset:2px}
+.guest-structured-form input,.guest-structured-form select{min-height:44px}
+.guest-structured-form textarea{resize:vertical;line-height:1.6}
+.guest-structured-form>.wide,.guest-structured-form>.booking-submit,.guest-structured-form>.guest-hub-error{grid-column:1/-1}
+.guest-structured-form .ary-date-field{min-width:0}
+.guest-structured-form .ary-date-trigger{min-height:44px}
+.tracker-result{overflow-wrap:anywhere}
+.tracker-result small+small{display:block;margin-top:7px;line-height:1.6;color:#765f4c}
+@media(max-width:760px){.guest-structured-form{grid-template-columns:minmax(0,1fr)}.guest-structured-form>*{grid-column:1/-1;min-width:0}}
