@@ -127,7 +127,7 @@ const makeReceiptPdf = async (r: Record<string, any>) => {
   let regular: any, bold: any, supportsNaira = false;
   try {
     pdf.registerFontkit(fontkit);
-    const fontResponse = await fetch("https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans%5Bwght%5D.ttf");
+    const fontResponse = await fetch("https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf");
     if (!fontResponse.ok) throw new Error("Unicode font unavailable");
     const fontBytes = await fontResponse.arrayBuffer();
     regular = await pdf.embedFont(fontBytes, { subset: true });
@@ -216,7 +216,7 @@ const issueReceipt = async (payment: any, booking: any, gatewayRef: string, tran
     receipt_number: number, guest_name: booking.guest, booking_reference: booking.reference,
     item_description: booking.item, stay_start: booking.start, stay_end: booking.end,
     amount_paid: Number(payment.amount), amount_outstanding: outstanding,
-    balance_due_at: outstanding > 0 ? (booking.end || null) : null, payment_method: method, gateway: payment.provider,
+    balance_due_at: outstanding > 0 ? (booking.start || null) : null, payment_method: method, gateway: payment.provider,
     gateway_reference: gatewayRef, issued_at: new Date().toISOString(),
   };
   const pdfBytes = await makeReceiptPdf(receiptDraft);
@@ -306,7 +306,7 @@ const guestPaymentStatus = async (body: any) => {
     booking_reference: booking.reference, guest_name: booking.guest, booking_status: booking.status,
     confirmed: booking.confirmed, total_amount: booking.total, amount_paid: paid, balance_due: balance,
     payment_status: balance <= 0 && paid > 0 ? "fully_paid" : paid > 0 ? "deposit_paid" : current?.status || "pending",
-    can_pay: booking.confirmed && balance > 0, payment_mode: settings?.payment_mode || "full",
+    can_pay: booking.confirmed && balance > 0 && !(settings?.payment_mode === "deposit" && paid > 0), payment_mode: settings?.payment_mode || "full",
     gateway: settings?.primary_gateway || "paystack", payments, receipts,
   };
 };
@@ -348,7 +348,7 @@ const initiatePayment = async (req: Request, body: any) => {
   const { data: payment, error: insertError } = await db.from("payments").insert({
     ...relation, amount, currency: "NGN", method: body.payment_method || "card", provider: settings.primary_gateway,
     provider_reference: reference, idempotency_key: idempotency, payment_mode: mode, status: "pending",
-    balance_due_at: booking.end || null, expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+    balance_due_at: booking.start || null, expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
   }).select("*").single();
   if (insertError) throw insertError;
   await queueAri("payment.initiated", { booking_reference: booking.reference, guest_name: booking.guest, amount, currency: "NGN", mode, status: "initiated", timestamp: new Date().toISOString() });
@@ -396,7 +396,12 @@ const webhook = async (req: Request, raw: string, provider: string) => {
     return reply({ received: true });
   }
   if (event.toLowerCase().includes("success") || String(data.status || "").toLowerCase() === "successful") {
-    await finalizePayment(payment, provider === "flutterwave" ? String(data.id || "") : undefined);
+    try {
+      await finalizePayment(payment, provider === "flutterwave" ? String(data.id || "") : undefined);
+    } catch (settlementError) {
+      await db.from("payment_webhook_events").delete().eq("gateway", provider).eq("event_reference", eventRef + ":" + event);
+      throw settlementError;
+    }
   }
   try { await deliverAri(10); } catch {}
   return reply({ received: true });
@@ -433,7 +438,7 @@ const main = async (req: Request) => {
   try { body = JSON.parse(raw || "{}"); } catch { return reply({ error: "Invalid request body." }, 400, origin); }
   const action = String(body.action || "");
   try {
-    if (action === "guest_payment_status") return reply(await guestPaymentStatus(body), 200, origin);
+    if (action === "guest_payment_status") { await rateLimit(req, "payment_status"); return reply(await guestPaymentStatus(body), 200, origin); }
     if (action === "initiate_payment") return reply(await initiatePayment(req, body), 200, origin);
     const { user, profile } = await getStaff(req);
     if (action === "admin_list") { requireRole(profile, paymentStaffRoles); return reply(await adminList(), 200, origin); }
@@ -517,7 +522,10 @@ const main = async (req: Request) => {
       const { data: receipt, error } = await db.from("payment_receipts").select("*").eq("receipt_number", body.receipt_number).single();
       if (error) throw error;
       const url = await receiptLink(receipt.storage_path);
-      if (action === "admin_receipt_url") return reply({ receipt_url: url }, 200, origin);
+      if (action === "admin_receipt_url") {
+        await audit(user.id, "receipt.downloaded", "payment_receipt", receipt.id, { receipt_number: receipt.receipt_number });
+        return reply({ receipt_url: url }, 200, origin);
+      }
       const { data: booking } = await db.from("payments").select("reservation:reservations(guest:guests(first_name,last_name,email)),event_booking:event_bookings(contact_name,contact_email)").eq("id", receipt.payment_id).single();
       const guest = booking?.reservation?.guest || {};
       const email = guest.email || booking?.event_booking?.contact_email;
