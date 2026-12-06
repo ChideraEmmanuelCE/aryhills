@@ -86,7 +86,7 @@ Deno.serve(async req=>{
   }
   if(action==="ari_log"){
    const allowedEvents=new Set(["chat_question","booking_flow_started","availability_checked","handoff_requested","booking_request_submitted"]);
-   const categories=new Set(["booking","availability","rates","facilities","dining","policy","events","payment","tracking","other"]);
+   const categories=new Set(["booking","availability","rates","facilities","dining","policy","events","payment","tracking","directions","reviews","other"]);
    const languages=new Set(["en","es","fr","ar","pt","de","yo","ha","ig"]);
    const eventType=String(body.event_type||"");
    if(!allowedEvents.has(eventType))return reply({error:"Unsupported Ari activity event."},400,origin);
