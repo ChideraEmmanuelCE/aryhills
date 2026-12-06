@@ -2973,7 +2973,7 @@ html { scroll-behavior: smooth; }
 .ary-date-trigger{width:100%;min-width:0;min-height:48px;display:flex;align-items:center;gap:11px;padding:0 13px;border:1px solid rgba(118,82,56,.25);background:#fffaf3;color:#4b3021;text-align:left;font-size:13px;box-sizing:border-box}
 .ary-date-trigger>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ary-date-trigger>svg:first-child{color:#a77b53;flex:0 0 auto}
-.ary-calendar-popover{position:absolute;z-index:80;top:calc(100% + 9px);left:0;width:min(320px,calc(100vw - 48px));padding:15px;background:#fffaf3;border:1px solid #d7bea0;box-shadow:0 18px 48px rgba(43,28,19,.2);color:#4b3021}
+.ary-calendar-backdrop{position:fixed;inset:0;z-index:260;display:grid;place-items:center;padding:16px;background:rgba(38,25,17,.3);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}.ary-calendar-popover{position:relative;z-index:261;width:min(360px,calc(100vw - 32px));max-height:min(520px,calc(100dvh - 32px));overflow:auto;padding:17px;background:#fffaf3;border:1px solid #d7bea0;box-shadow:0 24px 70px rgba(43,28,19,.28);color:#4b3021}
 .ary-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .ary-calendar-head strong{font:500 17px 'Bodoni Moda',serif}
 .ary-calendar-head button,.ary-calendar-foot button{border:0;background:#f1e5d6;color:#765238;width:34px;height:34px;display:grid;place-items:center}
@@ -3134,3 +3134,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   html{scroll-behavior:auto!important}
   .hero-image,.hero-copy,.booking-command{animation:none!important;transition:none!important}
 }
+
+/* Refined, low-profile scrollbars for long chat and content surfaces. */
+*{scrollbar-width:thin;scrollbar-color:#c4ad94 transparent}*::-webkit-scrollbar{width:5px;height:5px}*::-webkit-scrollbar-track{background:transparent}*::-webkit-scrollbar-thumb{background:rgba(152,121,87,.48);border-radius:20px;border:1px solid transparent;background-clip:padding-box}*::-webkit-scrollbar-thumb:hover{background:rgba(118,82,56,.7)}
