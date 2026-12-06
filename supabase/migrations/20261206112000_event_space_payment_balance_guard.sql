@@ -34,7 +34,7 @@ BEGIN
     IF v_booking_status IN ('cancelled','no_show') THEN
       RAISE EXCEPTION 'Payment cannot be recorded against a cancelled event booking' USING ERRCODE='23514';
     END IF;
-    SELECT COALESCE(sum(amount),0) INTO v_received FROM public.payments
+    SELECT COALESCE(sum(amount - COALESCE(refunded_amount,0)),0) INTO v_received FROM public.payments
       WHERE event_booking_id=NEW.event_booking_id AND currency='NGN'
       AND status IN ('paid','partially_paid') AND (TG_OP<>'UPDATE' OR id IS DISTINCT FROM NEW.id);
   END IF;
