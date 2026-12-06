@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, CalendarDays, Check, MessageCircle, Send, Sparkles, X } from 'lucide-react';
 import { useLanguage, languages } from '../i18n.js';
 import { ariIntent, ariText, ariCount, detectAriLanguage, ariLanguages } from '../ari-assist-i18n.js';
+import BrandedDatePicker from './BrandedDatePicker.jsx';
+import ReservationTicket from './ReservationTicket.jsx';
 
 const endpoint = import.meta.env.VITE_SUPABASE_URL + '/functions/v1/guest-portal';
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
@@ -213,8 +215,8 @@ export default function BookingConcierge({onBook,onEnquire,money}){
     </div>}
     {step==='dates'&&<div className="concierge-form-card">
       <label>{tr("rooms")}<select value={roomCount} onChange={e=>setRoomCount(e.target.value)}>{Array.from({length:10},(_,i)=>i+1).map(n=><option key={n} value={n}>{n} {n===1?'room':'rooms'}</option>)}</select></label>
-      <label>{tr("arrival")}<input type="date" min={today()} value={checkIn} onChange={e=>setCheckIn(e.target.value)}/></label>
-      <label>{tr("departure")}<input type="date" min={checkIn||today()} value={checkOut} onChange={e=>setCheckOut(e.target.value)}/></label>
+      <BrandedDatePicker label={tr("arrival")} min={today()} value={checkIn} onChange={setCheckIn}/>
+      <BrandedDatePicker label={tr("departure")} min={checkIn||today()} value={checkOut} onChange={setCheckOut}/>
       <div className="ari-guest-grid"><label>{guestLabels.adults}<select value={adults} onChange={e=>setAdults(e.target.value)}>{Array.from({length:20},(_,i)=>i+1).map(n=><option key={n} value={n}>{n}</option>)}</select></label><label>{guestLabels.children}<select value={children} onChange={e=>setChildren(e.target.value)}>{Array.from({length:11},(_,i)=>i).map(n=><option key={n} value={n}>{n}</option>)}</select></label></div>
       {Number(children)>0&&<label>{guestLabels.ages}<input type="text" value={childAges} onChange={e=>setChildAges(e.target.value)} placeholder="e.g. 4, 8"/></label>}
       <button disabled={busy} onClick={check}>{busy?tr('checkingNow'):tr('checkAvailability')} <ArrowRight size={15}/></button>
@@ -248,10 +250,10 @@ export default function BookingConcierge({onBook,onEnquire,money}){
       <label>{tr("email")}<input type="email" autoComplete="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder={tr("emailPlaceholder")}/></label>
       <label>Expected arrival time (optional)<input type="time" value={arrivalTime} onChange={e=>setArrivalTime(e.target.value)}/></label>
       <label>Special requests (optional)<textarea rows={3} value={specialRequests} onChange={e=>setSpecialRequests(e.target.value)} placeholder="For example: early check-in request, anniversary setup, room preference…"/></label>
-      <button disabled={submitting} onClick={submitBooking}>{submitting?tr('sending'):tr('sendRequest')} <ArrowRight size={15}/></button>
+      <button disabled={submitting} onClick={submitBooking}>{submitting?<><span className="ary-inline-spinner" aria-hidden="true"/>{tr('sending')}</>:tr('sendRequest')} <ArrowRight size={15}/></button>
       <button type="button" className="concierge-secondary" onClick={()=>setStep('rooms')}>{tr("backRooms")}</button>
     </div>}
-    {step==='sent'&&<div className="concierge-complete"><Check size={20}/><b>Enquiry received.</b>{submittedReference&&<strong className="concierge-reference">Reference: {submittedReference}</strong>}<span>Your request has reached the hotel team. This is not a confirmed reservation and no room is held yet. Aryhills will contact you to confirm availability, final rates and payment arrangements.</span><button onClick={()=>{setStep('welcome');add('What else can I help with?');}}>Ask another question</button></div>}
+    {step==='sent'&&<div className="concierge-complete"><Check size={20}/><b>Enquiry received.</b>{submittedReference&&<ReservationTicket reference={submittedReference} booking={{name:contactName,phone:contactPhone,email:contactEmail,room,checkIn,checkOut,guests,roomCount}}/>}<span>Your request has reached the hotel team. This is not a confirmed reservation and no room is held yet. Aryhills will contact you to confirm availability, final rates and payment arrangements.</span><button onClick={()=>{setStep('welcome');add('What else can I help with?');}}>Ask another question</button></div>}
     {unanswered&&<button className="concierge-handoff" onClick={()=>{onEnquire?.({subject:'Question from Ari Assist',kind:'general',message:'Guest question: '+unanswered});setUnanswered('');setOpen(false);}}>Send question to reservations <ArrowRight size={14}/></button>}
     {error&&<p className="concierge-error" role="alert">{error}</p>}
    </div>
