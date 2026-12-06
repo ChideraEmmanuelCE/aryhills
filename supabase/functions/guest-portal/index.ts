@@ -17,7 +17,7 @@ Deno.serve(async req=>{
   if(!url||!key)return reply({error:"Guest services are temporarily unavailable."},503,origin);
   const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
   const action=String(body.action||"");
-  const limits:Record<string,number>={availability:30,track_booking:8,submit_review:4,ari_context:180,ari_log:60};
+  const limits:Record<string,number>={availability:30,track_booking:8,submit_review:4,ari_context:180,ari_admin_context:120,ari_log:60};
   const limit=limits[action];
   if(!limit)return reply({error:"Unknown guest service action."},400,origin);
   const ip=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||"unknown";
@@ -26,7 +26,7 @@ Deno.serve(async req=>{
   const {data:ipAllowed,error:ipRateError}=await db.rpc("consume_guest_enquiry_rate_limit",{p_ip_hash:ipHash,p_bucket_start:bucketStart,p_limit:limit});
   if(ipRateError){console.error("guest portal rate limit failed",ipRateError.message);return reply({error:"Guest services are temporarily unavailable."},503,origin);}
   if(!ipAllowed)return reply({error:"Too many requests. Please wait before trying again."},429,origin);
-  if(action!=="availability"&&action!=="ari_context"&&action!=="ari_log"){
+  if(action!=="availability"&&action!=="ari_context"&&action!=="ari_admin_context"&&action!=="ari_log"){
    const phoneForLimit=digits(String(body.phone||""));
    if(phoneForLimit.length>=7){
     const phoneHash=await hashIp(phoneForLimit,key+"|phone|"+action);
@@ -37,37 +37,52 @@ Deno.serve(async req=>{
    }
   }
   if(action==="ari_context"){
+   const now=new Date().toISOString();
+   const [roomRows,eventRows]=await Promise.all([
+    db.from("ari_room_operations").select("room_type,base_rate,physical_rooms,available_now").order("room_type"),
+    db.from("events").select("name,venue,start_at,end_at,capacity,status").eq("status","published").gte("end_at",now).order("start_at").limit(8)
+   ]);
+   if(roomRows.error||eventRows.error)throw new Error("Hotel guest information is temporarily unavailable.");
+   const inventory=(roomRows.data||[]);
+   return reply({context:{
+    updated_at:now,
+    inventory_configured:inventory.reduce((sum,r)=>sum+Number(r.physical_rooms||0),0)>0,
+    room_types:inventory.map(r=>({name:r.room_type,rate:Number(r.base_rate),physical_rooms:Number(r.physical_rooms),available_now:Number(r.available_now)})),
+    upcoming_events:(eventRows.data||[]).map(e=>({name:e.name,venue:e.venue,start_at:e.start_at,end_at:e.end_at,capacity:e.capacity}))
+   }},200,origin);
+  }
+  if(action==="ari_admin_context"){
+   const authorization=req.headers.get("authorization")||"";
+   const token=authorization.replace(/^Bearer\s+/i,"").trim();
+   if(!token)return reply({error:"An active staff session is required."},401,origin);
+   const {data:userResult,error:authError}=await db.auth.getUser(token);
+   const user=userResult?.user;
+   if(authError||!user)return reply({error:"Your staff session is invalid or expired."},401,origin);
+   const {data:staff,error:staffError}=await db.from("staff_profiles").select("role,is_active").eq("id",user.id).maybeSingle();
+   if(staffError||!staff?.is_active)return reply({error:"Active hotel staff access is required."},403,origin);
    const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos"}).format(new Date());
    const now=new Date().toISOString();
-   const [roomRows,timerRows,housekeepingRows,maintenanceRows,eventRows]=await Promise.all([
-    db.from("ari_room_operations").select("room_type,base_rate,physical_rooms,available_now,reserved,occupied,cleaning,maintenance,out_of_service").order("room_type"),
+   const [timerRows,housekeepingRows,maintenanceRows,eventRows]=await Promise.all([
     db.from("ari_stay_timers").select("status,check_in,check_out,checkout_due_at,timer_state").limit(1000),
     db.from("housekeeping_tasks").select("status").neq("status","completed").limit(500),
     db.from("maintenance_tickets").select("status").neq("status","completed").limit(500),
-    db.from("events").select("name,venue,start_at,end_at,capacity,status").in("status",["planned","confirmed","published"]).gte("end_at",now).order("start_at").limit(12)
+    db.from("events").select("id,status").gte("end_at",now).limit(500)
    ]);
-   if(roomRows.error||timerRows.error||housekeepingRows.error||maintenanceRows.error||eventRows.error)throw new Error("Hotel operations context is temporarily unavailable.");
+   if(timerRows.error||housekeepingRows.error||maintenanceRows.error||eventRows.error)throw new Error("Hotel operations context is temporarily unavailable.");
    const reservations=timerRows.data||[];
-   const active=reservations.filter(r=>r.status==="checked_in");
    const next24=Date.now()+24*60*60*1000;
-   const snapshot={
-    updated_at:now,
-    inventory_configured:(roomRows.data||[]).reduce((sum,r)=>sum+Number(r.physical_rooms||0),0)>0,
-    room_types:(roomRows.data||[]).map(r=>({name:r.room_type,rate:Number(r.base_rate),physical_rooms:Number(r.physical_rooms),available_now:Number(r.available_now),reserved:Number(r.reserved),occupied:Number(r.occupied),cleaning:Number(r.cleaning),maintenance:Number(r.maintenance),out_of_service:Number(r.out_of_service)})),
-    operations:{
-     active_reservations:reservations.length,
-     arrivals_today:reservations.filter(r=>r.check_in===today&&["pending","confirmed"].includes(r.status)).length,
-     departures_today:reservations.filter(r=>r.check_out===today&&r.status==="checked_in").length,
-     overdue_checkouts:reservations.filter(r=>r.timer_state==="overdue").length,
-     checkouts_due_next_24h:reservations.filter(r=>r.status==="checked_in"&&new Date(r.checkout_due_at).getTime()>Date.now()&&new Date(r.checkout_due_at).getTime()<=next24).length,
-     checkout_time:"12:00 Africa/Lagos",
-     in_house:active.length,
-     housekeeping_open:(housekeepingRows.data||[]).length,
-     maintenance_open:(maintenanceRows.data||[]).length
-    },
-    upcoming_events:(eventRows.data||[]).map(e=>({name:e.name,venue:e.venue,start_at:e.start_at,end_at:e.end_at,capacity:e.capacity,status:e.status}))
-   };
-   return reply({context:snapshot},200,origin);
+   return reply({operations:{
+    arrivals_today:reservations.filter(r=>r.check_in===today&&["pending","confirmed"].includes(r.status)).length,
+    departures_today:reservations.filter(r=>r.check_out===today&&r.status==="checked_in").length,
+    overdue_checkouts:reservations.filter(r=>r.timer_state==="overdue").length,
+    checkouts_due_next_24h:reservations.filter(r=>r.status==="checked_in"&&new Date(r.checkout_due_at).getTime()>Date.now()&&new Date(r.checkout_due_at).getTime()<=next24).length,
+    checkout_time:"12:00 Africa/Lagos",
+    in_house:reservations.filter(r=>r.status==="checked_in").length,
+    active_reservations:reservations.length,
+    housekeeping_open:(housekeepingRows.data||[]).length,
+    maintenance_open:(maintenanceRows.data||[]).length,
+    upcoming_events:(eventRows.data||[]).length
+   },staff_role:staff.role,updated_at:now},200,origin);
   }
   if(action==="ari_log"){
    const allowedEvents=new Set(["chat_question","booking_flow_started","availability_checked","handoff_requested","booking_request_submitted"]);
