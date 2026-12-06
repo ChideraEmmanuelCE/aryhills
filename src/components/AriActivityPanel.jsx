@@ -1,0 +1,49 @@
+import {useCallback,useEffect,useState} from 'react';
+import {Activity,RefreshCw,Sparkles} from 'lucide-react';
+import {getSession,selectRows} from '../lib/supabase.js';
+
+const labels={
+ 'reservation.created':'Reservation created',
+ 'reservation.status_changed':'Reservation status changed',
+ 'reservation.room_changed':'Room assignment changed',
+ 'reservation.payment_status_changed':'Payment status changed',
+ 'room.created':'Room added',
+ 'room.status_changed':'Room status changed',
+ 'housekeeping.created':'Housekeeping task created',
+ 'housekeeping.status_changed':'Housekeeping updated',
+ 'maintenance.created':'Maintenance ticket created',
+ 'maintenance.status_changed':'Maintenance updated',
+ 'payment.recorded':'Payment recorded',
+ 'payment.status_changed':'Payment status changed',
+ 'guest_enquiry.created':'Guest enquiry received',
+ 'event.created':'Event added',
+ 'event.status_changed':'Event updated',
+ 'chat_question':'Guest asked Ari a question',
+ 'booking_flow_started':'Ari booking flow started',
+ 'availability_checked':'Ari checked room availability',
+ 'handoff_requested':'Ari requested staff follow-up',
+ 'booking_request_submitted':'Ari submitted a booking request'
+};
+const when=value=>new Intl.DateTimeFormat('en-NG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Lagos'}).format(new Date(value));
+export default function AriActivityPanel(){
+ const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[updated,setUpdated]=useState(null);
+ const load=useCallback(async()=>{
+  setError('');
+  try{const session=await getSession();if(!session)throw new Error('Your staff session has expired. Sign in again.');const data=await selectRows('ari_activity_logs',{select:'id,event_type,entity_type,entity_id,summary,details,source,created_at',order:'created_at.desc',limit:'150'},session.access_token);setRows(data);setUpdated(new Date());}
+  catch(e){setError(e.message||'Could not load Ari activity.');}
+  finally{setLoading(false);}
+ },[]);
+ useEffect(()=>{load();const timer=window.setInterval(load,30000);return()=>window.clearInterval(timer);},[load]);
+ const meta=row=>{
+  const d=row.details||{};
+  return [d.reference&&'Ref '+d.reference,d.room_number&&'Room '+d.room_number,d.status&&String(d.status).replaceAll('_',' '),d.category&&String(d.category).replaceAll('_',' '),d.outcome&&String(d.outcome).replaceAll('_',' '),d.check_in&&d.check_out&&d.check_in+' → '+d.check_out].filter(Boolean).join(' · ');
+ };
+ return <section className="panel-card full-panel ari-activity-panel">
+  <div className="panel-head"><div><h2><Sparkles size={17}/> Ari activity</h2><p>Live operational changes and privacy-minimised concierge events from the hotel database.</p></div><button className="outline-action" type="button" onClick={load} disabled={loading}><RefreshCw size={14}/>{loading?'Refreshing…':'Refresh feed'}</button></div>
+  <div className="ari-activity-status"><span><i/> Connected to hotel operations</span><small>{updated?'Updated '+when(updated.toISOString()):'Waiting for first sync'} · Auto-refresh every 30 seconds</small></div>
+  {error&&<p className="workorder-error" role="alert">{error}</p>}
+  <div className="ari-activity-list">{rows.map(row=><article className="ari-activity-item" key={row.id}><span className="ari-activity-icon"><Activity size={15}/></span><div className="ari-activity-copy"><b>{labels[row.event_type]||row.event_type.replaceAll('.',' ').replaceAll('_',' ')}</b><p>{row.summary}</p>{meta(row)&&<small>{meta(row)}</small>}</div><time>{when(row.created_at)}</time></article>)}
+  {!loading&&!error&&rows.length===0&&<div className="empty-state">No Ari or hotel activity has been recorded yet. New reservations, room changes, housekeeping updates and Ari conversations will appear here.</div>}</div>
+  <div className="table-footer">The feed does not store guest chat transcripts, phone numbers, payment credentials or private guest notes. <span>{rows.length} recent events</span></div>
+ </section>;
+}
