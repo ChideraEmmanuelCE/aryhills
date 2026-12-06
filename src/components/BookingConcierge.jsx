@@ -99,8 +99,8 @@ export default function BookingConcierge({onBook,onEnquire,money:moneyFormatter}
    setHotelContext(data.context);setContextUpdated(new Date());
   }catch(error){console.warn('Ari live hotel context unavailable:',error.message);}
  };
- const logAri=(event_type,category='other',outcome='handled')=>{
-  postAri('ari_log',{event_type,category,language:chatLanguage,outcome}).catch(()=>{});
+ const logAri=(event_type,category='other',outcome='handled',question='')=>{
+  postAri('ari_log',{event_type,category,language:chatLanguage,outcome,question}).catch(()=>{});
  };
  const switchLanguage=code=>{setLanguageMenuOpen(false);if(code===chatLanguage)return;setLanguageSwitching(true);setChatLanguage(code);setSiteLanguage(code);setMessages([{from:'assistant',text:ariText(code,'welcome')}]);setDraft('');setMode('chat');setError('');window.setTimeout(()=>setLanguageSwitching(false),280);};
  useEffect(()=>{
