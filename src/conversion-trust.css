@@ -36,3 +36,14 @@
  .faq-section{padding-top:70px;padding-bottom:76px}.faq-heading{grid-template-columns:1fr;gap:13px;margin-bottom:24px}.faq-heading h2{font-size:clamp(40px,10vw,54px)}.faq-item summary{font-size:12px;padding:17px 0}.faq-item>p{padding-right:24px}
 }
 @media(max-width:390px){.amenities-strip-inner{grid-template-columns:repeat(2,minmax(0,1fr))}.amenity-item{font-size:9px}}
+
+/* WCAG AA text contrast: keep muted gold for decorative rules, not small text. */
+main:not(.admin-shell) .eyebrow:not(.light),
+main:not(.admin-shell) .booking-response-note,
+main:not(.admin-shell) .booking-command-foot span,
+main:not(.admin-shell) .faq-heading>p,
+main:not(.admin-shell) .faq-item>p,
+main:not(.admin-shell) .booking-trust-strip small,
+main:not(.admin-shell) .amenity-item{color:#604b3b}
+main:not(.admin-shell) .faq-heading h2 em{color:#8e4c35}
+main:not(.admin-shell) .faq-item summary{color:#4b3021}

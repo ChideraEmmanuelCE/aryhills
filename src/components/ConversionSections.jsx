@@ -1,14 +1,13 @@
-import { Waves, Utensils, Wifi, Trees, Building2, Users, ArrowUpRight } from 'lucide-react';
+import { Waves, Utensils, Wifi, Trees, Building2, CalendarDays } from 'lucide-react';
 
 const amenities = [
   { label: 'Swimming pool', Icon: Waves },
   { label: 'Restaurant & bar', Icon: Utensils },
   { label: 'Wi-Fi', Icon: Wifi },
   { label: 'Gardens', Icon: Trees },
-  { label: 'Event spaces', Icon: SparklesIcon },
+  { label: 'Event spaces', Icon: CalendarDays },
   { label: '20-seat boardroom', Icon: Building2 }
 ];
-function SparklesIcon(props){ return <Users {...props}/>; }
 
 export function AmenitiesStrip(){
   return <section className="amenities-strip" aria-label="Hotel amenities">
