@@ -36,7 +36,7 @@ export default function AriActivityPanel(){
  useEffect(()=>{load();const timer=window.setInterval(load,30000);return()=>window.clearInterval(timer);},[load]);
  const meta=row=>{
   const d=row.details||{};
-  return [d.reference&&'Ref '+d.reference,d.room_number&&'Room '+d.room_number,d.status&&String(d.status).replaceAll('_',' '),d.category&&String(d.category).replaceAll('_',' '),d.outcome&&String(d.outcome).replaceAll('_',' '),d.check_in&&d.check_out&&d.check_in+' → '+d.check_out].filter(Boolean).join(' · ');
+  return [d.reference&&'Ref '+d.reference,d.room_number&&'Room '+d.room_number,d.status&&String(d.status).replaceAll('_',' '),d.category&&String(d.category).replaceAll('_',' '),d.outcome&&String(d.outcome).replaceAll('_',' '),d.check_in&&d.check_out&&d.check_in+' → '+d.check_out,d.question&&'Question: '+d.question].filter(Boolean).join(' · ');
  };
  return <section className="panel-card full-panel ari-activity-panel">
   <div className="panel-head"><div><h2><Sparkles size={17}/> Ari activity</h2><p>Live operational changes and privacy-minimised concierge events from the hotel database.</p></div><button className="outline-action" type="button" onClick={load} disabled={loading}><RefreshCw size={14}/>{loading?'Refreshing…':'Refresh feed'}</button></div>
@@ -52,6 +52,6 @@ export default function AriActivityPanel(){
   {error&&<p className="workorder-error" role="alert">{error}</p>}
   <div className="ari-activity-list">{rows.map(row=><article className="ari-activity-item" key={row.id}><span className="ari-activity-icon"><Activity size={15}/></span><div className="ari-activity-copy"><b>{labels[row.event_type]||row.event_type.replaceAll('.',' ').replaceAll('_',' ')}</b><p>{row.summary}</p>{meta(row)&&<small>{meta(row)}</small>}</div><time>{when(row.created_at)}</time></article>)}
   {!loading&&!error&&rows.length===0&&<div className="empty-state">No Ari or hotel activity has been recorded yet. New reservations, room changes, housekeeping updates and Ari conversations will appear here.</div>}</div>
-  <div className="table-footer">The feed does not store guest chat transcripts, phone numbers, payment credentials or private guest notes. <span>{rows.length} recent events</span></div>
+  <div className="table-footer">Guest questions are logged for staff review with obvious email addresses and phone numbers redacted. Full chat transcripts, payment credentials and private guest notes are not stored. <span>{rows.length} recent events</span></div>
  </section>;
 }

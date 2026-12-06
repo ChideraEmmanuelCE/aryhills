@@ -92,7 +92,7 @@ Deno.serve(async req=>{
    if(!allowedEvents.has(eventType))return reply({error:"Unsupported Ari activity event."},400,origin);
    const category=String(body.category||"other");
    const language=String(body.language||"en");
-   const outcome=String(body.outcome||"handled");
+   const outcome=String(body.outcome||"handled");\n   const question=String(body.question||"").replace(/\\s+/g," ").trim().slice(0,500).replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi,"[email redacted]").replace(/\\+?\\d[\\d\\s().-]{7,}\\d/g,"[phone redacted]");
    if(!categories.has(category)||!languages.has(language)||!["handled","handoff","started","completed","unavailable"].includes(outcome))return reply({error:"Invalid Ari activity metadata."},400,origin);
    const summaries:Record<string,string>={
     chat_question:"Ari received a guest question.",
@@ -104,7 +104,7 @@ Deno.serve(async req=>{
    const {error:logError}=await db.from("ari_activity_logs").insert({
     event_type:eventType,entity_type:"ari_assist",entity_id:null,
     summary:summaries[eventType],
-    details:{category,language,outcome},
+    details:{category,language,outcome,...(question?{question}: {})},
     source:"ari_assist"
    });
    if(logError)throw logError;

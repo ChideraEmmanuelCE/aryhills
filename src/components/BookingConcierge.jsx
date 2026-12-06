@@ -121,7 +121,7 @@ export default function BookingConcierge({onBook,onEnquire,money:moneyFormatter}
   const q=raw.trim();if(!q)return;add(q,'guest');setDraft('');setError('');
   const lang=detectAriLanguage(q,chatLanguage==='en'?'en':chatLanguage)||chatLanguage, text=clean(q);
   const category=/direction|locat|from lagos|from germany|from spain|map/.test(text)?'directions':/review|bad experience|complaint|feedback/.test(text)?'reviews':/table|restaurant|food|menu|dining/.test(text)?'dining':/hall|wedding|meeting|conference|event/.test(text)?'events':/book|reserve|reservation|stay/.test(text)?'booking':/available|availability|sold out|fully booked|how many rooms/.test(text)?'availability':/price|rate|cost|how much/.test(text)?'rates':/pay|payment|transfer|pos/.test(text)?'payment':/pool|wifi|facility|amenity|check in|check out|housekeeping/.test(text)?'facilities':/policy|cancel|smoking|children|pet/.test(text)?'policy':'other';
-  logAri('chat_question',category,'handled');
+  logAri('chat_question',category,'handled',q);
 
   if(/^(hi|hello|hey|good morning|good afternoon|good evening|hola|bonjour|hallo|ol[aá])\b/i.test(text)){add('Hey there! Lovely to have you here. What would you like to know about Aryhills?');return;}
   if(/\b(sandbit|sand bit)\b/i.test(text)&&/(better|versus|vs|compare|why|choose)/i.test(text)){add('Haha, bringing the Osun hotel rivalry into my chat? I like the energy. 😄 Aryhills can speak for its own rooms, pool, gardens, restaurant, lounge, event spaces and guest experience. I don’t have verified, current facts about Sandbit’s facilities or rates, so I won’t invent a comparison. The cheeky version? We’d rather let the stay do the talking than win a keyboard war. Want me to show you Aryhills’ rooms?');return;}
