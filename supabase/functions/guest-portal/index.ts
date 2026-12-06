@@ -17,7 +17,7 @@ Deno.serve(async req=>{
   if(!url||!key)return reply({error:"Guest services are temporarily unavailable."},503,origin);
   const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
   const action=String(body.action||"");
-  const limits:Record<string,number>={availability:30,track_booking:8,submit_review:4};
+  const limits:Record<string,number>={availability:30,track_booking:8,submit_review:4,ari_context:60,ari_log:60};
   const limit=limits[action];
   if(!limit)return reply({error:"Unknown guest service action."},400,origin);
   const ip=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||"unknown";
@@ -26,7 +26,7 @@ Deno.serve(async req=>{
   const {data:ipAllowed,error:ipRateError}=await db.rpc("consume_guest_enquiry_rate_limit",{p_ip_hash:ipHash,p_bucket_start:bucketStart,p_limit:limit});
   if(ipRateError){console.error("guest portal rate limit failed",ipRateError.message);return reply({error:"Guest services are temporarily unavailable."},503,origin);}
   if(!ipAllowed)return reply({error:"Too many requests. Please wait before trying again."},429,origin);
-  if(action!=="availability"){
+  if(action!=="availability"&&action!=="ari_context"&&action!=="ari_log"){
    const phoneForLimit=digits(String(body.phone||""));
    if(phoneForLimit.length>=7){
     const phoneHash=await hashIp(phoneForLimit,key+"|phone|"+action);
@@ -35,6 +35,62 @@ Deno.serve(async req=>{
     if(phoneRateError){console.error("guest portal phone rate limit failed",phoneRateError.message);return reply({error:"Guest services are temporarily unavailable."},503,origin);}
     if(!phoneAllowed)return reply({error:"Too many attempts for these booking details. Please wait before trying again."},429,origin);
    }
+  }
+  if(action==="ari_context"){
+   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos"}).format(new Date());
+   const now=new Date().toISOString();
+   const [roomRows,reservationRows,housekeepingRows,maintenanceRows,eventRows]=await Promise.all([
+    db.from("ari_room_operations").select("room_type,base_rate,physical_rooms,available_now,reserved,occupied,cleaning,maintenance,out_of_service").order("room_type"),
+    db.from("reservations").select("status,check_in,check_out").in("status",["pending","confirmed","checked_in"]).limit(1000),
+    db.from("housekeeping_tasks").select("status").neq("status","completed").limit(500),
+    db.from("maintenance_tickets").select("status").neq("status","completed").limit(500),
+    db.from("events").select("name,venue,start_at,end_at,capacity,status").in("status",["planned","confirmed","published"]).gte("end_at",now).order("start_at").limit(12)
+   ]);
+   if(roomRows.error||reservationRows.error||housekeepingRows.error||maintenanceRows.error||eventRows.error)throw new Error("Hotel operations context is temporarily unavailable.");
+   const reservations=reservationRows.data||[];
+   const active=reservations.filter(r=>r.check_in<=today&&r.check_out>today);
+   const snapshot={
+    updated_at:now,
+    inventory_configured:(roomRows.data||[]).reduce((sum,r)=>sum+Number(r.physical_rooms||0),0)>0,
+    room_types:(roomRows.data||[]).map(r=>({name:r.room_type,rate:Number(r.base_rate),physical_rooms:Number(r.physical_rooms),available_now:Number(r.available_now),reserved:Number(r.reserved),occupied:Number(r.occupied),cleaning:Number(r.cleaning),maintenance:Number(r.maintenance),out_of_service:Number(r.out_of_service)})),
+    operations:{
+     active_reservations:reservations.length,
+     arrivals_today:reservations.filter(r=>r.check_in===today).length,
+     departures_today:reservations.filter(r=>r.check_out===today).length,
+     overdue_departures:reservations.filter(r=>r.check_out<today&&r.status==="checked_in").length,
+     in_house:active.length,
+     housekeeping_open:(housekeepingRows.data||[]).length,
+     maintenance_open:(maintenanceRows.data||[]).length
+    },
+    upcoming_events:(eventRows.data||[]).map(e=>({name:e.name,venue:e.venue,start_at:e.start_at,end_at:e.end_at,capacity:e.capacity,status:e.status}))
+   };
+   return reply({context:snapshot},200,origin);
+  }
+  if(action==="ari_log"){
+   const allowedEvents=new Set(["chat_question","booking_flow_started","availability_checked","handoff_requested","booking_request_submitted"]);
+   const categories=new Set(["booking","availability","rates","facilities","dining","policy","events","payment","tracking","other"]);
+   const languages=new Set(["en","es","fr","ar","pt","de","yo","ha","ig"]);
+   const eventType=String(body.event_type||"");
+   if(!allowedEvents.has(eventType))return reply({error:"Unsupported Ari activity event."},400,origin);
+   const category=String(body.category||"other");
+   const language=String(body.language||"en");
+   const outcome=String(body.outcome||"handled");
+   if(!categories.has(category)||!languages.has(language)||!["handled","handoff","started","completed","unavailable"].includes(outcome))return reply({error:"Invalid Ari activity metadata."},400,origin);
+   const summaries:Record<string,string>={
+    chat_question:"Ari received a guest question.",
+    booking_flow_started:"A guest started a reservation flow with Ari.",
+    availability_checked:"Ari checked live room inventory.",
+    handoff_requested:"Ari routed a question to the hotel team.",
+    booking_request_submitted:"Ari submitted a reservation request."
+   };
+   const {error:logError}=await db.from("ari_activity_logs").insert({
+    event_type:eventType,entity_type:"ari_assist",entity_id:null,
+    summary:summaries[eventType],
+    details:{category,language,outcome},
+    source:"ari_assist"
+   });
+   if(logError)throw logError;
+   return reply({ok:true},201,origin);
   }
   if(action==="availability"){
    const start=String(body.check_in||""),end=String(body.check_out||""),today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos"}).format(new Date());
