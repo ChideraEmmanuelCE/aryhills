@@ -17,7 +17,7 @@ Deno.serve(async req=>{
   if(!url||!key)return reply({error:"Guest services are temporarily unavailable."},503,origin);
   const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
   const action=String(body.action||"");
-  const limits:Record<string,number>={availability:30,track_booking:8,submit_review:4,ari_context:60,ari_log:60};
+  const limits:Record<string,number>={availability:30,track_booking:8,submit_review:4,ari_context:180,ari_log:60};
   const limit=limits[action];
   if(!limit)return reply({error:"Unknown guest service action."},400,origin);
   const ip=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||"unknown";
