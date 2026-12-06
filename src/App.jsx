@@ -135,6 +135,35 @@ function HotelSite() {
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = previousOverflow; };
   }, [showLocaleSetup]);
+  useEffect(() => {
+    if (!showLocaleSetup) return;
+    const dialog = document.querySelector('.locale-setup-panel');
+    const previousFocus = document.activeElement;
+    const focusable = () => Array.from(dialog?.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])') || []);
+    dialog?.querySelector('.locale-panel-close')?.focus();
+    const onKeyDown = event => {
+      if (event.key === 'Escape') {
+        setShowLocaleSetup(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, [showLocaleSetup]);
   const currency = selectedCountry.currency;
   const money = amount => formatPrice(amount, currency, selectedCountry.locale, currencyRates);
   const saveCountry = value => { setCountryCode(value); try { localStorage.setItem('aryhills-country', value); } catch {} };
