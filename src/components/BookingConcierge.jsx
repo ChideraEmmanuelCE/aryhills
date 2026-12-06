@@ -98,7 +98,7 @@ export default function BookingConcierge({onBook,onEnquire,money:moneyFormatter}
  useEffect(()=>{
   if(!open)return;
   refreshHotelContext();
-  const timer=window.setInterval(refreshHotelContext,60000);
+  const timer=window.setInterval(refreshHotelContext,30000);
   return()=>window.clearInterval(timer);
  },[open]);
 
