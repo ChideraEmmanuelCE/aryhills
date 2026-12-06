@@ -26,10 +26,10 @@ const labels={
 };
 const when=value=>new Intl.DateTimeFormat('en-NG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Lagos'}).format(new Date(value));
 export default function AriActivityPanel(){
- const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[updated,setUpdated]=useState(null);
+ const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[updated,setUpdated]=useState(null),[operations,setOperations]=useState(null);
  const load=useCallback(async()=>{
   setError('');
-  try{const session=await getSession();if(!session)throw new Error('Your staff session has expired. Sign in again.');const data=await selectRows('ari_activity_logs',{select:'id,event_type,entity_type,entity_id,summary,details,source,created_at',order:'created_at.desc',limit:'150'},session.access_token);setRows(data);setUpdated(new Date());}
+  try{const session=await getSession();if(!session)throw new Error('Your staff session has expired. Sign in again.');const [data,contextResponse]=await Promise.all([selectRows('ari_activity_logs',{select:'id,event_type,entity_type,entity_id,summary,details,source,created_at',order:'created_at.desc',limit:'150'},session.access_token),fetch(import.meta.env.VITE_SUPABASE_URL+'/functions/v1/guest-portal',{method:'POST',headers:{'Content-Type':'application/json',apikey:import.meta.env.VITE_SUPABASE_ANON_KEY},body:JSON.stringify({action:'ari_context'})})]);setRows(data);if(contextResponse.ok){const payload=await contextResponse.json();setOperations(payload.context?.operations||null);}setUpdated(new Date());}
   catch(e){setError(e.message||'Could not load Ari activity.');}
   finally{setLoading(false);}
  },[]);
@@ -41,6 +41,14 @@ export default function AriActivityPanel(){
  return <section className="panel-card full-panel ari-activity-panel">
   <div className="panel-head"><div><h2><Sparkles size={17}/> Ari activity</h2><p>Live operational changes and privacy-minimised concierge events from the hotel database.</p></div><button className="outline-action" type="button" onClick={load} disabled={loading}><RefreshCw size={14}/>{loading?'Refreshing…':'Refresh feed'}</button></div>
   <div className="ari-activity-status"><span><i/> Connected to hotel operations</span><small>{updated?'Updated '+when(updated.toISOString()):'Waiting for first sync'} · Auto-refresh every 30 seconds</small></div>
+  {operations&&<div className="ari-ops-grid">
+   <div><b>{operations.arrivals_today}</b><small>Arrivals today</small></div>
+   <div><b>{operations.departures_today}</b><small>Departures today</small></div>
+   <div><b>{operations.checkouts_due_next_24h}</b><small>Checkouts due in 24h</small></div>
+   <div className={operations.overdue_checkouts?'is-alert':''}><b>{operations.overdue_checkouts}</b><small>Overdue checkouts</small></div>
+   <div><b>{operations.housekeeping_open}</b><small>Open housekeeping</small></div>
+   <div><b>{operations.maintenance_open}</b><small>Open maintenance</small></div>
+  </div>}
   {error&&<p className="workorder-error" role="alert">{error}</p>}
   <div className="ari-activity-list">{rows.map(row=><article className="ari-activity-item" key={row.id}><span className="ari-activity-icon"><Activity size={15}/></span><div className="ari-activity-copy"><b>{labels[row.event_type]||row.event_type.replaceAll('.',' ').replaceAll('_',' ')}</b><p>{row.summary}</p>{meta(row)&&<small>{meta(row)}</small>}</div><time>{when(row.created_at)}</time></article>)}
   {!loading&&!error&&rows.length===0&&<div className="empty-state">No Ari or hotel activity has been recorded yet. New reservations, room changes, housekeeping updates and Ari conversations will appear here.</div>}</div>
