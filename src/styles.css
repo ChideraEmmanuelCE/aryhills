@@ -2965,3 +2965,61 @@ html { scroll-behavior: smooth; }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Aryhills booking controls: custom calendar, refined modal surfaces and restrained progress feedback. */
+.ary-date-field{position:relative;display:grid;gap:8px;min-width:0;width:100%}
+.ary-date-label{font-size:8px;letter-spacing:.17em;color:#897765;text-transform:uppercase}
+.ary-date-trigger{width:100%;min-width:0;min-height:48px;display:flex;align-items:center;gap:11px;padding:0 13px;border:1px solid rgba(118,82,56,.25);background:#fffaf3;color:#4b3021;text-align:left;font-size:13px;box-sizing:border-box}
+.ary-date-trigger>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ary-date-trigger>svg:first-child{color:#a77b53;flex:0 0 auto}
+.ary-calendar-popover{position:absolute;z-index:80;top:calc(100% + 9px);left:0;width:min(320px,calc(100vw - 48px));padding:15px;background:#fffaf3;border:1px solid #d7bea0;box-shadow:0 18px 48px rgba(43,28,19,.2);color:#4b3021}
+.ary-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ary-calendar-head strong{font:500 17px 'Bodoni Moda',serif}
+.ary-calendar-head button,.ary-calendar-foot button{border:0;background:#f1e5d6;color:#765238;width:34px;height:34px;display:grid;place-items:center}
+.ary-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.ary-calendar-grid button,.ary-calendar-grid>span{min-width:0;min-height:35px;display:grid;place-items:center;font-size:11px}
+.ary-calendar-grid button{border:0;background:transparent;color:#4b3021}
+.ary-calendar-grid button:hover,.ary-calendar-grid button.is-selected{background:#765238;color:#fffaf3}
+.ary-calendar-grid button:disabled{opacity:.25;cursor:not-allowed}
+.ary-calendar-weekdays{margin-bottom:5px}
+.ary-calendar-weekdays span{font-size:9px;color:#987957;letter-spacing:.04em}
+.ary-calendar-foot{display:flex;justify-content:flex-end;margin-top:12px}
+.ary-calendar-foot button{width:auto;padding:0 14px;font-size:11px}
+.ary-reservation-ticket{width:100%;max-width:620px;margin:22px auto;padding:22px;background:#fffaf3;border:1px solid #d7bea0;box-shadow:0 14px 38px rgba(75,48,33,.08);text-align:left;color:#4b3021}
+.ary-ticket-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #e4d4c0;color:#765238}
+.ary-ticket-top>span{font:600 19px 'Manrope',sans-serif;letter-spacing:.17em}
+.ary-ticket-top small{display:block;font-size:8px;letter-spacing:.2em;margin-top:4px;color:#987957}
+.ary-ticket-kicker{display:block;margin-top:20px;color:#987957;font-size:9px;letter-spacing:.18em}
+.ary-ticket-reference{display:block;margin:8px 0 10px;font:500 clamp(20px,4vw,28px) 'Bodoni Moda',serif;overflow-wrap:anywhere}
+.ary-ticket-status{display:inline-flex;padding:7px 10px;background:#f1e5d6;color:#765238;font-size:10px}
+.ary-ticket-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;margin:22px 0}
+.ary-ticket-grid>div{min-width:0;display:grid;gap:5px}
+.ary-ticket-grid small{font-size:8px;letter-spacing:.14em;color:#987957}
+.ary-ticket-grid b{font-size:12px;line-height:1.5;overflow-wrap:anywhere;font-weight:600}
+.ary-reservation-ticket>p{margin:0;padding:13px;background:#f6f0e7;color:#765238;font-size:10px;line-height:1.7}
+.ary-ticket-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.ary-ticket-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 14px;border:1px solid #765238;background:#765238;color:#fffaf3;font-size:11px}
+.ary-ticket-actions button+button{background:transparent;color:#765238}
+.ary-inline-spinner{display:inline-block;width:13px;height:13px;margin-right:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:ary-spin .75s linear infinite}
+@keyframes ary-spin{to{transform:rotate(360deg)}}
+.booking-submit:disabled,.enquiry-submit:disabled,.concierge-form-card button:disabled{opacity:.68;cursor:wait;transform:none}
+.concierge-complete{min-width:0}
+.concierge-complete .ary-reservation-ticket{margin:14px 0}
+.enquiry-success .ary-reservation-ticket{margin:20px 0}
+.enquiry-dialog,.room-detail-dialog,.locale-setup-panel{background:#fffaf3;border-color:#d7bea0}
+.enquiry-backdrop,.room-detail-backdrop{overscroll-behavior:contain}
+:root{scrollbar-color:#a77b53 #e9ddcd;scrollbar-width:thin}
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-track{background:#e9ddcd}
+*::-webkit-scrollbar-thumb{background:#a77b53;border:2px solid #e9ddcd;border-radius:20px}
+*::-webkit-scrollbar-thumb:hover{background:#765238}
+@media(max-width:640px){
+ .ary-calendar-popover{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 32px));box-shadow:0 0 0 100vmax rgba(43,28,19,.38),0 22px 65px rgba(43,28,19,.25)}
+ .ary-calendar-grid button,.ary-calendar-grid>span{min-height:40px}
+ .ary-reservation-ticket{padding:17px;margin:16px 0}
+ .ary-ticket-grid{gap:14px 10px}
+ .ary-ticket-grid b{font-size:11px}
+ .ary-ticket-actions button{flex:1}
+}
+@media(prefers-reduced-motion:reduce){.ary-inline-spinner{animation:none;border-right-color:currentColor}}
