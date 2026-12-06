@@ -2843,3 +2843,125 @@ input::placeholder, textarea::placeholder {
   .locale-setup-panel { width: 100%; }
   .locale-compact-list { height: 132px; }
 }
+
+
+/* Screenshot-led mobile polish: warm footer surfaces, contained date inputs, light scrolling. */
+footer .footer-preferences {
+  background: #d7bea0 !important;
+  color: #4b3021 !important;
+  border: 1px solid rgba(75,48,33,.2) !important;
+  box-shadow: 0 14px 34px rgba(35,22,14,.12);
+}
+footer .footer-preferences,
+footer .footer-preferences * {
+  color: #4b3021;
+}
+footer .footer-preferences-heading > span,
+footer .footer-currency > span {
+  color: #765238 !important;
+}
+footer .footer-preferences-heading small,
+footer .footer-select-label,
+footer .footer-language {
+  color: #62432d !important;
+}
+footer .footer-preference-trigger,
+footer .footer-preferences select,
+footer .footer-preferences .language-switcher select {
+  background: #f1e5d6 !important;
+  color: #4b3021 !important;
+  border: 1px solid rgba(75,48,33,.25) !important;
+}
+footer .footer-preferences select option {
+  background: #f1e5d6;
+  color: #4b3021;
+}
+footer .footer-currency {
+  border-color: rgba(75,48,33,.22) !important;
+}
+footer .footer-currency strong { color: #4b3021 !important; }
+footer .footer-mark,
+footer .footer-mark > span:last-child,
+footer .footer-mark small,
+footer .footer-mark .wordmark-symbol {
+  color: #f6eee3 !important;
+}
+footer .footer-mark .wordmark-symbol {
+  border-color: #c5a06b !important;
+  background: transparent !important;
+}
+footer .footer-contact a,
+footer .footer-bottom a { color: #f6eee3 !important; }
+
+.guest-hub-panel,
+.guest-hub-panel > div:first-child,
+.guest-hub-form,
+.guest-hub-form label {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+.guest-hub-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100%;
+  gap: 16px;
+}
+.guest-hub-form label {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+.guest-hub-form input[type="date"] {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box !important;
+  padding-inline: 12px;
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.guest-hub-form input[type="date"]::-webkit-date-and-time-value {
+  min-width: 0;
+  text-align: left;
+}
+.guest-hub-form input[type="date"]::-webkit-calendar-picker-indicator {
+  flex: 0 0 auto;
+  margin-inline-start: 6px;
+}
+.guest-hub-form > button {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+@media (max-width: 640px) {
+  .guest-hub-form { grid-template-columns: minmax(0, 1fr) !important; }
+  .guest-hub-form input[type="date"] { min-height: 52px; }
+}
+
+/* Keep page scrolling browser-native on touch devices; avoid scroll-linked work. */
+html { scroll-behavior: smooth; }
+@media (pointer: coarse), (max-width: 640px) {
+  html { scroll-behavior: auto; }
+  body { -webkit-overflow-scrolling: touch; }
+  .hero-image { animation: none !important; transform: none !important; }
+  .hero-scene { display: none !important; }
+  .room-card:hover .room-image img,
+  .ary-explore-card:hover img { transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
