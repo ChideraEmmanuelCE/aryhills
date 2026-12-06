@@ -39,25 +39,28 @@ Deno.serve(async req=>{
   if(action==="ari_context"){
    const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos"}).format(new Date());
    const now=new Date().toISOString();
-   const [roomRows,reservationRows,housekeepingRows,maintenanceRows,eventRows]=await Promise.all([
+   const [roomRows,timerRows,housekeepingRows,maintenanceRows,eventRows]=await Promise.all([
     db.from("ari_room_operations").select("room_type,base_rate,physical_rooms,available_now,reserved,occupied,cleaning,maintenance,out_of_service").order("room_type"),
-    db.from("reservations").select("status,check_in,check_out").in("status",["pending","confirmed","checked_in"]).limit(1000),
+    db.from("ari_stay_timers").select("status,check_in,check_out,checkout_due_at,timer_state").limit(1000),
     db.from("housekeeping_tasks").select("status").neq("status","completed").limit(500),
     db.from("maintenance_tickets").select("status").neq("status","completed").limit(500),
     db.from("events").select("name,venue,start_at,end_at,capacity,status").in("status",["planned","confirmed","published"]).gte("end_at",now).order("start_at").limit(12)
    ]);
-   if(roomRows.error||reservationRows.error||housekeepingRows.error||maintenanceRows.error||eventRows.error)throw new Error("Hotel operations context is temporarily unavailable.");
-   const reservations=reservationRows.data||[];
-   const active=reservations.filter(r=>r.check_in<=today&&r.check_out>today);
+   if(roomRows.error||timerRows.error||housekeepingRows.error||maintenanceRows.error||eventRows.error)throw new Error("Hotel operations context is temporarily unavailable.");
+   const reservations=timerRows.data||[];
+   const active=reservations.filter(r=>r.status==="checked_in");
+   const next24=Date.now()+24*60*60*1000;
    const snapshot={
     updated_at:now,
     inventory_configured:(roomRows.data||[]).reduce((sum,r)=>sum+Number(r.physical_rooms||0),0)>0,
     room_types:(roomRows.data||[]).map(r=>({name:r.room_type,rate:Number(r.base_rate),physical_rooms:Number(r.physical_rooms),available_now:Number(r.available_now),reserved:Number(r.reserved),occupied:Number(r.occupied),cleaning:Number(r.cleaning),maintenance:Number(r.maintenance),out_of_service:Number(r.out_of_service)})),
     operations:{
      active_reservations:reservations.length,
-     arrivals_today:reservations.filter(r=>r.check_in===today).length,
-     departures_today:reservations.filter(r=>r.check_out===today).length,
-     overdue_departures:reservations.filter(r=>r.check_out<today&&r.status==="checked_in").length,
+     arrivals_today:reservations.filter(r=>r.check_in===today&&["pending","confirmed"].includes(r.status)).length,
+     departures_today:reservations.filter(r=>r.check_out===today&&r.status==="checked_in").length,
+     overdue_checkouts:reservations.filter(r=>r.timer_state==="overdue").length,
+     checkouts_due_next_24h:reservations.filter(r=>r.status==="checked_in"&&new Date(r.checkout_due_at).getTime()>Date.now()&&new Date(r.checkout_due_at).getTime()<=next24).length,
+     checkout_time:"12:00 Africa/Lagos",
      in_house:active.length,
      housekeeping_open:(housekeepingRows.data||[]).length,
      maintenance_open:(maintenanceRows.data||[]).length
