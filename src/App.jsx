@@ -7,6 +7,7 @@ const GuestExperienceHub = lazy(() => import('./components/GuestExperienceHub.js
 const BookingConcierge = lazy(() => import('./components/BookingConcierge.jsx'));
 import BrandedDatePicker from './components/BrandedDatePicker.jsx';
 import ReservationTicket from './components/ReservationTicket.jsx';
+import { AmenitiesStrip, BookingTrustStrip, FAQSection } from './components/ConversionSections.jsx';
 import { useLanguage, languages } from './i18n.js';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Menu, X, Waves, Trees, Utensils, Sparkles, MapPin, Clock3, Users, BedDouble } from 'lucide-react';
 
@@ -396,6 +397,9 @@ function HotelSite() {
       </div>
     </section>
 
+    <AmenitiesStrip />
+    <BookingTrustStrip />
+
     <motion.section className="booking-shell booking-command" id="booking" initial={{ opacity: 0, y: 34 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.16 }} transition={{ duration: 0.9, ease: [.19, 1, .22, 1] }}>
       <div className="booking-command-intro"><span className="eyebrow"><span/> THE RESERVATION DESK</span><h2>Make room for<br/><em>something good.</em></h2><p>Tell us when you’re coming. We’ll help you find the right space and make the next step clear.</p><span className="booking-trust"><Check size={14}/> Direct reservations · Hotel-confirmed rates</span></div>
       <div className="booking-command-form">
@@ -403,9 +407,9 @@ function HotelSite() {
           <BrandedDatePicker label="ARRIVAL" min={localDate()} value={checkIn} onChange={value=>{setCheckIn(value);if(checkOut&&value&&checkOut<=value)setCheckOut('');}}/>
           <BrandedDatePicker label="DEPARTURE" min={checkIn || localDate()} value={checkOut} onChange={setCheckOut}/>
           <label><span>TRAVELLERS</span><div><Users size={16}/><select value={guests} onChange={e => setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select><ChevronDown size={14}/></div></label>
-          <button className="booking-submit" onClick={() => scrollTo('#guest-services')}>Explore availability <ArrowUpRight size={16}/></button>
+          <div className="booking-actions"><button className="booking-submit" onClick={() => scrollTo('#guest-services')}>Explore availability <ArrowUpRight size={16}/></button><a className="booking-track-link" href="#track-request">Track your request <ArrowUpRight size={14}/></a></div>
         </div>
-        <div className="booking-command-foot"><span>01 / CHOOSE YOUR DATES</span><span>02 / SELECT A ROOM</span><span>03 / CONFIRM WITH OUR TEAM</span></div>
+        <p className="booking-response-note">Response time varies by enquiry. Our team will review your request and contact you directly with availability and next steps. A request is not a confirmed reservation.</p><div className="booking-command-foot" aria-label="Reservation steps"><span><b>01</b> REQUEST</span><span><b>02</b> HOTEL CONFIRMATION</span><span><b>03</b> PAY AT THE HOTEL</span></div>
       </div>
     </motion.section>
 
@@ -497,6 +501,8 @@ function HotelSite() {
         </> : <div className="enquiry-success" role="status" aria-live="polite"><div className="enquiry-success-mark" aria-hidden="true"><Check/></div><div className="eyebrow"><span/> {enquiryType === 'room' ? 'RESERVATION REQUEST RECEIVED' : 'ENQUIRY RECEIVED'}</div><h2 id="enquiry-title">{enquiryType === 'room' ? 'Your stay request is with our team.' : 'Thank you. We’ll be in touch.'}</h2><p>{enquiryResult.message}</p>{enquiryType === 'room' ? <ReservationTicket reference={enquiryResult.reference} booking={{name:contactName,phone:contactPhone,email:contactEmail,room:enquiryRoom||'Any available room',checkIn,checkOut,guests,rooms:roomCount}}/> : <div className="enquiry-reference">REQUEST REFERENCE <strong>{enquiryResult.reference}</strong></div>}<button className="enquiry-submit" onClick={()=>setEnquiryOpen(false)}>Close</button></div>}
       </section>
     </div>}
+    <FAQSection />
+
     <footer><div className="footer-main"><a className="wordmark footer-mark" href="#"><span className="wordmark-symbol">A</span><span>ARYHILLS<small>HOTEL & TOWERS</small></span></a><p>A quieter kind of hotel.<br/>Perched above it all in Ilesa.</p><div className="footer-contact"><span>FIND US</span><p>Kajola Street, Ilesa,<br/>Osun State, Nigeria</p><a href="tel:+2348050303270">+234 805 030 3270 <ArrowUpRight size={13}/></a></div><div className="footer-links"><span>EXPLORE</span>{nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}</div><div className="footer-preferences"><div className="footer-preferences-heading"><span>YOUR PREFERENCES</span><small>Make Aryhills feel like home</small></div><div className="footer-select-label"><span>Country</span><button type="button" className="footer-preference-trigger" onClick={()=>setShowLocaleSetup(true)} aria-label="Change country"><span>{countryName(selectedCountry)}</span><ChevronDown size={14}/></button></div><div className="footer-language"><span>Language</span><button type="button" className="footer-preference-trigger" onClick={()=>setShowLocaleSetup(true)} aria-label="Change language"><span>{currentLanguage.native}</span><ChevronDown size={14}/></button></div><div className="footer-currency"><span>DISPLAY CURRENCY</span><strong>{selectedCountry.currency}</strong></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Aryhills Hotel & Towers</span><span>MADE FOR THE ART OF ARRIVING.</span><a href="https://aryhills.com/policies">Hotel policies <ArrowUpRight size={12}/></a></div></footer>
   </main>;
 }

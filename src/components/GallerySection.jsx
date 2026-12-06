@@ -5,409 +5,409 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 const photos = [
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-bar-01-card.jpg",
-    "alt": "Bar at Aryhills Hotel and Tower, view 1",
+    "alt": "Restaurant and bar interior at Aryhills Hotel & Towers — Bar, image 1 in the Restaurant & bar collection.",
     "category": "Restaurant & bar",
     "title": "Bar · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-bar-02-card.jpg",
-    "alt": "Bar at Aryhills Hotel and Tower, view 2",
+    "alt": "Restaurant and bar interior at Aryhills Hotel & Towers — Bar, image 2 in the Restaurant & bar collection.",
     "category": "Restaurant & bar",
     "title": "Bar · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-bar-03-card.jpg",
-    "alt": "Bar at Aryhills Hotel and Tower, view 3",
+    "alt": "Restaurant and bar interior at Aryhills Hotel & Towers — Bar, image 3 in the Restaurant & bar collection.",
     "category": "Restaurant & bar",
     "title": "Bar · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-board-room-01-card.jpg",
-    "alt": "Board Room at Aryhills Hotel and Tower, view 1",
+    "alt": "Boardroom meeting space at Aryhills Hotel & Towers — Board Room, image 1 in the Board room collection.",
     "category": "Board room",
     "title": "Board Room · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-board-room-02-card.jpg",
-    "alt": "Board Room at Aryhills Hotel and Tower, view 2",
+    "alt": "Boardroom meeting space at Aryhills Hotel & Towers — Board Room, image 2 in the Board room collection.",
     "category": "Board room",
     "title": "Board Room · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-board-room-03-card.jpg",
-    "alt": "Board Room at Aryhills Hotel and Tower, view 3",
+    "alt": "Boardroom meeting space at Aryhills Hotel & Towers — Board Room, image 3 in the Board room collection.",
     "category": "Board room",
     "title": "Board Room · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-board-room-04-card.jpg",
-    "alt": "Board Room at Aryhills Hotel and Tower, view 4",
+    "alt": "Boardroom meeting space at Aryhills Hotel & Towers — Board Room, image 4 in the Board room collection.",
     "category": "Board room",
     "title": "Board Room · view 4"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-deluxe-room-01-card.jpg",
-    "alt": "Deluxe Room at Aryhills Hotel and Tower, view 1",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Deluxe Room, image 1 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Deluxe Room · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-deluxe-room-02-card.jpg",
-    "alt": "Deluxe Room at Aryhills Hotel and Tower, view 2",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Deluxe Room, image 2 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Deluxe Room · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-deluxe-room-03-card.jpg",
-    "alt": "Deluxe Room at Aryhills Hotel and Tower, view 3",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Deluxe Room, image 3 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Deluxe Room · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-deluxe-room-04-card.jpg",
-    "alt": "Deluxe Room at Aryhills Hotel and Tower, view 4",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Deluxe Room, image 4 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Deluxe Room · view 4"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-deluxe-room-05-card.jpg",
-    "alt": "Deluxe Room at Aryhills Hotel and Tower, view 5",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Deluxe Room, image 5 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Deluxe Room · view 5"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-deluxe-suite-01-card.jpg",
-    "alt": "Deluxe Suite at Aryhills Hotel and Tower, view 1",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Deluxe Suite, image 6 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Deluxe Suite · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-deluxe-suite-02-card.jpg",
-    "alt": "Deluxe Suite at Aryhills Hotel and Tower, view 2",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Deluxe Suite, image 7 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Deluxe Suite · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-deluxe-suite-03-card.jpg",
-    "alt": "Deluxe Suite at Aryhills Hotel and Tower, view 3",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Deluxe Suite, image 8 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Deluxe Suite · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-deluxe-suite-04-card.jpg",
-    "alt": "Deluxe Suite at Aryhills Hotel and Tower, view 4",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Deluxe Suite, image 9 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Deluxe Suite · view 4"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-deluxe-suite-05-card.jpg",
-    "alt": "Deluxe Suite at Aryhills Hotel and Tower, view 5",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Deluxe Suite, image 10 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Deluxe Suite · view 5"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-executive-room-01-card.jpg",
-    "alt": "Executive Room at Aryhills Hotel and Tower, view 1",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Executive Room, image 11 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Executive Room · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-executive-room-02-card.jpg",
-    "alt": "Executive Room at Aryhills Hotel and Tower, view 2",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Executive Room, image 12 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Executive Room · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-executive-room-03-card.jpg",
-    "alt": "Executive Room at Aryhills Hotel and Tower, view 3",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Executive Room, image 13 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Executive Room · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-executive-room-04-card.jpg",
-    "alt": "Executive Room at Aryhills Hotel and Tower, view 4",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Executive Room, image 14 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Executive Room · view 4"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-garden-01-card.jpg",
-    "alt": "Garden at Aryhills Hotel and Tower, view 1",
+    "alt": "Swimming pool and landscaped garden at Aryhills Hotel & Towers — Garden, image 1 in the Pool & garden collection.",
     "category": "Pool & garden",
     "title": "Garden · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-garden-02-card.jpg",
-    "alt": "Garden at Aryhills Hotel and Tower, view 2",
+    "alt": "Swimming pool and landscaped garden at Aryhills Hotel & Towers — Garden, image 2 in the Pool & garden collection.",
     "category": "Pool & garden",
     "title": "Garden · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-ambassadorial-suite-01-card.jpg",
-    "alt": "Luxury Ambassadorial Suite at Aryhills Hotel and Tower, view 1",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Ambassadorial Suite, image 15 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Ambassadorial Suite · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-ambassadorial-suite-02-card.jpg",
-    "alt": "Luxury Ambassadorial Suite at Aryhills Hotel and Tower, view 2",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Ambassadorial Suite, image 16 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Ambassadorial Suite · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-ambassadorial-suite-03-card.jpg",
-    "alt": "Luxury Ambassadorial Suite at Aryhills Hotel and Tower, view 3",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Ambassadorial Suite, image 17 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Ambassadorial Suite · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-ambassadorial-suite-04-card.jpg",
-    "alt": "Luxury Ambassadorial Suite at Aryhills Hotel and Tower, view 4",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Ambassadorial Suite, image 18 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Ambassadorial Suite · view 4"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-ambassadorial-suite-05-card.jpg",
-    "alt": "Luxury Ambassadorial Suite at Aryhills Hotel and Tower, view 5",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Ambassadorial Suite, image 19 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Ambassadorial Suite · view 5"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-apartment-01-card.jpg",
-    "alt": "Luxury Apartment at Aryhills Hotel and Tower, view 1",
+    "alt": "Tower apartment interior at Aryhills Hotel & Towers — Luxury Apartment, image 1 in the Tower apartments collection.",
     "category": "Tower apartments",
     "title": "Luxury Apartment · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-apartment-02-card.jpg",
-    "alt": "Luxury Apartment at Aryhills Hotel and Tower, view 2",
+    "alt": "Tower apartment interior at Aryhills Hotel & Towers — Luxury Apartment, image 2 in the Tower apartments collection.",
     "category": "Tower apartments",
     "title": "Luxury Apartment · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-apartment-03-card.jpg",
-    "alt": "Luxury Apartment at Aryhills Hotel and Tower, view 3",
+    "alt": "Tower apartment interior at Aryhills Hotel & Towers — Luxury Apartment, image 3 in the Tower apartments collection.",
     "category": "Tower apartments",
     "title": "Luxury Apartment · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-apartment-04-card.jpg",
-    "alt": "Luxury Apartment at Aryhills Hotel and Tower, view 4",
+    "alt": "Tower apartment interior at Aryhills Hotel & Towers — Luxury Apartment, image 4 in the Tower apartments collection.",
     "category": "Tower apartments",
     "title": "Luxury Apartment · view 4"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-apartment-05-card.jpg",
-    "alt": "Luxury Apartment at Aryhills Hotel and Tower, view 5",
+    "alt": "Tower apartment interior at Aryhills Hotel & Towers — Luxury Apartment, image 5 in the Tower apartments collection.",
     "category": "Tower apartments",
     "title": "Luxury Apartment · view 5"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-executive-room-01-card.jpg",
-    "alt": "Luxury Executive Room at Aryhills Hotel and Tower, view 1",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Executive Room, image 20 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Executive Room · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-executive-room-02-card.jpg",
-    "alt": "Luxury Executive Room at Aryhills Hotel and Tower, view 2",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Executive Room, image 21 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Executive Room · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-executive-room-03-card.jpg",
-    "alt": "Luxury Executive Room at Aryhills Hotel and Tower, view 3",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Executive Room, image 22 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Executive Room · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-executive-room-04-card.jpg",
-    "alt": "Luxury Executive Room at Aryhills Hotel and Tower, view 4",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Executive Room, image 23 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Executive Room · view 4"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-executive-room-05-card.jpg",
-    "alt": "Luxury Executive Room at Aryhills Hotel and Tower, view 5",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Executive Room, image 24 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Executive Room · view 5"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-private-suite-01-card.jpg",
-    "alt": "Luxury Private Suite at Aryhills Hotel and Tower, view 1",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Private Suite, image 25 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Private Suite · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-private-suite-02-card.jpg",
-    "alt": "Luxury Private Suite at Aryhills Hotel and Tower, view 2",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Private Suite, image 26 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Private Suite · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-private-suite-03-card.jpg",
-    "alt": "Luxury Private Suite at Aryhills Hotel and Tower, view 3",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Private Suite, image 27 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Private Suite · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-private-suite-04-card.jpg",
-    "alt": "Luxury Private Suite at Aryhills Hotel and Tower, view 4",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Private Suite, image 28 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Private Suite · view 4"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-royal-executive-suite-01-card.jpg",
-    "alt": "Luxury Royal Executive Suite at Aryhills Hotel and Tower, view 1",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Royal Executive Suite, image 29 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Royal Executive Suite · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-royal-executive-suite-02-card.jpg",
-    "alt": "Luxury Royal Executive Suite at Aryhills Hotel and Tower, view 2",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Royal Executive Suite, image 30 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Royal Executive Suite · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-royal-executive-suite-03-card.jpg",
-    "alt": "Luxury Royal Executive Suite at Aryhills Hotel and Tower, view 3",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Royal Executive Suite, image 31 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Royal Executive Suite · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-royal-executive-suite-04-card.jpg",
-    "alt": "Luxury Royal Executive Suite at Aryhills Hotel and Tower, view 4",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Royal Executive Suite, image 32 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Royal Executive Suite · view 4"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-luxury-royal-executive-suite-05-card.jpg",
-    "alt": "Luxury Royal Executive Suite at Aryhills Hotel and Tower, view 5",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Luxury Royal Executive Suite, image 33 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Luxury Royal Executive Suite · view 5"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-pool-01-card.jpg",
-    "alt": "Swimming Pool at Aryhills Hotel and Tower, view 1",
+    "alt": "Swimming pool and landscaped garden at Aryhills Hotel & Towers — Swimming Pool, image 3 in the Pool & garden collection.",
     "category": "Pool & garden",
     "title": "Swimming Pool · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-pool-02-card.jpg",
-    "alt": "Swimming Pool at Aryhills Hotel and Tower, view 2",
+    "alt": "Swimming pool and landscaped garden at Aryhills Hotel & Towers — Swimming Pool, image 4 in the Pool & garden collection.",
     "category": "Pool & garden",
     "title": "Swimming Pool · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-pool-03-card.jpg",
-    "alt": "Swimming Pool at Aryhills Hotel and Tower, view 3",
+    "alt": "Swimming pool and landscaped garden at Aryhills Hotel & Towers — Swimming Pool, image 5 in the Pool & garden collection.",
     "category": "Pool & garden",
     "title": "Swimming Pool · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-private-suite-01-card.jpg",
-    "alt": "Private Suite at Aryhills Hotel and Tower, view 1",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Private Suite, image 34 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Private Suite · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-private-suite-02-card.jpg",
-    "alt": "Private Suite at Aryhills Hotel and Tower, view 2",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Private Suite, image 35 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Private Suite · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-private-suite-03-card.jpg",
-    "alt": "Private Suite at Aryhills Hotel and Tower, view 3",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Private Suite, image 36 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Private Suite · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-private-suite-04-card.jpg",
-    "alt": "Private Suite at Aryhills Hotel and Tower, view 4",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Private Suite, image 37 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Private Suite · view 4"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-private-suite-05-card.jpg",
-    "alt": "Private Suite at Aryhills Hotel and Tower, view 5",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Private Suite, image 38 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Private Suite · view 5"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-restaurant-01-card.jpg",
-    "alt": "Restaurant at Aryhills Hotel and Tower, view 1",
+    "alt": "Restaurant and bar interior at Aryhills Hotel & Towers — Restaurant, image 4 in the Restaurant & bar collection.",
     "category": "Restaurant & bar",
     "title": "Restaurant · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-restaurant-02-card.jpg",
-    "alt": "Restaurant at Aryhills Hotel and Tower, view 2",
+    "alt": "Restaurant and bar interior at Aryhills Hotel & Towers — Restaurant, image 5 in the Restaurant & bar collection.",
     "category": "Restaurant & bar",
     "title": "Restaurant · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-restaurant-03-card.jpg",
-    "alt": "Restaurant at Aryhills Hotel and Tower, view 3",
+    "alt": "Restaurant and bar interior at Aryhills Hotel & Towers — Restaurant, image 6 in the Restaurant & bar collection.",
     "category": "Restaurant & bar",
     "title": "Restaurant · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-standard-room-01-card.jpg",
-    "alt": "Standard Room at Aryhills Hotel and Tower, view 1",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Standard Room, image 39 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Standard Room · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-standard-room-02-card.jpg",
-    "alt": "Standard Room at Aryhills Hotel and Tower, view 2",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Standard Room, image 40 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Standard Room · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-standard-room-03-card.jpg",
-    "alt": "Standard Room at Aryhills Hotel and Tower, view 3",
+    "alt": "Guest bedroom and suite interior at Aryhills Hotel & Towers — Standard Room, image 41 in the Rooms & suites collection.",
     "category": "Rooms & suites",
     "title": "Standard Room · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-01-card.jpg",
-    "alt": "Tower Apartment at Aryhills Hotel and Tower, view 1",
+    "alt": "Tower apartment interior at Aryhills Hotel & Towers — Tower Apartment, image 6 in the Tower apartments collection.",
     "category": "Tower apartments",
     "title": "Tower Apartment · view 1"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-02-card.jpg",
-    "alt": "Tower Apartment at Aryhills Hotel and Tower, view 2",
+    "alt": "Tower apartment interior at Aryhills Hotel & Towers — Tower Apartment, image 7 in the Tower apartments collection.",
     "category": "Tower apartments",
     "title": "Tower Apartment · view 2"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-03-card.jpg",
-    "alt": "Tower Apartment at Aryhills Hotel and Tower, view 3",
+    "alt": "Tower apartment interior at Aryhills Hotel & Towers — Tower Apartment, image 8 in the Tower apartments collection.",
     "category": "Tower apartments",
     "title": "Tower Apartment · view 3"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-04-card.jpg",
-    "alt": "Tower Apartment at Aryhills Hotel and Tower, view 4",
+    "alt": "Tower apartment interior at Aryhills Hotel & Towers — Tower Apartment, image 9 in the Tower apartments collection.",
     "category": "Tower apartments",
     "title": "Tower Apartment · view 4"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-05-card.jpg",
-    "alt": "Tower Apartment at Aryhills Hotel and Tower, view 5",
+    "alt": "Tower apartment interior at Aryhills Hotel & Towers — Tower Apartment, image 10 in the Tower apartments collection.",
     "category": "Tower apartments",
     "title": "Tower Apartment · view 5"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-06-card.jpg",
-    "alt": "Tower Apartment at Aryhills Hotel and Tower, view 6",
+    "alt": "Tower apartment interior at Aryhills Hotel & Towers — Tower Apartment, image 11 in the Tower apartments collection.",
     "category": "Tower apartments",
     "title": "Tower Apartment · view 6"
   },
   {
     "src": "https://aryhills.com/images/hotel/cards/aryhills-tower-apartment-07-card.jpg",
-    "alt": "Tower Apartment at Aryhills Hotel and Tower, view 7",
+    "alt": "Tower apartment interior at Aryhills Hotel & Towers — Tower Apartment, image 12 in the Tower apartments collection.",
     "category": "Tower apartments",
     "title": "Tower Apartment · view 7"
   }
