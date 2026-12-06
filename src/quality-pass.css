@@ -47,3 +47,11 @@ main:not(.admin-shell) button:focus-visible,main:not(.admin-shell) a:focus-visib
 .ari-activity-item time{color:#9b8875;font-size:9px;white-space:nowrap}
 .ari-activity-panel .outline-action{display:inline-flex;align-items:center;gap:7px}
 @media(max-width:640px){.ari-activity-status{align-items:flex-start;flex-direction:column}.ari-activity-item{grid-template-columns:30px minmax(0,1fr)}.ari-activity-item time{grid-column:2;white-space:normal}.ari-activity-item .ari-activity-icon{grid-row:1/3}}
+
+.ari-ops-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 14px}
+.ari-ops-grid>div{padding:12px;background:#fbf8f2;border:1px solid #e5d8c8;min-width:0}
+.ari-ops-grid b{display:block;font:500 22px 'Bodoni Moda',Georgia,serif;color:#4b3021}
+.ari-ops-grid small{display:block;margin-top:3px;color:#907a64;font-size:9px;line-height:1.4}
+.ari-ops-grid .is-alert{background:#f8eee8;border-color:#e7c9bb}
+.ari-ops-grid .is-alert b{color:#9a4938}
+@media(max-width:640px){.ari-ops-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
