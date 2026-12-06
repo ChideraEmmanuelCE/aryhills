@@ -409,7 +409,7 @@ function HotelSite() {
           <label><span>TRAVELLERS</span><div><Users size={16}/><select value={guests} onChange={e => setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select><ChevronDown size={14}/></div></label>
           <div className="booking-actions"><button className="booking-submit" onClick={() => scrollTo('#guest-services')}>Explore availability <ArrowUpRight size={16}/></button><a className="booking-track-link" href="#track-request">Track your request <ArrowUpRight size={14}/></a></div>
         </div>
-        <p className="booking-response-note">Response time varies by enquiry. Our team will review your request and contact you directly with availability and next steps. A request is not a confirmed reservation.</p><div className="booking-command-foot" aria-label="Reservation steps"><span><b>01</b> REQUEST</span><span><b>02</b> HOTEL CONFIRMATION</span><span><b>03</b> PAY AT THE HOTEL</span></div>
+        <p className="booking-response-note">Response time varies by enquiry. Our team will review your request and contact you directly with availability and next steps. A request is not a confirmed reservation.</p><div className="booking-command-foot" aria-label="Reservation steps"><span><b>01</b> REQUEST</span><span><b>02</b> HOTEL CONFIRMATION</span><span><b>03</b> SECURE PAYMENT</span></div>
       </div>
     </motion.section>
 

@@ -14,6 +14,11 @@ const labels={
  'maintenance.created':'Maintenance ticket created',
  'maintenance.status_changed':'Maintenance updated',
  'payment.recorded':'Payment recorded',
+ 'payment.initiated':'Payment initiated',
+ 'payment.succeeded':'Payment verified',
+ 'payment.failed':'Payment not completed',
+ 'payment.refunded':'Payment refunded',
+ 'receipt.issued':'Receipt issued',
  'payment.status_changed':'Payment status changed',
  'guest_enquiry.created':'Guest enquiry received',
  'event.created':'Event added',
@@ -36,7 +41,7 @@ export default function AriActivityPanel(){
  useEffect(()=>{load();const timer=window.setInterval(load,30000);return()=>window.clearInterval(timer);},[load]);
  const meta=row=>{
   const d=row.details||{};
-  return [d.reference&&'Ref '+d.reference,d.room_number&&'Room '+d.room_number,d.status&&String(d.status).replaceAll('_',' '),d.category&&String(d.category).replaceAll('_',' '),d.outcome&&String(d.outcome).replaceAll('_',' '),d.check_in&&d.check_out&&d.check_in+' → '+d.check_out,d.question&&'Question: '+d.question].filter(Boolean).join(' · ');
+  return [d.reference&&'Ref '+d.reference,d.booking_reference&&'Booking '+d.booking_reference,d.receipt_number&&'Receipt '+d.receipt_number,d.gateway_reference&&'Gateway '+d.gateway_reference,d.amount!=null&&'₦'+Number(d.amount).toLocaleString('en-NG'),d.room_number&&'Room '+d.room_number,d.status&&String(d.status).replaceAll('_',' '),d.category&&String(d.category).replaceAll('_',' '),d.outcome&&String(d.outcome).replaceAll('_',' '),d.check_in&&d.check_out&&d.check_in+' → '+d.check_out,d.question&&'Question: '+d.question].filter(Boolean).join(' · ');
  };
  return <section className="panel-card full-panel ari-activity-panel">
   <div className="panel-head"><div><h2><Sparkles size={17}/> Ari activity</h2><p>Live operational changes and privacy-minimised concierge events from the hotel database.</p></div><button className="outline-action" type="button" onClick={load} disabled={loading}><RefreshCw size={14}/>{loading?'Refreshing…':'Refresh feed'}</button></div>
