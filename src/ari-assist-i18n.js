@@ -35,6 +35,17 @@ Object.assign(copy,{
  ha:{roomPreference:"Zaɓin nau'in ɗaki",namePlaceholder:"Suna don ajiyar ɗaki",phonePlaceholder:"Lambar waya",emailPlaceholder:"Adireshin imel",roomChanged:"Samuwa ta canza. Da fatan za a sake duba zaɓinka.",contactRequired:"Shigar da sunanka da lambar wayarka.",roomCountError:"Zaɓi tsakanin ɗaki 1 zuwa 10."},
  ig:{roomPreference:"Nhọrọ ụdị ọnụ ụlọ",namePlaceholder:"Aha maka ndoputa",phonePlaceholder:"Nọmba ekwentị",emailPlaceholder:"Adreesị email",roomChanged:"Ọnọdụ ọnụ ụlọ agbanweela. Biko lelee nhọrọ gị ọzọ.",contactRequired:"Biko tinye aha gị na nọmba ekwentị gị.",roomCountError:"Họrọ ọnụ ụlọ dị n'etiti otu na iri."}
 });
+Object.assign(copy,{
+en:{greeting:"Hello",welcome:"Hello, how may I be of assistance today?"},
+es:{greeting:"Hola",welcome:"Hola, ¿en qué puedo ayudarte hoy?"},
+fr:{greeting:"Bonjour",welcome:"Bonjour, comment puis-je vous aider aujourd’hui ?"},
+ar:{greeting:"مرحبًا",welcome:"مرحبًا، كيف يمكنني مساعدتك اليوم؟"},
+pt:{greeting:"Olá",welcome:"Olá, como posso ajudar hoje?"},
+de:{greeting:"Hallo",welcome:"Hallo, wie kann ich Ihnen heute helfen?"},
+yo:{greeting:"Ẹ káàbọ̀",welcome:"Ẹ káàbọ̀, báwo ni mo ṣe lè ràn ọ́ lọ́wọ́ lónìí?"},
+ha:{greeting:"Sannu",welcome:"Sannu, ta yaya zan taimaka maka yau?"},
+ig:{greeting:"Ndewo",welcome:"Ndewo, kedu ka m ga-esi nyere gị aka taa?"}
+});
 export const ariLanguages=["en","es","fr","ar","pt","de","yo","ha","ig"];
 export function detectAriLanguage(text,selected="en"){
  if(selected!=="en")return selected;
