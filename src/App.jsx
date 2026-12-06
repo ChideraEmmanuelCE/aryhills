@@ -368,8 +368,8 @@ function HotelSite() {
       <div className="booking-command-intro"><span className="eyebrow"><span/> THE RESERVATION DESK</span><h2>Make room for<br/><em>something good.</em></h2><p>Tell us when you’re coming. We’ll help you find the right space and make the next step clear.</p><span className="booking-trust"><Check size={14}/> Direct reservations · Hotel-confirmed rates</span></div>
       <div className="booking-command-form">
         <div className="booking-fields">
-          <label><span>ARRIVAL</span><div><CalendarDays size={16}/><input type="date" min={localDate()} value={checkIn} onChange={e => { setCheckIn(e.target.value); if (checkOut && e.target.value && checkOut <= e.target.value) setCheckOut(''); }}/></div></label>
-          <label><span>DEPARTURE</span><div><CalendarDays size={16}/><input type="date" min={checkIn || localDate()} value={checkOut} onChange={e => setCheckOut(e.target.value)}/></div></label>
+          <BrandedDatePicker label="ARRIVAL" min={localDate()} value={checkIn} onChange={value=>{setCheckIn(value);if(checkOut&&value&&checkOut<=value)setCheckOut('');}}/>
+          <BrandedDatePicker label="DEPARTURE" min={checkIn || localDate()} value={checkOut} onChange={setCheckOut}/>
           <label><span>TRAVELLERS</span><div><Users size={16}/><select value={guests} onChange={e => setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select><ChevronDown size={14}/></div></label>
           <button className="booking-submit" onClick={() => scrollTo('#guest-services')}>Explore availability <ArrowUpRight size={16}/></button>
         </div>
@@ -460,7 +460,7 @@ function HotelSite() {
             <label>{enquiryType === 'event' ? 'Event details' : 'Anything else we should know?'}<textarea rows="3" maxLength="1600" value={enquiryMessage} onChange={e=>setEnquiryMessage(e.target.value)} placeholder={enquiryType === 'event' ? 'Date, number of attendees and the kind of event…' : 'Arrival time, room preferences or special requests…'}/></label>
             <label className="enquiry-honeypot" aria-hidden="true">Website<input tabIndex="-1" autoComplete="off" value={websiteTrap} onChange={e=>setWebsiteTrap(e.target.value)}/></label>
             {enquiryError && <p className="enquiry-error" role="alert">{enquiryError}</p>}
-            <button className="enquiry-submit" type="submit" disabled={enquiryBusy}>{enquiryBusy ? t('sending') : t('send')} <ArrowUpRight size={16}/></button>
+            <button className="enquiry-submit" type="submit" disabled={enquiryBusy}>{enquiryBusy ? <><span className="ary-inline-spinner" aria-hidden="true"/>{t('sending')}</> : t('send')} <ArrowUpRight size={16}/></button>
           </form>
         </> : <div className="enquiry-success" role="status" aria-live="polite"><div className="enquiry-success-mark" aria-hidden="true"><Check/></div><div className="eyebrow"><span/> {enquiryType === 'room' ? 'RESERVATION REQUEST RECEIVED' : 'ENQUIRY RECEIVED'}</div><h2 id="enquiry-title">{enquiryType === 'room' ? 'Your stay request is with our team.' : 'Thank you. We’ll be in touch.'}</h2><p>{enquiryResult.message}</p>{enquiryType === 'room' ? <ReservationTicket reference={enquiryResult.reference} booking={{name:contactName,phone:contactPhone,email:contactEmail,room:enquiryRoom||'Any available room',checkIn,checkOut,guests,rooms:roomCount}}/> : <div className="enquiry-reference">REQUEST REFERENCE <strong>{enquiryResult.reference}</strong></div>}<button className="enquiry-submit" onClick={()=>setEnquiryOpen(false)}>Close</button></div>}
       </section>
