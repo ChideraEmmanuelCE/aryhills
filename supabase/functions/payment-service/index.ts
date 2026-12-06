@@ -1,26 +1,547 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
-const APP=(Deno.env.get("APP_BASE_URL")||"https://aryhills.com").replace(/\/$/,"");
-const ALLOWED=new Set(["https://aryhills.com","https://www.aryhills.com"]);
-const PREVIEW=/^https:\/\/aryhills-hotel-[a-z0-9-]+\.vercel\.app$/;
-const okOrigin=(o:string|null)=>!!o&&(ALLOWED.has(o)||PREVIEW.test(o));
-const hdr=(o:string|null)=>({"Access-Control-Allow-Origin":okOrigin(o)?o!:"https://aryhills.com","Access-Control-Allow-Headers":"authorization, apikey, content-type, idempotency-key","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin","Content-Type":"application/json"});
-const out=(x:unknown,s:number,o:string|null)=>new Response(JSON.stringify(x),{status:s,headers:hdr(o)});
-const digits=(s:string)=>s.replace(/\D/g,"");\nconst normalizePhone=(s:string)=>{const d=digits(s);return d.length===11&&d.startsWith("0")?"234"+d.slice(1):d;};
-const fmt=(n:number)=>new Intl.NumberFormat("en-NG",{maximumFractionDigits:2}).format(n);\nasync function hash(value:string){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");}
-const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
-async function mac(secret:string,value:string,alg:"SHA-256"|"SHA-512"="SHA-256"){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:alg},false,["sign"]);const b=await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(value));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");}
-async function staff(req:Request,roles=["owner","admin","manager","finance"]){const token=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");if(!token)throw Object.assign(new Error("Staff sign-in is required."),{status:401});const {data:{user},error}=await db.auth.getUser(token);if(error||!user)throw Object.assign(new Error("Your staff session has expired."),{status:401});const {data:s}=await db.from("staff_profiles").select("id,full_name,role,is_active").eq("id",user.id).maybeSingle();if(!s?.is_active||!roles.includes(s.role))throw Object.assign(new Error("Your staff role cannot perform this action."),{status:403});return s;}
-async function booking(ref:string,phone:string){const r=ref.trim().toUpperCase().slice(0,24),p=normalizePhone(phone);if(!r||p.length<7)throw Object.assign(new Error("Enter your booking reference and booking phone number."),{status:400});const {data:a,error:ae}=await db.from("reservations").select("id,confirmation_code,status,total_amount,check_in,check_out,room:rooms(room_number),room_type:room_types(name),guest:guests(first_name,last_name,phone,email)").eq("confirmation_code",r).maybeSingle();if(ae)throw ae;if(a){if(normalizePhone(a.guest?.phone||"")!==p)throw Object.assign(new Error("We couldn't verify those booking details."),{status:404});return {kind:"room",id:a.id,reference:a.confirmation_code,status:a.status,total:Number(a.total_amount||0),name:[a.guest?.first_name,a.guest?.last_name].filter(Boolean).join(" ")||"Aryhills guest",email:a.guest?.email,phone:a.guest?.phone,item:a.room?.room_number?"Room "+a.room.room_number:(a.room_type?.name||"Room reservation"),start:a.check_in,end:a.check_out};}const {data:e,error:ee}=await db.from("event_bookings").select("id,confirmation_code,status,quoted_amount,contact_name,contact_email,contact_phone,event:events(name,start_at,end_at,venue)").eq("confirmation_code",r).maybeSingle();if(ee)throw ee;if(!e||normalizePhone(e.contact_phone||"")!==p)throw Object.assign(new Error("We couldn't verify those booking details."),{status:404});return {kind:"event",id:e.id,reference:e.confirmation_code,status:e.status,total:Number(e.quoted_amount||0),name:e.contact_name||"Aryhills guest",email:e.contact_email,phone:e.contact_phone,item:e.event?.name||e.event?.venue||"Event space booking",start:e.event?.start_at?.slice(0,10),end:e.event?.end_at?.slice(0,10)};}
-async function bookingForPayment(p:any){if(p.reservation_id){const {data:r,error}=await db.from("reservations").select("id,confirmation_code,total_amount,check_in,check_out,room:rooms(room_number),room_type:room_types(name),guest:guests(first_name,last_name,email)").eq("id",p.reservation_id).single();if(error)throw error;return {kind:"room",id:r.id,reference:r.confirmation_code,total:Number(r.total_amount),name:[r.guest?.first_name,r.guest?.last_name].filter(Boolean).join(" ")||"Aryhills guest",email:r.guest?.email,item:r.room?.room_number?"Room "+r.room.room_number:(r.room_type?.name||"Room reservation"),start:r.check_in,end:r.check_out};}const {data:e,error}=await db.from("event_bookings").select("id,confirmation_code,quoted_amount,contact_name,contact_email,event:events(name,start_at,end_at,venue)").eq("id",p.event_booking_id).single();if(error)throw error;return {kind:"event",id:e.id,reference:e.confirmation_code,total:Number(e.quoted_amount),name:e.contact_name||"Aryhills guest",email:e.contact_email,item:e.event?.name||e.event?.venue||"Event space booking",start:e.event?.start_at?.slice(0,10),end:e.event?.end_at?.slice(0,10)};}
-async function totals(b:any){const col=b.kind==="room"?"reservation_id":"event_booking_id";const {data,error}=await db.from("payments").select("amount,refunded_amount,status").eq(col,b.id).in("status",["paid","partially_paid","refunded"]);if(error)throw error;const paid=(data||[]).reduce((n,p)=>n+Math.max(0,Number(p.amount)-Number(p.refunded_amount||0)),0);return {paid,balance:Math.max(0,b.total-paid)};}\nasync function bookingPaymentStatus(b:any,status:string){const table=b.kind==="room"?"reservations":"event_bookings";await db.from(table).update({payment_status:status}).eq("id",b.id);}
-async function ariEvent(type:string,b:any,amount:number,status:string,extra:any={}){const payload={event:type,booking_reference:b.reference,guest_name:b.name,amount,currency:"NGN",status,timestamp:new Date().toISOString(),...extra};const summaries:any={"payment.initiated":"A guest payment was initiated.","payment.succeeded":"A guest payment was verified.","payment.failed":"A guest payment did not complete.","payment.refunded":"A guest payment was refunded.","receipt.issued":"A payment receipt was issued."};const {error:activityError}=await db.from("ari_activity_logs").insert({event_type:type,entity_type:type==="receipt.issued"?"payment_receipt":"payment",entity_id:String(extra.receipt_number||extra.gateway_reference||b.reference),summary:summaries[type]||"A payment event occurred.",details:payload,source:"payment_service"});if(activityError)console.error("Ari activity log",activityError.message);const {error}=await db.from("ari_payment_outbox").insert({event_type:type,booking_reference:b.reference,guest_name:b.name,amount,currency:"NGN",status,gateway_reference:extra.gateway_reference||null,receipt_number:extra.receipt_number||null,receipt_url:extra.receipt_url||null,reason_code:extra.reason_code||null,payload});if(error)console.error("Ari outbox",error.message);else{try{await dispatchAri();}catch(e){console.error("Ari delivery deferred",String((e as any).message||e));}}}
-async function signedUrl(path:string){const {data,error}=await db.storage.from("aryhills-receipts").createSignedUrl(path,604800);if(error)throw error;return data.signedUrl;}
-async function receiptPdf(payment:any,b:any,receiptNo:string,balance:number){const pdf=await PDFDocument.create(),page=pdf.addPage([595,842]),font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold),ink=rgb(.29,.19,.13),muted=rgb(.52,.42,.33),paper=rgb(.99,.97,.93),line=rgb(.84,.76,.66);page.drawRectangle({x:0,y:0,width:595,height:842,color:paper});page.drawRectangle({x:34,y:34,width:527,height:774,borderColor:line,borderWidth:1});page.drawRectangle({x:64,y:744,width:36,height:36,color:ink});page.drawText("A",{x:74,y:751,size:22,font:bold,color:paper});page.drawText("ARYHILLS",{x:112,y:748,size:28,font:bold,color:ink});page.drawText("HOTEL & TOWERS | ILESA, OSUN STATE, NIGERIA",{x:64,y:725,size:8,font,color:muted});page.drawLine({start:{x:64,y:704},end:{x:531,y:704},thickness:1,color:line});page.drawText("PAYMENT RECEIPT",{x:64,y:666,size:11,font:bold,color:muted});page.drawText(receiptNo,{x:64,y:628,size:22,font:bold,color:ink});const rows=[["GUEST",b.name],["BOOKING REFERENCE",b.reference],["ROOM / EVENT",b.item],["DATES",[b.start,b.end].filter(Boolean).join(" — ")||"As confirmed by the hotel"],["AMOUNT PAID","NGN "+fmt(Number(payment.amount))],["PAYMENT METHOD",String(payment.method||"Online payment")],["GATEWAY",String(payment.provider||"").toUpperCase()],["GATEWAY REFERENCE",String(payment.provider_reference||"")],["AMOUNT OUTSTANDING","NGN "+fmt(balance)],["BALANCE DUE",balance>0?(b.end||"As agreed with the hotel"):"—"],["ISSUED DATE",new Date().toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Lagos"})]];let y=584;for(const [k,v] of rows){page.drawText(k,{x:64,y,size:8,font:bold,color:muted});page.drawText(String(v).slice(0,84),{x:64,y:y-19,size:11,font,color:ink});y-=43;}page.drawLine({start:{x:64,y:y-4},end:{x:531,y:y-4},thickness:1,color:line});page.drawText("Aryhills Hotel & Towers",{x:64,y:y-34,size:10,font:bold,color:ink});page.drawText("Kajola Street, Ilesa, Osun State, Nigeria | +234 805 030 3270",{x:64,y:y-51,size:8,font,color:muted});page.drawText("This is a computer-generated receipt.",{x:64,y:72,size:9,font,color:muted});return await pdf.save();}
-async function issueReceipt(p:any,b:any,method:string,txid:string|null){const {data:existing}=await db.from("payment_receipts").select("*").eq("payment_id",p.id).maybeSingle();if(existing)return existing;const {data:number,error:numberError}=await db.rpc("next_aryhills_receipt_number");if(numberError)throw numberError;const {paid,balance}=await totals(b);const outstanding=Math.max(0,balance-Number(p.amount));const path=number+".pdf";const bytes=await receiptPdf({...p,method,provider_reference:p.provider_reference},b,number,outstanding);const {error:upload}=await db.storage.from("aryhills-receipts").upload(path,bytes,{contentType:"application/pdf",upsert:false});if(upload)throw upload;const {data:settlement,error:settle}=await db.rpc("settle_aryhills_payment",{p_payment_id:p.id,p_gateway_reference:p.provider_reference,p_gateway_transaction_id:txid,p_method:method,p_receipt_number:number,p_storage_path:path});if(settle){await db.storage.from("aryhills-receipts").remove([path]);throw settle;}if(settlement?.already_issued){await db.storage.from("aryhills-receipts").remove([path]);const {data:existingReceipt}=await db.from("payment_receipts").select("*").eq("payment_id",p.id).single();return existingReceipt;}if(String(method).toLowerCase().includes("bank"))await db.from("payments").update({reconciliation_status:"verified",reconciled_at:new Date().toISOString()}).eq("id",p.id);const {data:r,error}=await db.from("payment_receipts").select("*").eq("payment_id",p.id).single();if(error)throw error;const {data:signed}=await db.storage.from("aryhills-receipts").createSignedUrl(path,604800);if(b.email&&Deno.env.get("RESEND_API_KEY")){const email=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+Deno.env.get("RESEND_API_KEY"),"Content-Type":"application/json"},body:JSON.stringify({from:Deno.env.get("RESEND_FROM_EMAIL")||"Aryhills Hotel <receipts@aryhills.com>",to:[b.email],subject:"Your Aryhills payment receipt · "+number,html:"<div style='font-family:Arial;color:#4b3021;line-height:1.7'><h2>ARYHILLS</h2><p>Your payment has been verified. Your receipt is ready.</p><p><b>Receipt:</b> "+number+"<br><b>Booking:</b> "+b.reference+"<br><b>Amount paid:</b> NGN "+fmt(Number(p.amount))+"</p><p><a href='"+(signed?.signedUrl||"")+"' style='background:#765238;color:white;padding:12px 18px;text-decoration:none'>Download receipt</a></p><p>Aryhills Hotel & Towers · +234 805 030 3270</p></div>"})});await db.from("payment_receipts").update({email_status:email.ok?"sent":"failed",emailed_at:email.ok?new Date().toISOString():null}).eq("id",r.id);}await ariEvent("payment.succeeded",b,Number(p.amount),"paid",{gateway_reference:p.provider_reference,receipt_number:number});await ariEvent("receipt.issued",b,Number(p.amount),"issued",{gateway_reference:p.provider_reference,receipt_number:number,receipt_url:signed?.signedUrl||null});return r;}
-async function verify(gateway:string,ref:string,transactionId:string|null=null){if(gateway==="paystack"){const key=Deno.env.get("PAYSTACK_SECRET_KEY");if(!key)throw new Error("Paystack secret is missing.");const r=await fetch("https://api.paystack.co/transaction/verify/"+encodeURIComponent(ref),{headers:{Authorization:"Bearer "+key}}),j=await r.json();if(!r.ok||!j.status)throw new Error("Paystack verification failed.");return {success:j.data?.status==="success",gatewayStatus:String(j.data?.status||""),amount:Number(j.data?.amount||0)/100,currency:j.data?.currency,txid:String(j.data?.id||""),reference:String(j.data?.reference||""),method:j.data?.channel||"Paystack"};}const key=Deno.env.get("FLUTTERWAVE_SECRET_KEY");if(!key)throw new Error("Flutterwave secret is missing.");const r=await fetch("https://api.flutterwave.com/v3/transactions/"+encodeURIComponent(transactionId||ref)+"/verify",{headers:{Authorization:"Bearer "+key}}),j=await r.json();if(!r.ok||j.status!=="success")throw new Error("Flutterwave verification failed.");return {success:j.data?.status==="successful",gatewayStatus:String(j.data?.status||""),amount:Number(j.data?.amount||0),currency:j.data?.currency,txid:String(j.data?.id||""),reference:String(j.data?.tx_ref||""),method:j.data?.payment_type||"Flutterwave"};}
-async function webhook(gateway:string,req:Request){const raw=await req.text(),secret=gateway==="paystack"?Deno.env.get("PAYSTACK_SECRET_KEY"):Deno.env.get("FLUTTERWAVE_SECRET_HASH");if(!secret)throw Object.assign(new Error("Gateway webhook secret is not configured."),{status:503});if(gateway==="paystack"){const expected=await mac(secret,raw,"SHA-512");if(req.headers.get("x-paystack-signature")!==expected)throw Object.assign(new Error("Invalid webhook signature."),{status:401});}else if(req.headers.get("verif-hash")!==secret)throw Object.assign(new Error("Invalid webhook signature."),{status:401});const ev=JSON.parse(raw),ref=gateway==="paystack"?String(ev.data?.reference||""):String(ev.data?.tx_ref||""),type=String(ev.event||ev.type||"unknown");if(!ref)return {ok:true,ignored:true};const eventKey=ref+":"+type;const {data:seen}=await db.from("payment_webhook_events").select("id").eq("gateway",gateway).eq("event_reference",eventKey).maybeSingle();if(seen)return {ok:true,duplicate:true};const {data:p,error}=await db.from("payments").select("*").eq("provider",gateway).eq("provider_reference",ref).maybeSingle();if(error)throw error;if(!p)return {ok:true,unmatched:true};const v=await verify(gateway,ref,gateway==="flutterwave"?String(ev.data?.id||""):null),b=await bookingForPayment(p);if(!v.success||v.currency!=="NGN"||(v.reference&&v.reference!==ref)||Math.round(v.amount*100)!==Math.round(Number(p.amount)*100)){const reason=!v.success?"gateway_not_successful":v.currency!=="NGN"?"currency_mismatch":"amount_mismatch";await db.from("payments").update({status:"failed",failure_code:reason,updated_at:new Date().toISOString()}).eq("id",p.id);const paidTotals=await totals(b);await bookingPaymentStatus(b,paidTotals.paid>0?"partially_paid":"failed");await ariEvent("payment.failed",b,Number(p.amount),"failed",{reason_code:reason});const {error:mark}=await db.from("payment_webhook_events").insert({gateway,event_reference:eventKey,payload_hash:"verified-failure",event_type:type});if(mark&&mark.code!=="23505")throw mark;return {ok:true,verified:false,reason};}const receipt=await issueReceipt(p,b,v.method,v.txid);const {error:mark}=await db.from("payment_webhook_events").insert({gateway,event_reference:eventKey,payload_hash:"verified-success",event_type:type});if(mark&&mark.code!=="23505")throw mark;return {ok:true,receipt_number:receipt.receipt_number};}
-async function initiate(body:any,req:Request){const ip=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||"unknown";const bucket=new Date(Math.floor(Date.now()/3600000)*3600000).toISOString();const ipHash=await hash(ip+"|aryhills-payment-init");const {data:allowed,error:rateError}=await db.rpc("consume_guest_enquiry_rate_limit",{p_ip_hash:ipHash,p_bucket_start:bucket,p_limit:8});if(rateError)throw Object.assign(new Error("Payment service is temporarily unavailable."),{status:503});if(!allowed)throw Object.assign(new Error("Too many payment attempts. Please wait before trying again."),{status:429});const phoneHash=await hash(digits(String(body.phone||""))+"|aryhills-payment-phone");const {data:phoneAllowed,error:phoneError}=await db.rpc("consume_guest_enquiry_rate_limit",{p_ip_hash:phoneHash,p_bucket_start:bucket,p_limit:5});if(phoneError)throw Object.assign(new Error("Payment service is temporarily unavailable."),{status:503});if(!phoneAllowed)throw Object.assign(new Error("Too many attempts for these booking details. Please wait before trying again."),{status:429});const key=req.headers.get("idempotency-key")||body.idempotency_key||"";if(!/^[a-zA-Z0-9_-]{16,100}$/.test(key))throw Object.assign(new Error("Payment request key is missing. Retry the request."),{status:400});const method=String(body.payment_method||"card");if(!["card","bank_transfer","ussd"].includes(method))throw Object.assign(new Error("Choose card, bank transfer or USSD."),{status:400});const b=await booking(String(body.booking_reference||""),String(body.phone||""));if(b.status!=="confirmed"||b.total<=0)throw Object.assign(new Error("The hotel must confirm the booking and final amount before payment."),{status:409});const {paid,balance}=await totals(b);if(paid<=0)await bookingPaymentStatus(b,"pending");if(balance<=0)throw Object.assign(new Error("This booking is already fully paid."),{status:409});const {data:duplicate}=await db.from("payments").select("id,status,checkout_url,provider_reference,amount,reservation_id,event_booking_id").eq("idempotency_key",key).maybeSingle();if(duplicate){const same= b.kind==="room"?duplicate.reservation_id===b.id:duplicate.event_booking_id===b.id;if(!same)throw Object.assign(new Error("This payment request key has already been used."),{status:409});return {payment_id:duplicate.id,status:duplicate.status,checkout_url:duplicate.checkout_url,reference:duplicate.provider_reference,amount:duplicate.amount};}const bookingColumn=b.kind==="room"?"reservation_id":"event_booking_id";const {data:activePending}=await db.from("payments").select("id,status,checkout_url,provider_reference,amount,expires_at").eq(bookingColumn,b.id).eq("status","pending").maybeSingle();if(activePending){if(activePending.expires_at&&new Date(activePending.expires_at).getTime()>Date.now())return {payment_id:activePending.id,status:activePending.status,checkout_url:activePending.checkout_url,reference:activePending.provider_reference,amount:activePending.amount};try{const verified=await verify(activePending.provider,activePending.provider_reference,activePending.gateway_transaction_id||null);if(verified.success&&verified.currency==="NGN"&&Math.round(verified.amount*100)===Math.round(Number(activePending.amount)*100)){const {data:pendingRow,error:pendingError}=await db.from("payments").select("*").eq("id",activePending.id).single();if(pendingError)throw pendingError;const receipt=await issueReceipt(pendingRow,b,verified.method,verified.txid);return {payment_id:activePending.id,status:"paid",receipt_number:receipt.receipt_number,amount:activePending.amount};}if(["failed","abandoned","cancelled"].includes(String(verified.gatewayStatus).toLowerCase())){await db.from("payments").update({status:"failed",failure_code:"checkout_expired",updated_at:new Date().toISOString()}).eq("id",activePending.id);await ariEvent("payment.failed",b,Number(activePending.amount),"failed",{reason_code:"checkout_expired"});}else{return {payment_id:activePending.id,status:"pending",checkout_url:activePending.checkout_url,reference:activePending.provider_reference,amount:activePending.amount};}}catch(e){return {payment_id:activePending.id,status:"pending",checkout_url:activePending.checkout_url,reference:activePending.provider_reference,amount:activePending.amount};}}const {data:cfg}=await db.from("payment_settings").select("*").eq("id",true).single();const mode=cfg?.payment_mode||"full",raw=cfg?.deposit_type==="fixed"?Number(cfg.deposit_value):b.total*Number(cfg?.deposit_value||30)/100,amount=mode==="deposit"?Math.min(balance,Math.max(1,Math.round(raw*100)/100)):balance,primary=cfg?.primary_gateway||"paystack",gateways=cfg?.fallback_enabled?[primary,primary==="paystack"?"flutterwave":"paystack"]:[primary];let p:any=null,init:any=null,gateway="";for(const g of gateways){const keyEnv=g==="paystack"?"PAYSTACK_SECRET_KEY":"FLUTTERWAVE_SECRET_KEY";if(!Deno.env.get(keyEnv))continue;const row={reservation_id:b.kind==="room"?b.id:null,event_booking_id:b.kind==="event"?b.id:null,amount,currency:"NGN",method:method,provider:g,status:"pending",payment_mode:mode,idempotency_key:key,reconciliation_status:method==="bank_transfer"?"awaiting_review":"not_required",balance_due_at:b.end||null,expires_at:new Date(Date.now()+30*60*1000).toISOString()};if(p){const {error:reuseError}=await db.from("payments").update({...row,provider_reference:null,checkout_url:null,access_code:null,failure_code:null,failure_message:null,updated_at:new Date().toISOString()}).eq("id",p.id);if(reuseError)throw reuseError;}else{const {data:created,error}=await db.from("payments").insert(row).select("*").single();if(error?.code==="23505"){const {data:d}=await db.from("payments").select("id,status,checkout_url,provider_reference,amount").eq("idempotency_key",key).maybeSingle();if(d)return {payment_id:d.id,status:d.status,checkout_url:d.checkout_url,reference:d.provider_reference,amount:d.amount};throw Object.assign(new Error("A payment attempt is already being prepared."),{status:409});}if(error)throw error;p=created;}gateway=g;try{if(g==="paystack"){const r=await fetch("https://api.paystack.co/transaction/initialize",{method:"POST",headers:{Authorization:"Bearer "+Deno.env.get("PAYSTACK_SECRET_KEY"),"Content-Type":"application/json"},body:JSON.stringify({email:b.email||"guest@aryhills.com",amount:Math.round(amount*100),currency:"NGN",reference:"ARY"+crypto.randomUUID().replaceAll("-","").slice(0,24).toUpperCase(),callback_url:APP+"/?payment=return&reference="+encodeURIComponent(b.reference)+"#track-request",metadata:{payment_id:p.id,booking_reference:b.reference,booking_kind:b.kind},channels:body.payment_method==="bank_transfer"?["bank_transfer"]:body.payment_method==="ussd"?["ussd"]:["card","bank","ussd"]})}),j=await r.json();if(!r.ok||!j.status)throw new Error(j.message||"Paystack initialization failed.");init={url:j.data.authorization_url,ref:j.data.reference,access:j.data.access_code};}else{const r=await fetch("https://api.flutterwave.com/v3/payments",{method:"POST",headers:{Authorization:"Bearer "+Deno.env.get("FLUTTERWAVE_SECRET_KEY"),"Content-Type":"application/json"},body:JSON.stringify({tx_ref:"ARY-"+crypto.randomUUID(),amount,currency:"NGN",redirect_url:APP+"/?payment=return",customer:{email:b.email||"guest@aryhills.com",name:b.name,phonenumber:b.phone},payment_options:body.payment_method==="bank_transfer"?"banktransfer":body.payment_method==="ussd"?"ussd":"card,banktransfer,ussd",meta:{payment_id:p.id,booking_reference:b.reference},customizations:{title:"Aryhills Hotel & Towers",description:"Secure booking payment"}}}),j=await r.json();if(!r.ok||j.status!=="success")throw new Error(j.message||"Flutterwave initialization failed.");init={url:j.data.link,ref:j.data.tx_ref,access:null};}break;}catch(e){await db.from("payments").update({status:"failed",failure_code:"gateway_initialization_failed",failure_message:String((e as any).message||e),updated_at:new Date().toISOString()}).eq("id",p.id);init=null;}}if(!p||!init){if(paid<=0)await bookingPaymentStatus(b,"failed");await ariEvent("payment.failed",b,amount,"failed",{reason_code:"gateway_initialization_failed"});throw Object.assign(new Error("Online payment is temporarily unavailable. Please try again or contact +234 805 030 3270."),{status:503});}await db.from("payments").update({provider_reference:init.ref,checkout_url:init.url,access_code:init.access,updated_at:new Date().toISOString()}).eq("id",p.id);await ariEvent("payment.initiated",b,amount,"pending",{mode});return {payment_id:p.id,status:"pending",checkout_url:init.url,reference:init.ref,amount,currency:"NGN",mode,gateway};}
-async function statusGuest(body:any){const b=await booking(String(body.booking_reference||""),String(body.phone||"")),{paid,balance}=await totals(b);const {data:receipts}=await db.from("payment_receipts").select("receipt_number,storage_path,issued_at,amount_paid,amount_outstanding,balance_due_at").eq("booking_reference",b.reference).order("issued_at",{ascending:false}).limit(10);const list=await Promise.all((receipts||[]).map(async(r:any)=>({receipt_number:r.receipt_number,amount_paid:r.amount_paid,amount_outstanding:r.amount_outstanding,balance_due_at:r.balance_due_at,issued_at:r.issued_at,receipt_url:await signedUrl(r.storage_path)})));const {data:payments}=await db.from("payments").select("status,amount,provider_reference,created_at,failure_code").eq(b.kind==="room"?"reservation_id":"event_booking_id",b.id).order("created_at",{ascending:false}).limit(5);return {booking_reference:b.reference,guest_name:b.name,booking_status:b.status,confirmed:b.status==="confirmed",total_amount:b.total,amount_paid:paid,balance_due:balance,currency:"NGN",payment_status:balance<=0?"fully_paid":paid>0?"deposit_paid":payments?.[0]?.status==="refunded"?"refunded":payments?.[0]?.status==="failed"?"failed":"pending",can_pay:b.status==="confirmed"&&balance>0&&payments?.[0]?.status!=="refunded",receipts:list,payments:payments||[]};}
-async function dispatchAri(){const endpoint=Deno.env.get("ARI_ASSIST_WEBHOOK_URL"),secret=Deno.env.get("ARI_ASSIST_HMAC_SECRET");if(!endpoint||!secret)return {sent:0,skipped:true};const {data:rows,error}=await db.from("ari_payment_outbox").select("*").neq("delivery_status","delivered").lte("next_attempt_at",new Date().toISOString()).order("created_at").limit(40);if(error)throw error;let sent=0;for(const r of rows||[]){const body=JSON.stringify({id:r.id,type:r.event_type,timestamp:r.created_at,payload:r.payload}),sentAt=String(Math.floor(Date.now()/1000)),signature=await mac(secret,sentAt+"."+body);try{const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","X-Aryhills-Signature":"sha256="+signature,"X-Aryhills-Event-Id":r.id,"X-Aryhills-Timestamp":sentAt},body,signal:AbortSignal.timeout(10000)}),n=Number(r.attempts)+1,delay=Math.min(3600,15*Math.pow(2,n));await db.from("ari_payment_outbox").update({delivery_status:response.ok?"delivered":n>=8?"failed":"pending",attempts:n,last_attempt_at:new Date().toISOString(),next_attempt_at:new Date(Date.now()+delay*1000).toISOString(),last_http_status:response.status,last_error:response.ok?null:(await response.text()).slice(0,400),delivered_at:response.ok?new Date().toISOString():null}).eq("id",r.id);if(response.ok)sent++;}catch(e){const n=Number(r.attempts)+1;await db.from("ari_payment_outbox").update({delivery_status:n>=8?"failed":"pending",attempts:n,last_attempt_at:new Date().toISOString(),next_attempt_at:new Date(Date.now()+Math.min(3600,15*Math.pow(2,n))*1000).toISOString(),last_error:String((e as any).message||e).slice(0,400)}).eq("id",r.id);}}return {sent,processed:(rows||[]).length};}
-Deno.serve(async req=>{const u=new URL(req.url),origin=req.headers.get("origin");if(req.method==="OPTIONS")return new Response("ok",{status:okOrigin(origin)?200:403,headers:hdr(origin)});if(req.method!=="POST")return out({error:"Method not allowed."},405,origin);const gateway=u.searchParams.get("gateway");if(gateway&&u.searchParams.get("webhook")==="1"){if(!["paystack","flutterwave"].includes(gateway))return out({error:"Unknown payment gateway."},404,origin);try{return out(await webhook(gateway,req),200,origin);}catch(e){return out({error:"Webhook verification or processing failed."},Number((e as any).status||400),origin);}}const cronAuth=!!Deno.env.get("PAYMENT_CRON_SECRET")&&req.headers.get("x-aryhills-cron-secret")===Deno.env.get("PAYMENT_CRON_SECRET");if(!okOrigin(origin)&&!cronAuth)return out({error:"Origin not allowed."},403,origin);try{const b=await req.json(),a=String(b.action||"");if(a==="initiate_payment")return out(await initiate(b,req),200,origin);if(a==="guest_payment_status"){const ip=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||"unknown",bucket=new Date(Math.floor(Date.now()/3600000)*3600000).toISOString(),ipHash=await hash(ip+"|aryhills-payment-status");const {data:allowed,error}=await db.rpc("consume_guest_enquiry_rate_limit",{p_ip_hash:ipHash,p_bucket_start:bucket,p_limit:30});if(error)throw error;if(!allowed)return out({error:"Too many status checks. Please wait and try again."},429,origin);return out(await statusGuest(b),200,origin);}if(a==="download_receipt"){const book=await booking(String(b.booking_reference||""),String(b.phone||""));const {data:r,error}=await db.from("payment_receipts").select("receipt_number,storage_path").eq("receipt_number",String(b.receipt_number||"")).eq("booking_reference",book.reference).single();if(error)throw Object.assign(new Error("Receipt not found for these booking details."),{status:404});return out({receipt_number:r.receipt_number,receipt_url:await signedUrl(r.storage_path)},200,origin);}if(a==="log_export"){const s=await staff(req);await db.from("audit_logs").insert({actor_id:s.id,action:"payment.report_exported",entity_type:"payment_report",details:{status:String(b.status||"all"),from:String(b.from||""),to:String(b.to||""),exported_at:new Date().toISOString()}});return out({ok:true},200,origin);}if(a==="admin_list"){const s=await staff(req),[p,c,o,r,roomBookings,eventBookings]=await Promise.all([db.from("payments").select("*,reservation:reservations(confirmation_code,guest:guests(first_name,last_name)),event_booking:event_bookings(confirmation_code,contact_name,event:events(name))").order("created_at",{ascending:false}).limit(500),db.from("payment_settings").select("payment_mode,deposit_type,deposit_value,primary_gateway,fallback_enabled,updated_at").eq("id",true).single(),db.from("ari_payment_outbox").select("id,event_type,booking_reference,delivery_status,attempts,last_http_status,last_error,next_attempt_at,created_at").order("created_at",{ascending:false}).limit(100),db.from("payment_receipts").select("receipt_number,booking_reference,guest_name,amount_paid,amount_outstanding,issued_at,email_status").order("issued_at",{ascending:false}).limit(200),db.from("reservations").select("id,confirmation_code,status,payment_status,total_amount,check_in,check_out,guest:guests(first_name,last_name),room_type:room_types(name),room:rooms(room_number)").order("created_at",{ascending:false}).limit(500),db.from("event_bookings").select("id,confirmation_code,status,payment_status,quoted_amount,contact_name,event:events(name,start_at,end_at)").order("created_at",{ascending:false}).limit(500)]);if(p.error||c.error||o.error||r.error||roomBookings.error||eventBookings.error)throw p.error||c.error||o.error||r.error||roomBookings.error||eventBookings.error;const bookings=[...(roomBookings.data||[]).map(x=>({...x,booking_type:"room",guest_name:[x.guest?.first_name,x.guest?.last_name].filter(Boolean).join(" ")||"Guest",item:x.room?.room_number||x.room_type?.name||"Room booking",amount:x.total_amount})),...(eventBookings.data||[]).map(x=>({...x,booking_type:"event",guest_name:x.contact_name||"Guest",item:x.event?.name||"Event booking",amount:x.quoted_amount}))];return out({payments:p.data,settings:c.data,outbox:o.data,receipts:r.data,bookings,staff_role:s.role},200,origin);}if(a==="save_settings"){const s=await staff(req,["owner","admin","manager"]),mode=b.payment_mode==="deposit"?"deposit":"full",type=b.deposit_type==="fixed"?"fixed":"percentage",value=Number(b.deposit_value);if(!Number.isFinite(value)||value<=0||(type==="percentage"&&value>100))return out({error:"Enter a valid deposit amount or percentage."},400,origin);const before=(await db.from("payment_settings").select("*").eq("id",true).single()).data,{data,error}=await db.from("payment_settings").upsert({id:true,payment_mode:mode,deposit_type:type,deposit_value:value,primary_gateway:b.primary_gateway==="flutterwave"?"flutterwave":"paystack",fallback_enabled:b.fallback_enabled!==false,updated_by:s.id,updated_at:new Date().toISOString()}).select().single();if(error)throw error;await db.from("audit_logs").insert({actor_id:s.id,action:"payment.settings_updated",entity_type:"payment_settings",entity_id:"singleton",details:{before,after:data}});return out({settings:data},200,origin);}if(a==="reconcile_bank_transfer"){const s=await staff(req),{data:p,error}=await db.from("payments").select("*").eq("id",b.payment_id).single();if(error)throw error;if(!["bank_transfer","banktransfer"].includes(p.method)||p.status==="paid")return out({error:"This payment is not awaiting bank-transfer reconciliation."},409,origin);const proof=String(b.bank_reference||"").trim().slice(0,120);if(proof.length<4)return out({error:"Enter the bank transfer reference."},400,origin);const book=await bookingForPayment(p);await db.from("payments").update({provider_reference:proof,reconciliation_status:"verified",reconciled_by:s.id,reconciled_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",p.id);const {data:number,error:numberError}=await db.rpc("next_aryhills_receipt_number");if(numberError)throw numberError;const path=number+".pdf",bytes=await receiptPdf({...p,method:"Bank transfer",provider_reference:proof},book,number,Math.max(0,book.total-(await totals(book)).paid));const {error:upload}=await db.storage.from("aryhills-receipts").upload(path,bytes,{contentType:"application/pdf",upsert:false});if(upload)throw upload;const {error:settle}=await db.rpc("settle_aryhills_payment",{p_payment_id:p.id,p_gateway_reference:proof,p_gateway_transaction_id:null,p_method:"Bank transfer",p_receipt_number:number,p_storage_path:path});if(settle)throw settle;await db.from("audit_logs").insert({actor_id:s.id,action:"payment.bank_transfer_reconciled",entity_type:"payment",entity_id:p.id,details:{before:{status:p.status},after:{status:"paid",bank_reference:proof},note:String(b.note||"").slice(0,400)}});const {data:r}=await db.from("payment_receipts").select("*").eq("payment_id",p.id).single();await ariEvent("payment.succeeded",book,Number(p.amount),"paid",{gateway_reference:proof,receipt_number:number});const {data:receiptRow}=await db.from("payment_receipts").select("*").eq("payment_id",p.id).single();const {data:signedReceipt}=await db.storage.from("aryhills-receipts").createSignedUrl(path,604800);if(book.email&&Deno.env.get("RESEND_API_KEY")){const mail=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+Deno.env.get("RESEND_API_KEY"),"Content-Type":"application/json"},body:JSON.stringify({from:Deno.env.get("RESEND_FROM_EMAIL")||"Aryhills Hotel <receipts@aryhills.com>",to:[book.email],subject:"Your Aryhills payment receipt · "+number,html:"<p>Your bank transfer has been verified. Your receipt is ready.</p><p><a href='"+(signedReceipt?.signedUrl||"")+"'>Download receipt</a></p><p>Aryhills Hotel & Towers · +234 805 030 3270</p>"})});await db.from("payment_receipts").update({email_status:mail.ok?"sent":"failed",emailed_at:mail.ok?new Date().toISOString():null}).eq("id",receiptRow.id);}await ariEvent("receipt.issued",book,Number(p.amount),"issued",{gateway_reference:proof,receipt_number:number,receipt_url:signedReceipt?.signedUrl||null});return out({ok:true,receipt_number:number},200,origin);}if(a==="refund"){const s=await staff(req),{data:p,error}=await db.from("payments").select("*").eq("id",b.payment_id).single();if(error)throw error;if(!["paid","partially_paid"].includes(p.status))return out({error:"Only settled payments can be refunded."},409,origin);if(!["paystack","flutterwave"].includes(p.provider))return out({error:"This was recorded as a manual payment. Process the refund with the hotel accounts team rather than through an online gateway."},409,origin);const amount=Number(b.amount),remaining=Number(p.amount)-Number(p.refunded_amount||0);if(!Number.isFinite(amount)||amount<=0||amount>remaining)return out({error:"Enter a valid refund amount."},400,origin);const reason=String(b.reason||"Guest refund").slice(0,300);let result:any;if(p.provider==="paystack"){const r=await fetch("https://api.paystack.co/refund",{method:"POST",headers:{Authorization:"Bearer "+Deno.env.get("PAYSTACK_SECRET_KEY"),"Content-Type":"application/json"},body:JSON.stringify({transaction:p.provider_reference,amount:Math.round(amount*100),customer_note:reason})});result=await r.json();if(!r.ok||!result.status)throw new Error(result.message||"Refund request failed.");}else{const r=await fetch("https://api.flutterwave.com/v3/transactions/"+encodeURIComponent(p.gateway_transaction_id)+"/refund",{method:"POST",headers:{Authorization:"Bearer "+Deno.env.get("FLUTTERWAVE_SECRET_KEY"),"Content-Type":"application/json"},body:JSON.stringify({amount})});result=await r.json();if(!r.ok||result.status!=="success")throw new Error(result.message||"Refund request failed.");}const refunded=Number(p.refunded_amount||0)+amount,status=refunded>=Number(p.amount)?"refunded":"paid";await db.from("payments").update({refunded_amount:refunded,status,updated_at:new Date().toISOString()}).eq("id",p.id);const book=await bookingForPayment(p);const {data:originalReceipt}=await db.from("payment_receipts").select("id").eq("payment_id",p.id).maybeSingle();if(originalReceipt){const {data:adjustmentNo,error:adjustmentError}=await db.rpc("next_aryhills_credit_note_number");if(!adjustmentError)await db.from("payment_receipt_adjustments").insert({adjustment_number:adjustmentNo,receipt_id:originalReceipt.id,payment_id:p.id,adjustment_type:"refund",amount,reason,issued_by:s.id,details:{gateway:p.provider,gateway_reference:p.provider_reference}});}const paymentColumn=p.reservation_id?"reservation_id":"event_booking_id";const bookingTable=p.reservation_id?"reservations":"event_bookings";const {data:allPaid}=await db.from("payments").select("amount,refunded_amount,status").eq(paymentColumn,p.reservation_id||p.event_booking_id).in("status",["paid","partially_paid","refunded"]);const received=(allPaid||[]).reduce((n,x)=>n+Math.max(0,Number(x.amount)-Number(x.refunded_amount||0)),0);await db.from(bookingTable).update({payment_status:received<=0?"refunded":received>=book.total?"paid":"partially_paid"}).eq("id",book.id);await ariEvent("payment.refunded",book,amount,"refunded",{reason_code:reason,gateway_reference:p.provider_reference});await db.from("audit_logs").insert({actor_id:s.id,action:"payment.refunded",entity_type:"payment",entity_id:p.id,details:{before:{refunded_amount:p.refunded_amount,status:p.status},after:{refunded_amount:refunded,status},amount,reason,gateway_response:result.data||result}});return out({ok:true,refunded_amount:refunded,status},200,origin);}if(a==="record_manual_payment"){const s=await staff(req,["owner","admin","manager","finance","front_desk"]);const reservationId=String(b.reservation_id||"");const eventBookingId=String(b.event_booking_id||"");if(Boolean(reservationId)===Boolean(eventBookingId))return out({error:"Choose exactly one confirmed room reservation or event booking."},400,origin);let book:any;if(reservationId){const {data:r,error}=await db.from("reservations").select("id,confirmation_code,status,total_amount,check_in,check_out,room:rooms(room_number),room_type:room_types(name),guest:guests(first_name,last_name,email)").eq("id",reservationId).single();if(error)throw error;book={kind:"room",id:r.id,reference:r.confirmation_code,status:r.status,total:Number(r.total_amount),name:[r.guest?.first_name,r.guest?.last_name].filter(Boolean).join(" ")||"Aryhills guest",email:r.guest?.email,item:r.room?.room_number?"Room "+r.room.room_number:(r.room_type?.name||"Room reservation"),start:r.check_in,end:r.check_out};}else{const {data:e,error}=await db.from("event_bookings").select("id,confirmation_code,status,quoted_amount,contact_name,contact_email,event:events(name,start_at,end_at,venue)").eq("id",eventBookingId).single();if(error)throw error;book={kind:"event",id:e.id,reference:e.confirmation_code,status:e.status,total:Number(e.quoted_amount),name:e.contact_name||"Aryhills guest",email:e.contact_email,item:e.event?.name||e.event?.venue||"Event space booking",start:e.event?.start_at?.slice(0,10),end:e.event?.end_at?.slice(0,10)};}if(book.status!=="confirmed"||book.total<=0)return out({error:"Only hotel-confirmed bookings with a final amount can receive a payment."},409,origin);const {balance}=await totals(book),amount=Number(b.amount),method=String(b.method||"cash");if(!["cash","pos","card","other","bank_transfer","banktransfer"].includes(method)||!Number.isFinite(amount)||amount<=0||amount>balance)return out({error:"Enter a valid manual payment amount and method within the confirmed balance."},400,origin);const reference=String(b.provider_reference||b.bank_reference||"").trim().slice(0,120);if(method.includes("bank")&&reference.length<4)return out({error:"Enter the bank transfer reference before reconciling."},400,origin);const {data:p,error:insertError}=await db.from("payments").insert({reservation_id:reservationId||null,event_booking_id:eventBookingId||null,amount,currency:"NGN",method,provider:"manual",provider_reference:reference||("MANUAL-"+crypto.randomUUID()),status:"pending",payment_mode:amount>=balance?"full":"deposit",reconciliation_status:method.includes("bank")?"verified":"not_required",recorded_by:s.id,reconciled_by:method.includes("bank")?s.id:null,reconciled_at:method.includes("bank")?new Date().toISOString():null,idempotency_key:"manual_"+crypto.randomUUID()}).select("*").single();if(insertError)throw insertError;const {data:number,error:numberError}=await db.rpc("next_aryhills_receipt_number");if(numberError)throw numberError;const path=number+".pdf",bytes=await receiptPdf({...p,method,provider_reference:p.provider_reference},book,number,Math.max(0,balance-amount));const {error:upload}=await db.storage.from("aryhills-receipts").upload(path,bytes,{contentType:"application/pdf",upsert:false});if(upload)throw upload;const {error:settle}=await db.rpc("settle_aryhills_payment",{p_payment_id:p.id,p_gateway_reference:p.provider_reference,p_gateway_transaction_id:null,p_method:method,p_receipt_number:number,p_storage_path:path});if(settle)throw settle;await db.from("audit_logs").insert({actor_id:s.id,action:"payment.manual_recorded",entity_type:"payment",entity_id:p.id,details:{before:null,after:{booking_reference:book.reference,amount,method,reference:p.provider_reference,status:"paid"}}});const {data:issuedReceipt}=await db.from("payment_receipts").select("*").eq("payment_id",p.id).single();const {data:signedReceipt}=await db.storage.from("aryhills-receipts").createSignedUrl(path,604800);if(book.email&&Deno.env.get("RESEND_API_KEY")){const mail=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+Deno.env.get("RESEND_API_KEY"),"Content-Type":"application/json"},body:JSON.stringify({from:Deno.env.get("RESEND_FROM_EMAIL")||"Aryhills Hotel <receipts@aryhills.com>",to:[book.email],subject:"Your Aryhills payment receipt · "+number,html:"<p>Your payment has been recorded and your receipt is ready.</p><p><a href='"+(signedReceipt?.signedUrl||"")+"'>Download receipt</a></p><p>Aryhills Hotel & Towers · +234 805 030 3270</p>"})});await db.from("payment_receipts").update({email_status:mail.ok?"sent":"failed",emailed_at:mail.ok?new Date().toISOString():null}).eq("id",issuedReceipt.id);}await ariEvent("payment.succeeded",book,amount,"paid",{gateway_reference:p.provider_reference,receipt_number:number});await ariEvent("receipt.issued",book,amount,"issued",{gateway_reference:p.provider_reference,receipt_number:number,receipt_url:signedReceipt?.signedUrl||null});return out({ok:true,payment_id:p.id,receipt_number:number},200,origin);}if(a==="admin_receipt_url"||a==="resend_receipt"){const s=await staff(req),{data:r,error}=await db.from("payment_receipts").select("*").eq("receipt_number",String(b.receipt_number||"")).single();if(error)throw error;if(a==="admin_receipt_url"){await db.from("audit_logs").insert({actor_id:s.id,action:"receipt.download_link_created",entity_type:"payment_receipt",entity_id:r.receipt_number,details:{receipt_number:r.receipt_number}});return out({receipt_number:r.receipt_number,receipt_url:await signedUrl(r.storage_path)},200,origin);}const {data:p}=await db.from("payments").select("*").eq("id",r.payment_id).single(),book=await bookingForPayment(p);if(!book.email||!Deno.env.get("RESEND_API_KEY"))return out({error:"Guest email or email service is not configured."},409,origin);const link=await signedUrl(r.storage_path),resp=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+Deno.env.get("RESEND_API_KEY"),"Content-Type":"application/json"},body:JSON.stringify({from:Deno.env.get("RESEND_FROM_EMAIL")||"Aryhills Hotel <receipts@aryhills.com>",to:[book.email],subject:"Your Aryhills receipt · "+r.receipt_number,html:"<p>Your Aryhills receipt is ready.</p><p><a href='"+link+"'>Download receipt</a></p><p>+234 805 030 3270</p>"})});await db.from("payment_receipts").update({email_status:resp.ok?"sent":"failed",emailed_at:resp.ok?new Date().toISOString():null}).eq("id",r.id);await db.from("audit_logs").insert({actor_id:s.id,action:"receipt.resent",entity_type:"payment_receipt",entity_id:r.id,details:{before:{email_status:r.email_status},after:{receipt_number:r.receipt_number,email_status:resp.ok?"sent":"failed"}}});return out({ok:resp.ok},200,origin);}if(a==="dispatch_ari"){const s=await staff(req);const result=await dispatchAri();await db.from("audit_logs").insert({actor_id:s.id,action:"ari.payment_events_retried",entity_type:"ari_payment_outbox",details:result});return out(result,200,origin);}if(a==="dispatch_ari_cron"){if(!cronAuth)return out({error:"Not authorised."},401,origin);return out(await dispatchAri(),200,origin);}return out({error:"Unknown payment action."},400,origin);}catch(e){console.error("payment service",e);return out({error:String((e as any).message||"Payment service unavailable.")},Number((e as any).status||500),origin);}});
+import fontkit from "npm:@pdf-lib/fontkit@1.1.1";
+
+const allowed = new Set(["https://aryhills.com", "https://www.aryhills.com"]);
+const preview = /^https:\/\/aryhills-hotel-[a-z0-9-]+\.vercel\.app$/;
+const cors = (origin: string | null) => ({
+  "Access-Control-Allow-Origin": origin && (allowed.has(origin) || preview.test(origin)) ? origin : "https://aryhills.com",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-paystack-signature, verif-hash, flutterwave-signature",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
+  "Content-Type": "application/json",
+});
+const reply = (body: unknown, status = 200, origin: string | null = null) =>
+  new Response(JSON.stringify(body), { status, headers: cors(origin) });
+const digits = (s: string) => String(s || "").replace(/\D/g, "");
+const naira = (n: number) => "₦" + new Intl.NumberFormat("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+const safeEqual = (a: string, b: string) => {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+};
+const hmac = async (secret: string, value: string, algorithm: "SHA-256" | "SHA-512" = "SHA-256", encoding: "hex" | "base64" = "hex") => {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: algorithm }, false, ["sign"]);
+  const bytes = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
+  return encoding === "base64" ? btoa(String.fromCharCode(...bytes)) : Array.from(bytes).map(x => x.toString(16).padStart(2, "0")).join("");
+};
+const json = async (url: string, init: RequestInit) => {
+  const response = await fetch(url, init);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.message || data?.error || "Payment provider request failed.");
+  return data;
+};
+const secret = (name: string) => {
+  const direct = Deno.env.get(name);
+  if (direct) return direct;
+  const map = Deno.env.get("SUPABASE_SECRET_KEYS");
+  if (map) { try { const parsed = JSON.parse(map); if (parsed.default) return parsed.default; } catch {} }
+  return "";
+};
+const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || secret("SUPABASE_SECRET_KEY");
+const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+const bucket = "aryhills-receipts";
+const publicBase = Deno.env.get("ARYHILLS_PUBLIC_URL") || "https://aryhills.com";
+const paymentUrl = (path: string) => "https://api.paystack.co" + path;
+const flwUrl = (path: string) => "https://api.flutterwave.com/v3" + path;
+const audit = async (actor: string | null, action: string, entity: string, id: string | null, details: Record<string, unknown>) => {
+  const { error } = await db.from("audit_logs").insert({ actor_id: actor, action, entity_type: entity, entity_id: id, details });
+  if (error) console.error("audit log failed", error.message);
+};
+const queueAri = async (event: string, payload: Record<string, unknown>) => {
+  const { error } = await db.from("ari_payment_outbox").insert({
+    event_type: event,
+    booking_reference: String(payload.booking_reference || ""),
+    guest_name: String(payload.guest_name || "Guest"),
+    amount: Number(payload.amount || 0),
+    currency: "NGN",
+    status: String(payload.status || "pending"),
+    gateway_reference: payload.gateway_reference || null,
+    receipt_number: payload.receipt_number || null,
+    receipt_url: payload.receipt_url || null,
+    reason_code: payload.reason_code || null,
+    payload,
+  });
+  if (error) console.error("Ari outbox insert failed", error.message);
+};
+const deliverAri = async (limit = 20) => {
+  const target = Deno.env.get("ARI_PAYMENT_WEBHOOK_URL");
+  const signingSecret = Deno.env.get("ARI_PAYMENT_WEBHOOK_SECRET");
+  if (!target || !signingSecret) return { sent: 0, skipped: true };
+  const { data: rows, error } = await db.from("ari_payment_outbox").select("*")
+    .neq("delivery_status", "delivered").lte("next_attempt_at", new Date().toISOString())
+    .order("created_at").limit(limit);
+  if (error) throw error;
+  let sent = 0;
+  for (const row of rows || []) {
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const body = JSON.stringify(row.payload);
+    const signature = await hmac(signingSecret, timestamp + "." + body);
+    let status = 0, errorText = "";
+    try {
+      const response = await fetch(target, { method: "POST", headers: {
+        "Content-Type": "application/json",
+        "X-Aryhills-Timestamp": timestamp,
+        "X-Aryhills-Signature": "sha256=" + signature,
+        "X-Aryhills-Event": row.event_type,
+      }, body });
+      status = response.status;
+      if (!response.ok) errorText = (await response.text()).slice(0, 500);
+    } catch (e) { errorText = String(e).slice(0, 500); }
+    const attempts = Number(row.attempts || 0) + 1;
+    const delivered = status >= 200 && status < 300;
+    const delay = Math.min(24 * 60 * 60, 60 * Math.pow(2, Math.min(attempts - 1, 10)));
+    await db.from("ari_payment_outbox").update({
+      delivery_status: delivered ? "delivered" : "failed",
+      attempts, last_attempt_at: new Date().toISOString(), last_http_status: status || null,
+      last_error: delivered ? null : errorText, delivered_at: delivered ? new Date().toISOString() : null,
+      next_attempt_at: new Date(Date.now() + delay * 1000).toISOString(),
+    }).eq("id", row.id);
+    if (delivered) sent++;
+  }
+  return { sent, skipped: false };
+};
+const receiptLink = async (path: string) => {
+  const { data, error } = await db.storage.from(bucket).createSignedUrl(path, 60 * 60 * 24 * 365);
+  if (error) throw error;
+  return data.signedUrl;
+};
+const sendReceiptEmail = async (email: string | null, guest: string, receiptNo: string, url: string, bookingRef: string) => {
+  const apiKey = Deno.env.get("RESEND_API_KEY"), from = Deno.env.get("RESEND_FROM");
+  if (!email || !apiKey || !from) return false;
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST", headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from, to: [email], subject: "Your Aryhills payment receipt · " + receiptNo,
+      html: "<div style='font-family:Arial,sans-serif;color:#4b3021;max-width:560px;margin:auto;padding:28px;background:#fbf8f2'><div style='font:28px Georgia;letter-spacing:5px'>ARYHILLS</div><p style='color:#987957;letter-spacing:2px;font-size:10px'>HOTEL &amp; TOWERS · ILESA</p><h2 style='font:24px Georgia'>Your payment receipt is ready.</h2><p>Dear " + guest.replace(/[<>]/g, "") + ",</p><p>We have verified your payment for booking <b>" + bookingRef + "</b>.</p><p>Receipt number: <b>" + receiptNo + "</b></p><p><a href='" + url + "' style='display:inline-block;padding:13px 18px;background:#765238;color:#fffaf3;text-decoration:none'>Download receipt</a></p><p style='font-size:12px;color:#806d5b'>For assistance, call +234 805 030 3270.</p></div>",
+    }),
+  });
+  return response.ok;
+};
+const makeReceiptPdf = async (r: Record<string, any>) => {
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage([595.28, 841.89]);
+  let regular: any, bold: any, supportsNaira = false;
+  try {
+    pdf.registerFontkit(fontkit);
+    const fontResponse = await fetch("https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans%5Bwght%5D.ttf");
+    if (!fontResponse.ok) throw new Error("Unicode font unavailable");
+    const fontBytes = await fontResponse.arrayBuffer();
+    regular = await pdf.embedFont(fontBytes, { subset: true });
+    bold = regular;
+    supportsNaira = true;
+  } catch {
+    regular = await pdf.embedFont(StandardFonts.Helvetica);
+    bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  }
+  const brown = rgb(0.294, 0.188, 0.129), muted = rgb(0.53, 0.42, 0.32), line = rgb(0.86, 0.78, 0.68), paper = rgb(0.984, 0.973, 0.949);
+  page.drawRectangle({ x: 0, y: 0, width: 595, height: 842, color: paper });
+  page.drawRectangle({ x: 34, y: 34, width: 527, height: 774, borderColor: line, borderWidth: 1 });
+  page.drawCircle({ x: 75, y: 750, size: 22, borderColor: muted, borderWidth: 1.5 });
+  page.drawText("A", { x: 68, y: 742, size: 22, font: bold, color: brown });
+  page.drawText("ARYHILLS", { x: 111, y: 753, size: 24, font: bold, color: brown, characterSpacing: 3 });
+  page.drawText("HOTEL & TOWERS  ·  ILESA, OSUN STATE, NIGERIA", { x: 111, y: 735, size: 8, font: regular, color: muted });
+  page.drawLine({ start: { x: 58, y: 708 }, end: { x: 537, y: 708 }, thickness: 1, color: line });
+  page.drawText("PAYMENT RECEIPT", { x: 58, y: 670, size: 10, font: bold, color: muted, characterSpacing: 2 });
+  page.drawText(String(r.receipt_number), { x: 58, y: 631, size: 25, font: bold, color: brown });
+  page.drawText("COMPUTER-GENERATED RECEIPT", { x: 58, y: 610, size: 8, font: bold, color: muted, characterSpacing: 1 });
+  const rows = [
+    ["GUEST", r.guest_name], ["BOOKING REFERENCE", r.booking_reference], ["ROOM / SPACE", r.item_description],
+    ["DATES", [r.stay_start, r.stay_end].filter(Boolean).join(" — ") || "As agreed with the hotel"],
+    ["AMOUNT PAID", naira(Number(r.amount_paid))], ["PAYMENT METHOD", r.payment_method || "Online payment"],
+    ["GATEWAY", r.gateway], ["GATEWAY REFERENCE", r.gateway_reference],
+    ["AMOUNT OUTSTANDING", naira(Number(r.amount_outstanding || 0))],
+    ["BALANCE DUE", r.balance_due_at || (Number(r.amount_outstanding) > 0 ? "As agreed with the hotel" : "—")],
+    ["ISSUED", new Date(r.issued_at).toLocaleString("en-NG", { timeZone: "Africa/Lagos" })],
+  ];
+  let y = 565;
+  for (const [label, value] of rows) {
+    page.drawText(label, { x: 58, y, size: 7, font: bold, color: muted, characterSpacing: 1 });
+    let text = String(value || "—").slice(0, 68);
+    if (!supportsNaira) text = text.replaceAll("₦", "NGN ");
+    page.drawText(text, { x: 58, y: y - 17, size: 10, font: regular, color: brown });
+    y -= 43;
+    if (y < 130) break;
+  }
+  page.drawLine({ start: { x: 58, y: 100 }, end: { x: 537, y: 100 }, thickness: 1, color: line });
+  page.drawText("ARYHILLS HOTEL & TOWERS  ·  +234 805 030 3270", { x: 58, y: 78, size: 8, font: bold, color: brown });
+  page.drawText("This is a computer-generated receipt.", { x: 58, y: 60, size: 8, font: regular, color: muted });
+  return await pdf.save();
+};
+const getBooking = async (ref: string, phone: string) => {
+  const normalized = ref.trim().toUpperCase(), number = digits(phone);
+  const { data: room, error: roomError } = await db.from("reservations")
+    .select("id,confirmation_code,status,payment_status,total_amount,check_in,check_out,guest:guests(first_name,last_name,email,phone),room_type:room_types(name),room:rooms(room_number)")
+    .eq("confirmation_code", normalized).maybeSingle();
+  if (roomError) throw roomError;
+  if (room) {
+    if (digits(room.guest?.phone || "") !== number) return null;
+    return { type: "room", id: room.id, reference: room.confirmation_code, status: room.status, total: Number(room.total_amount), start: room.check_in, end: room.check_out, guest: [room.guest?.first_name, room.guest?.last_name].filter(Boolean).join(" ") || "Guest", email: room.guest?.email || null, phone: room.guest?.phone, item: room.room?.room_number || room.room_type?.name || "Room to be assigned", confirmed: room.status === "confirmed" || room.status === "checked_in", paymentStatus: room.payment_status };
+  }
+  const { data: event, error: eventError } = await db.from("event_bookings")
+    .select("id,confirmation_code,status,payment_status,quoted_amount,contact_name,contact_email,contact_phone,event:events(name,venue,start_at,end_at)")
+    .eq("confirmation_code", normalized).maybeSingle();
+  if (eventError) throw eventError;
+  if (!event || digits(event.contact_phone || "") !== number) return null;
+  return { type: "event", id: event.id, reference: event.confirmation_code, status: event.status, total: Number(event.quoted_amount), start: event.event?.start_at?.slice(0, 10) || null, end: event.event?.end_at?.slice(0, 10) || null, guest: event.contact_name, email: event.contact_email, phone: event.contact_phone, item: event.event?.name || event.event?.venue || "Event space", confirmed: event.status === "confirmed", paymentStatus: event.payment_status };
+};
+const getStaff = async (req: Request) => {
+  const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  if (!token) throw new Error("STAFF_AUTH_REQUIRED");
+  const { data: auth, error } = await db.auth.getUser(token);
+  if (error || !auth.user) throw new Error("STAFF_AUTH_REQUIRED");
+  const { data: profile, error: profileError } = await db.from("staff_profiles").select("id,full_name,email,role,is_active").eq("id", auth.user.id).maybeSingle();
+  if (profileError || !profile?.is_active) throw new Error("STAFF_FORBIDDEN");
+  return { user: auth.user, profile };
+};
+const managerRoles = ["owner", "admin", "manager"];
+const financeRoles = [...managerRoles, "finance"];
+const paymentStaffRoles = [...financeRoles, "front_desk"];
+const requireRole = (profile: any, roles: string[]) => { if (!roles.includes(profile.role)) throw new Error("STAFF_FORBIDDEN"); };
+const addOutboxAndDeliver = async (event: string, payload: Record<string, unknown>) => { await queueAri(event, payload); try { await deliverAri(10); } catch (e) { console.error("Ari dispatch deferred", String(e)); } };
+const signedReceiptList = async (rows: any[]) => Promise.all((rows || []).map(async r => ({ ...r, receipt_url: await receiptLink(r.storage_path) })));
+const issueReceipt = async (payment: any, booking: any, gatewayRef: string, transactionId: string | null, method: string) => {
+  const { data: existing } = await db.from("payment_receipts").select("*").eq("payment_id", payment.id).maybeSingle();
+  if (existing) return { receipt: existing, receipt_url: await receiptLink(existing.storage_path), already_issued: true };
+  const { data: number, error: numberError } = await db.rpc("next_aryhills_receipt_number");
+  if (numberError || !number) throw numberError || new Error("Receipt number could not be reserved.");
+  const relation = booking.type === "room" ? { reservation_id: booking.id } : { event_booking_id: booking.id };
+  const { data: earlierPayments } = await db.from("payments").select("id,amount,refunded_amount,status").match(relation).in("status", ["paid", "partially_paid"]);
+  const alreadyPaid = (earlierPayments || []).filter((p: any) => p.id !== payment.id).reduce((sum: number, p: any) => sum + Number(p.amount) - Number(p.refunded_amount || 0), 0);
+  const outstanding = Math.max(0, booking.total - alreadyPaid - Number(payment.amount));
+  const receiptDraft = {
+    receipt_number: number, guest_name: booking.guest, booking_reference: booking.reference,
+    item_description: booking.item, stay_start: booking.start, stay_end: booking.end,
+    amount_paid: Number(payment.amount), amount_outstanding: outstanding,
+    balance_due_at: outstanding > 0 ? (booking.end || null) : null, payment_method: method, gateway: payment.provider,
+    gateway_reference: gatewayRef, issued_at: new Date().toISOString(),
+  };
+  const pdfBytes = await makeReceiptPdf(receiptDraft);
+  const path = number + ".pdf";
+  const { error: uploadError } = await db.storage.from(bucket).upload(path, pdfBytes, { contentType: "application/pdf", upsert: false });
+  if (uploadError && !String(uploadError.message).toLowerCase().includes("already exists")) throw uploadError;
+  const { data: settled, error: settleError } = await db.rpc("settle_aryhills_payment", {
+    p_payment_id: payment.id, p_gateway_reference: gatewayRef, p_gateway_transaction_id: transactionId,
+    p_method: method, p_receipt_number: number, p_storage_path: path,
+  });
+  if (settleError) throw settleError;
+  const receipt = { ...receiptDraft, ...(settled || {}), storage_path: path };
+  const url = await receiptLink(path);
+  const emailSent = await sendReceiptEmail(booking.email, booking.guest, number, url, booking.reference);
+  await db.from("payment_receipts").update({ email_status: emailSent ? "sent" : "failed", emailed_at: emailSent ? new Date().toISOString() : null }).eq("payment_id", payment.id);
+  const basePayload = { booking_reference: booking.reference, guest_name: booking.guest, amount: Number(payment.amount), currency: "NGN", timestamp: new Date().toISOString(), status: "succeeded", receipt_url: url };
+  await addOutboxAndDeliver("payment.succeeded", { ...basePayload, gateway_reference: gatewayRef, receipt_number: number });
+  await addOutboxAndDeliver("receipt.issued", { ...basePayload, receipt_number: number });
+  return { receipt, receipt_url: url, email_sent: emailSent, already_issued: false };
+};
+const verifyProviderPayment = async (payment: any, transactionId?: string) => {
+  if (payment.provider === "paystack") {
+    const key = Deno.env.get("PAYSTACK_SECRET_KEY");
+    if (!key) throw new Error("Paystack is not configured.");
+    const result = await json(paymentUrl("/transaction/verify/" + encodeURIComponent(payment.provider_reference)), { headers: { Authorization: "Bearer " + key } });
+    const tx = result.data;
+    return { ok: tx?.status === "success" && tx?.currency === "NGN" && Number(tx?.amount) === Math.round(Number(payment.amount) * 100), reference: tx?.reference, transaction_id: String(tx?.id || ""), method: tx?.channel || payment.method || "online" };
+  }
+  const key = Deno.env.get("FLUTTERWAVE_SECRET_KEY");
+  if (!key) throw new Error("Flutterwave is not configured.");
+  let result;
+  if (transactionId) result = await json(flwUrl("/transactions/" + encodeURIComponent(transactionId) + "/verify"), { headers: { Authorization: "Bearer " + key } });
+  else result = await json(flwUrl("/transactions/verify_by_reference?tx_ref=" + encodeURIComponent(payment.provider_reference)), { headers: { Authorization: "Bearer " + key } });
+  const tx = result.data;
+  return { ok: tx?.status === "successful" && tx?.currency === "NGN" && tx?.tx_ref === payment.provider_reference && Number(tx?.amount) === Number(payment.amount), reference: tx?.tx_ref, transaction_id: String(tx?.id || ""), method: tx?.payment_type || payment.method || "online" };
+};
+const finalizePayment = async (payment: any, transactionId?: string) => {
+  const verified = await verifyProviderPayment(payment, transactionId);
+  if (!verified.ok || verified.reference !== payment.provider_reference) throw new Error("Gateway verification did not match the expected booking payment.");
+  const booking = await getBookingByPayment(payment);
+  const receipt = await issueReceipt(payment, booking, payment.provider_reference, verified.transaction_id, verified.method);
+  return receipt;
+};
+const getBookingByPayment = async (payment: any) => {
+  if (payment.reservation_id) {
+    const { data: r, error } = await db.from("reservations").select("id,confirmation_code,total_amount,check_in,check_out,guest:guests(first_name,last_name,email),room_type:room_types(name),room:rooms(room_number)").eq("id", payment.reservation_id).single();
+    if (error) throw error;
+    return { type: "room", id: r.id, reference: r.confirmation_code, total: Number(r.total_amount), start: r.check_in, end: r.check_out, guest: [r.guest?.first_name, r.guest?.last_name].filter(Boolean).join(" ") || "Guest", email: r.guest?.email || null, item: r.room?.room_number || r.room_type?.name || "Room to be assigned" };
+  }
+  const { data: e, error } = await db.from("event_bookings").select("id,confirmation_code,quoted_amount,contact_name,contact_email,event:events(name,venue,start_at,end_at)").eq("id", payment.event_booking_id).single();
+  if (error) throw error;
+  return { type: "event", id: e.id, reference: e.confirmation_code, total: Number(e.quoted_amount), start: e.event?.start_at?.slice(0, 10) || null, end: e.event?.end_at?.slice(0, 10) || null, guest: e.contact_name, email: e.contact_email, item: e.event?.name || e.event?.venue || "Event space" };
+};
+const providerInit = async (provider: string, payment: any, booking: any) => {
+  const callback = publicBase + "/?payment=return";
+  if (provider === "paystack") {
+    const key = Deno.env.get("PAYSTACK_SECRET_KEY");
+    if (!key) throw new Error("Paystack secret key is not configured.");
+    const result = await json(paymentUrl("/transaction/initialize"), {
+      method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: booking.email, amount: Math.round(Number(payment.amount) * 100), currency: "NGN", reference: payment.provider_reference, callback_url: callback, channels: ["card", "bank_transfer", "ussd"], metadata: { booking_reference: booking.reference, payment_id: payment.id } }),
+    });
+    return { url: result.data.authorization_url, access_code: result.data.access_code };
+  }
+  const key = Deno.env.get("FLUTTERWAVE_SECRET_KEY");
+  if (!key) throw new Error("Flutterwave secret key is not configured.");
+  const result = await json(flwUrl("/payments"), {
+    method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+    body: JSON.stringify({ tx_ref: payment.provider_reference, amount: Number(payment.amount), currency: "NGN", redirect_url: callback, customer: { email: booking.email, name: booking.guest, phonenumber: booking.phone }, customizations: { title: "Aryhills Hotel & Towers", description: "Booking payment " + booking.reference }, payment_options: "card,banktransfer,ussd", meta: { payment_id: payment.id, booking_reference: booking.reference } }),
+  });
+  return { url: result.data.link, access_code: null };
+};
+const guestPaymentStatus = async (body: any) => {
+  const booking = await getBooking(String(body.booking_reference || ""), String(body.phone || ""));
+  if (!booking) throw new Error("We couldn't verify those booking details. Check the reference and phone number.");
+  const { data: settings } = await db.from("payment_settings").select("*").eq("id", true).maybeSingle();
+  const relation = booking.type === "room" ? { reservation_id: booking.id } : { event_booking_id: booking.id };
+  const { data: payments, error } = await db.from("payments").select("id,amount,refunded_amount,status,provider,provider_reference,method,paid_at,created_at").match(relation).order("created_at", { ascending: false });
+  if (error) throw error;
+  const paid = (payments || []).filter(p => ["paid", "partially_paid"].includes(p.status)).reduce((sum, p) => sum + Number(p.amount) - Number(p.refunded_amount || 0), 0);
+  const balance = Math.max(0, booking.total - paid);
+  const { data: receiptRows, error: receiptError } = await db.from("payment_receipts").select("receipt_number,amount_paid,amount_outstanding,balance_due_at,issued_at,storage_path").eq(booking.type === "room" ? "reservation_id" : "event_booking_id", booking.id).order("issued_at", { ascending: false });
+  if (receiptError) throw receiptError;
+  const receipts = await signedReceiptList(receiptRows || []);
+  const current = (payments || [])[0];
+  return {
+    booking_reference: booking.reference, guest_name: booking.guest, booking_status: booking.status,
+    confirmed: booking.confirmed, total_amount: booking.total, amount_paid: paid, balance_due: balance,
+    payment_status: balance <= 0 && paid > 0 ? "fully_paid" : paid > 0 ? "deposit_paid" : current?.status || "pending",
+    can_pay: booking.confirmed && balance > 0, payment_mode: settings?.payment_mode || "full",
+    gateway: settings?.primary_gateway || "paystack", payments, receipts,
+  };
+};
+const rateLimit = async (req: Request, action: string) => {
+  const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + "|" + action + "|" + serviceKey));
+  const hash = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+  const bucketStart = new Date(Math.floor(Date.now() / 3600000) * 3600000).toISOString();
+  const { data, error } = await db.rpc("consume_guest_enquiry_rate_limit", { p_ip_hash: hash, p_bucket_start: bucketStart, p_limit: 8 });
+  if (error || !data) throw new Error("RATE_LIMITED");
+};
+const initiatePayment = async (req: Request, body: any) => {
+  await rateLimit(req, "payment_initiate");
+  const booking = await getBooking(String(body.booking_reference || ""), String(body.phone || ""));
+  if (!booking) throw new Error("We couldn't verify those booking details. Check the reference and phone number.");
+  if (!booking.confirmed || booking.total <= 0) throw new Error("Your booking must be confirmed with a final amount before payment.");
+  if (!booking.email) throw new Error("Please contact the hotel to add an email address before paying online.");
+  const idempotency = String(body.idempotency_key || "");
+  if (!/^[A-Za-z0-9._:-]{12,128}$/.test(idempotency)) throw new Error("A valid payment request key is required.");
+  const relation = booking.type === "room" ? { reservation_id: booking.id } : { event_booking_id: booking.id };
+  const { data: existingKey } = await db.from("payments").select("*").eq("idempotency_key", idempotency).maybeSingle();
+  if (existingKey) return existingKey.checkout_url ? { checkout_url: existingKey.checkout_url, reference: existingKey.provider_reference } : { error: "This payment request is already being processed." };
+  const { data: settings, error: settingsError } = await db.from("payment_settings").select("*").eq("id", true).single();
+  if (settingsError) throw settingsError;
+  const { data: prior, error: priorError } = await db.from("payments").select("id,status,checkout_url,expires_at").match(relation).eq("status", "pending").maybeSingle();
+  if (priorError) throw priorError;
+  if (prior && prior.expires_at && new Date(prior.expires_at).getTime() > Date.now() && prior.checkout_url) return { checkout_url: prior.checkout_url, reference: "existing-pending-payment" };
+  if (prior) await db.from("payments").update({ status: "failed", failure_code: "checkout_expired", failure_message: "Previous checkout expired", updated_at: new Date().toISOString() }).eq("id", prior.id);
+  const { data: history } = await db.from("payments").select("amount,refunded_amount,status").match(relation).in("status", ["paid", "partially_paid"]);
+  const paid = (history || []).reduce((sum, p) => sum + Number(p.amount) - Number(p.refunded_amount || 0), 0);
+  const remaining = Math.max(0, booking.total - paid);
+  if (remaining <= 0) throw new Error("This booking is already fully paid.");
+  const mode = settings.payment_mode;
+  let amount = remaining;
+  if (mode === "deposit") amount = settings.deposit_type === "fixed" ? Math.min(remaining, Number(settings.deposit_value)) : Math.min(remaining, booking.total * Number(settings.deposit_value) / 100);
+  amount = Math.round(amount * 100) / 100;
+  if (amount <= 0) throw new Error("The configured deposit amount is not valid.");
+  const reference = "ARY-" + crypto.randomUUID().replaceAll("-", "").slice(0, 20).toUpperCase();
+  const { data: payment, error: insertError } = await db.from("payments").insert({
+    ...relation, amount, currency: "NGN", method: body.payment_method || "card", provider: settings.primary_gateway,
+    provider_reference: reference, idempotency_key: idempotency, payment_mode: mode, status: "pending",
+    balance_due_at: booking.end || null, expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+  }).select("*").single();
+  if (insertError) throw insertError;
+  await queueAri("payment.initiated", { booking_reference: booking.reference, guest_name: booking.guest, amount, currency: "NGN", mode, status: "initiated", timestamp: new Date().toISOString() });
+  const providers = [settings.primary_gateway, ...(settings.fallback_enabled ? [settings.primary_gateway === "paystack" ? "flutterwave" : "paystack"] : [])];
+  let checkout: any = null, provider = settings.primary_gateway, lastError = "";
+  for (const candidate of providers) {
+    try { checkout = await providerInit(candidate, payment, booking); provider = candidate; break; }
+    catch (e) { lastError = String(e); console.error("gateway initialization failed", candidate, lastError); }
+  }
+  if (!checkout?.url) {
+    await db.from("payments").update({ status: "failed", failure_code: "gateway_initialization_failed", failure_message: lastError.slice(0, 300), updated_at: new Date().toISOString() }).eq("id", payment.id);
+    await addOutboxAndDeliver("payment.failed", { booking_reference: booking.reference, guest_name: booking.guest, amount, currency: "NGN", status: "failed", reason_code: "gateway_initialization_failed", timestamp: new Date().toISOString() });
+    throw new Error("Secure payment is temporarily unavailable. Please try again shortly or contact the hotel.");
+  }
+  await db.from("payments").update({ provider, checkout_url: checkout.url, access_code: checkout.access_code, updated_at: new Date().toISOString() }).eq("id", payment.id);
+  try { await deliverAri(5); } catch {}
+  return { checkout_url: checkout.url, reference };
+};
+const webhook = async (req: Request, raw: string, provider: string) => {
+  const signature = provider === "paystack" ? req.headers.get("x-paystack-signature") || "" : req.headers.get("verif-hash") || req.headers.get("flutterwave-signature") || "";
+  const key = provider === "paystack" ? Deno.env.get("PAYSTACK_SECRET_KEY") : Deno.env.get("FLUTTERWAVE_WEBHOOK_SECRET");
+  if (!key) return reply({ error: "Webhook secret is not configured." }, 503);
+  const valid = provider === "paystack"
+    ? safeEqual(signature, await hmac(key, raw, "SHA-512"))
+    : safeEqual(signature, key) || safeEqual(signature, await hmac(key, raw, "SHA-256", "base64"));
+  if (!valid) return reply({ error: "Invalid webhook signature." }, 401);
+  const payload = JSON.parse(raw), event = String(payload.event || payload.type || "unknown"), data = payload.data || {};
+  const eventRef = provider === "paystack" ? String(data.reference || "") : String(data.id || data.tx_ref || "");
+  if (!eventRef) return reply({ received: true });
+  const { error: dedupeError } = await db.from("payment_webhook_events").insert({
+    gateway: provider, event_reference: eventRef + ":" + event, event_type: event,
+    payload_hash: await hmac(serviceKey, raw),
+  });
+  if (dedupeError?.code === "23505") return reply({ received: true, duplicate: true });
+  if (dedupeError) throw dedupeError;
+  const reference = provider === "paystack" ? String(data.reference || "") : String(data.tx_ref || data.meta?.tx_ref || "");
+  const { data: payment, error } = await db.from("payments").select("*").eq("provider_reference", reference).eq("provider", provider).maybeSingle();
+  if (error) throw error;
+  if (!payment) return reply({ received: true, matched: false });
+  const failed = event.toLowerCase().includes("fail") || ["failed", "cancelled"].includes(String(data.status || "").toLowerCase());
+  if (failed) {
+    await db.from("payments").update({ status: "failed", failure_code: String(data.gateway_response || data.processor_response || "payment_failed").slice(0, 100), failure_message: String(data.message || "Payment was not completed").slice(0, 300), updated_at: new Date().toISOString() }).eq("id", payment.id);
+    const booking = await getBookingByPayment(payment);
+    await addOutboxAndDeliver("payment.failed", { booking_reference: booking.reference, guest_name: booking.guest, amount: Number(payment.amount), currency: "NGN", status: "failed", reason_code: "gateway_payment_failed", timestamp: new Date().toISOString() });
+    return reply({ received: true });
+  }
+  if (event.toLowerCase().includes("success") || String(data.status || "").toLowerCase() === "successful") {
+    await finalizePayment(payment, provider === "flutterwave" ? String(data.id || "") : undefined);
+  }
+  try { await deliverAri(10); } catch {}
+  return reply({ received: true });
+};
+const adminList = async () => {
+  const [payments, receipts, outbox, rooms, events, settings] = await Promise.all([
+    db.from("payments").select("*,reservation:reservations(confirmation_code,guest:guests(first_name,last_name)),event_booking:event_bookings(confirmation_code,contact_name,event:events(name))").order("created_at", { ascending: false }).limit(1000),
+    db.from("payment_receipts").select("receipt_number,booking_reference,guest_name,amount_paid,issued_at,storage_path,email_status").order("issued_at", { ascending: false }).limit(500),
+    db.from("ari_payment_outbox").select("id,event_type,booking_reference,delivery_status,attempts,last_http_status,created_at").order("created_at", { ascending: false }).limit(100),
+    db.from("reservations").select("id,confirmation_code,status,payment_status,total_amount,check_in,check_out,guest:guests(first_name,last_name),room_type:room_types(name),room:rooms(room_number)").order("created_at", { ascending: false }).limit(1000),
+    db.from("event_bookings").select("id,confirmation_code,status,payment_status,quoted_amount,contact_name,event:events(name,venue,start_at,end_at)").order("created_at", { ascending: false }).limit(1000),
+    db.from("payment_settings").select("*").eq("id", true).single(),
+  ]);
+  for (const result of [payments, receipts, outbox, rooms, events, settings]) if (result.error) throw result.error;
+  const bookingRows = [
+    ...(rooms.data || []).map(r => ({ id: r.id, booking_type: "room", confirmation_code: r.confirmation_code, guest_name: [r.guest?.first_name, r.guest?.last_name].filter(Boolean).join(" ") || "Guest", item: r.room?.room_number || r.room_type?.name || "Room to be assigned", amount: Number(r.total_amount), status: r.status, payment_status: r.payment_status })),
+    ...(events.data || []).map(e => ({ id: e.id, booking_type: "event", confirmation_code: e.confirmation_code, guest_name: e.contact_name, item: e.event?.name || e.event?.venue || "Event space", amount: Number(e.quoted_amount), status: e.status, payment_status: e.payment_status })),
+  ];
+  return { payments: payments.data || [], receipts: await signedReceiptList(receipts.data || []), outbox: outbox.data || [], bookings: bookingRows, settings: settings.data };
+};
+const main = async (req: Request) => {
+  const origin = req.headers.get("origin");
+  if (req.method === "OPTIONS") return new Response("ok", { status: 200, headers: cors(origin) });
+  if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405, origin);
+  if (new URL(req.url).protocol !== "https:") return reply({ error: "HTTPS is required." }, 400, origin);
+  if (!supabaseUrl || !serviceKey) return reply({ error: "Payment service is not configured." }, 503, origin);
+  const raw = await req.text();
+  const paystackSig = req.headers.get("x-paystack-signature");
+  const flwSig = req.headers.get("verif-hash") || req.headers.get("flutterwave-signature");
+  if (paystackSig) return await webhook(req, raw, "paystack");
+  if (flwSig) return await webhook(req, raw, "flutterwave");
+  if (origin && !(allowed.has(origin) || preview.test(origin))) return reply({ error: "Request origin not allowed." }, 403, origin);
+  let body: any;
+  try { body = JSON.parse(raw || "{}"); } catch { return reply({ error: "Invalid request body." }, 400, origin); }
+  const action = String(body.action || "");
+  try {
+    if (action === "guest_payment_status") return reply(await guestPaymentStatus(body), 200, origin);
+    if (action === "initiate_payment") return reply(await initiatePayment(req, body), 200, origin);
+    const { user, profile } = await getStaff(req);
+    if (action === "admin_list") { requireRole(profile, paymentStaffRoles); return reply(await adminList(), 200, origin); }
+    if (action === "save_settings") {
+      requireRole(profile, managerRoles);
+      const before = (await db.from("payment_settings").select("*").eq("id", true).single()).data;
+      const mode = body.payment_mode, type = body.deposit_type, value = Number(body.deposit_value), gateway = body.primary_gateway;
+      if (!["full", "deposit"].includes(mode) || !["percentage", "fixed"].includes(type) || !["paystack", "flutterwave"].includes(gateway) || !Number.isFinite(value) || value <= 0 || (type === "percentage" && value > 100)) throw new Error("Invalid payment rules.");
+      const after = { payment_mode: mode, deposit_type: type, deposit_value: value, primary_gateway: gateway, fallback_enabled: !!body.fallback_enabled, updated_by: user.id, updated_at: new Date().toISOString() };
+      const { error } = await db.from("payment_settings").update(after).eq("id", true);
+      if (error) throw error;
+      await audit(user.id, "payment_settings.updated", "payment_settings", "true", { before, after });
+      return reply({ ok: true }, 200, origin);
+    }
+    if (action === "refund") {
+      requireRole(profile, financeRoles);
+      const { data: payment, error } = await db.from("payments").select("*").eq("id", body.payment_id).single();
+      if (error) throw error;
+      if (!["paystack", "flutterwave"].includes(payment.provider) || (payment.provider === "flutterwave" && !payment.gateway_transaction_id) || (payment.provider === "paystack" && !payment.provider_reference)) throw new Error("This transaction cannot be refunded through the gateway.");
+      const amount = Number(body.amount), remaining = Number(payment.amount) - Number(payment.refunded_amount || 0);
+      const reason = String(body.reason || "").trim().slice(0, 300);
+      if (!Number.isFinite(amount) || amount <= 0 || amount > remaining || !reason) throw new Error("Enter a valid refund amount and reason.");
+      const before = { status: payment.status, refunded_amount: payment.refunded_amount };
+      let refundResult: any;
+      if (payment.provider === "paystack") {
+        const key = Deno.env.get("PAYSTACK_SECRET_KEY");
+        refundResult = await json(paymentUrl("/refund"), { method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" }, body: JSON.stringify({ transaction: payment.provider_reference, amount: Math.round(amount * 100), customer_note: reason }) });
+      } else {
+        const key = Deno.env.get("FLUTTERWAVE_SECRET_KEY");
+        refundResult = await json(flwUrl("/transactions/" + encodeURIComponent(payment.gateway_transaction_id) + "/refund"), { method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" }, body: JSON.stringify({ amount, comments: reason }) });
+      }
+      const refunded = Number(payment.refunded_amount || 0) + amount;
+      const nextStatus = refunded >= Number(payment.amount) ? "refunded" : payment.status;
+      const { error: updateError } = await db.from("payments").update({ refunded_amount: refunded, status: nextStatus, updated_at: new Date().toISOString() }).eq("id", payment.id);
+      if (updateError) throw updateError;
+      const { data: creditNo } = await db.rpc("next_aryhills_credit_note_number");
+      const { data: receipt } = await db.from("payment_receipts").select("id,booking_reference,guest_name").eq("payment_id", payment.id).single();
+      if (receipt) await db.from("payment_receipt_adjustments").insert({ adjustment_number: creditNo, receipt_id: receipt.id, payment_id: payment.id, adjustment_type: "refund", amount, reason, issued_by: user.id, details: { gateway_response: refundResult.data || refundResult } });
+      const booking = await getBookingByPayment(payment);
+      const relation = payment.reservation_id ? { reservation_id: payment.reservation_id } : { event_booking_id: payment.event_booking_id };
+      const { data: ledger } = await db.from("payments").select("amount,refunded_amount,status").match(relation).in("status", ["paid", "partially_paid"]);
+      const netPaid = (ledger || []).reduce((sum: number, p: any) => sum + Number(p.amount) - Number(p.refunded_amount || 0), 0);
+      const paymentState = netPaid <= 0 && refunded > 0 ? "refunded" : netPaid < booking.total ? (netPaid > 0 ? "partially_paid" : "pending") : "paid";
+      if (payment.reservation_id) await db.from("reservations").update({ payment_status: paymentState }).eq("id", payment.reservation_id);
+      else await db.from("event_bookings").update({ payment_status: paymentState }).eq("id", payment.event_booking_id);
+      await audit(user.id, "payment.refunded", "payment", payment.id, { before, after: { status: nextStatus, refunded_amount: refunded, booking_payment_status: paymentState }, amount, reason });
+      await addOutboxAndDeliver("payment.refunded", { booking_reference: booking.reference, guest_name: booking.guest, amount, currency: "NGN", status: nextStatus, reason, timestamp: new Date().toISOString() });
+      return reply({ ok: true, status: nextStatus }, 200, origin);
+    }
+    if (action === "reconcile_bank_transfer" || action === "record_manual_payment") {
+      requireRole(profile, financeRoles);
+      let payment: any, booking: any;
+      if (action === "reconcile_bank_transfer") {
+        const { data, error } = await db.from("payments").select("*").eq("id", body.payment_id).single();
+        if (error) throw error;
+        if (data.method !== "bank_transfer" || data.provider !== "manual" || data.status !== "pending") throw new Error("Only pending manually recorded bank transfers can be reconciled.");
+        payment = data;
+        booking = await getBookingByPayment(payment);
+        const bankRef = String(body.bank_reference || "").trim().slice(0, 120);
+        if (!bankRef) throw new Error("Enter the verified bank transfer reference.");
+        await db.from("payments").update({ reconciliation_status: "verified", reconciled_by: user.id, reconciled_at: new Date().toISOString(), metadata: { ...(payment.metadata || {}), bank_reference: bankRef, reconciliation_note: String(body.note || "").slice(0, 300) }, method: "bank_transfer" }).eq("id", payment.id);
+        payment = { ...payment, metadata: { ...(payment.metadata || {}), bank_reference: bankRef } };
+      } else {
+        const ref = String(body.booking_reference || "").trim().toUpperCase();
+        const phone = String(body.phone || "");
+        booking = await getBooking(ref, phone);
+        if (!booking || !booking.confirmed) throw new Error("A confirmed booking and matching guest phone are required.");
+        const amount = Number(body.amount);
+        if (!Number.isFinite(amount) || amount <= 0 || amount > booking.total) throw new Error("Enter a valid NGN payment amount.");
+        const relation = booking.type === "room" ? { reservation_id: booking.id } : { event_booking_id: booking.id };
+        const { data, error } = await db.from("payments").insert({ ...relation, amount, currency: "NGN", method: "bank_transfer", provider: "manual", provider_reference: String(body.reference || "MANUAL-" + crypto.randomUUID()).slice(0, 120), status: "pending", payment_mode: "full" }).select("*").single();
+        if (error) throw error;
+        payment = data;
+      }
+      const result = await issueReceipt(payment, booking, payment.provider_reference, null, "bank_transfer");
+      await audit(user.id, action, "payment", payment.id, { before: { status: "pending" }, after: { status: "paid", receipt_number: result.receipt?.receipt_number }, note: body.note || null });
+      return reply({ ok: true, receipt_number: result.receipt?.receipt_number }, 200, origin);
+    }
+    if (action === "admin_receipt_url" || action === "resend_receipt") {
+      requireRole(profile, paymentStaffRoles);
+      const { data: receipt, error } = await db.from("payment_receipts").select("*").eq("receipt_number", body.receipt_number).single();
+      if (error) throw error;
+      const url = await receiptLink(receipt.storage_path);
+      if (action === "admin_receipt_url") return reply({ receipt_url: url }, 200, origin);
+      const { data: booking } = await db.from("payments").select("reservation:reservations(guest:guests(first_name,last_name,email)),event_booking:event_bookings(contact_name,contact_email)").eq("id", receipt.payment_id).single();
+      const guest = booking?.reservation?.guest || {};
+      const email = guest.email || booking?.event_booking?.contact_email;
+      const sent = await sendReceiptEmail(email, receipt.guest_name, receipt.receipt_number, url, receipt.booking_reference);
+      await db.from("payment_receipts").update({ email_status: sent ? "sent" : "failed", emailed_at: sent ? new Date().toISOString() : null }).eq("receipt_number", receipt.receipt_number);
+      await audit(user.id, "receipt.resent", "payment_receipt", receipt.id, { email_sent: sent });
+      return reply({ ok: sent }, 200, origin);
+    }
+    if (action === "dispatch_ari") {
+      requireRole(profile, managerRoles);
+      const result = await deliverAri(50);
+      await audit(user.id, "ari_payment_outbox.dispatched", "ari_payment_outbox", null, result);
+      return reply(result, 200, origin);
+    }
+    if (action === "log_export") {
+      requireRole(profile, paymentStaffRoles);
+      await audit(user.id, "payment_report.exported", "payments", null, { status: body.status || "all", from: body.from || null, to: body.to || null });
+      return reply({ ok: true }, 200, origin);
+    }
+    return reply({ error: "Unknown payment service action." }, 400, origin);
+  } catch (e) {
+    const message = String(e?.message || e);
+    const status = message === "STAFF_AUTH_REQUIRED" ? 401 : message === "STAFF_FORBIDDEN" ? 403 : message === "RATE_LIMITED" ? 429 : 400;
+    return reply({ error: message === "STAFF_AUTH_REQUIRED" ? "An active staff session is required." : message === "STAFF_FORBIDDEN" ? "Your staff role cannot perform this action." : message }, status, origin);
+  }
+};
+Deno.serve(main);
