@@ -79,7 +79,8 @@ export default function BookingConcierge({onBook,onEnquire,money:moneyFormatter}
  const [draft,setDraft]=useState(''),[mode,setMode]=useState('chat'),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const [checkIn,setCheckIn]=useState(''),[checkOut,setCheckOut]=useState(''),[roomCount,setRoomCount]=useState('1'),[adults,setAdults]=useState('2'),[children,setChildren]=useState('0'),[childAges,setChildAges]=useState('');
  const [room,setRoom]=useState(''),[availability,setAvailability]=useState(null),[selectedRoomIds,setSelectedRoomIds]=useState([]),[name,setName]=useState(''),[phone,setPhone]=useState(''),[email,setEmail]=useState(''),[arrivalTime,setArrivalTime]=useState(''),[specialRequests,setSpecialRequests]=useState('');
- const [reference,setReference]=useState(''),[ticketOpen,setTicketOpen]=useState(false),[trackReference,setTrackReference]=useState(''),[trackPhone,setTrackPhone]=useState(''),[tracking,setTracking]=useState(false);\n const [hotelContext,setHotelContext]=useState(null),[contextUpdated,setContextUpdated]=useState(null);
+ const [reference,setReference]=useState(''),[ticketOpen,setTicketOpen]=useState(false),[trackReference,setTrackReference]=useState(''),[trackPhone,setTrackPhone]=useState(''),[tracking,setTracking]=useState(false);
+ const [hotelContext,setHotelContext]=useState(null),[contextUpdated,setContextUpdated]=useState(null);
  const feed=useRef(null),composer=useRef(null);
  const fmt=n=>moneyFormatter?moneyFormatter(n):money(n);
  const selected=useMemo(()=>rooms.find(r=>r[0]===room),[room]);
