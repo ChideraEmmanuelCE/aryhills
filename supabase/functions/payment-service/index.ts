@@ -502,14 +502,27 @@ const main = async (req: Request) => {
         await db.from("payments").update({ reconciliation_status: "verified", reconciled_by: user.id, reconciled_at: new Date().toISOString(), metadata: { ...(payment.metadata || {}), bank_reference: bankRef, reconciliation_note: String(body.note || "").slice(0, 300) }, method: "bank_transfer" }).eq("id", payment.id);
         payment = { ...payment, metadata: { ...(payment.metadata || {}), bank_reference: bankRef } };
       } else {
-        const ref = String(body.booking_reference || "").trim().toUpperCase();
-        const phone = String(body.phone || "");
-        booking = await getBooking(ref, phone);
-        if (!booking || !booking.confirmed) throw new Error("A confirmed booking and matching guest phone are required.");
+        if (body.reservation_id) {
+          const { data: r, error } = await db.from("reservations").select("id,confirmation_code,status,total_amount,check_in,check_out,guest:guests(first_name,last_name,email,phone),room_type:room_types(name),room:rooms(room_number)").eq("id", body.reservation_id).single();
+          if (error) throw error;
+          booking = { type: "room", id: r.id, reference: r.confirmation_code, status: r.status, total: Number(r.total_amount), start: r.check_in, end: r.check_out, guest: [r.guest?.first_name, r.guest?.last_name].filter(Boolean).join(" ") || "Guest", email: r.guest?.email || null, phone: r.guest?.phone, item: r.room?.room_number || r.room_type?.name || "Room", confirmed: ["confirmed", "checked_in"].includes(r.status) };
+        } else if (body.event_booking_id) {
+          const { data: e, error } = await db.from("event_bookings").select("id,confirmation_code,status,quoted_amount,contact_name,contact_email,contact_phone,event:events(name,venue,start_at,end_at)").eq("id", body.event_booking_id).single();
+          if (error) throw error;
+          booking = { type: "event", id: e.id, reference: e.confirmation_code, status: e.status, total: Number(e.quoted_amount), start: e.event?.start_at?.slice(0, 10) || null, end: e.event?.end_at?.slice(0, 10) || null, guest: e.contact_name, email: e.contact_email, phone: e.contact_phone, item: e.event?.name || e.event?.venue || "Event space", confirmed: e.status === "confirmed" };
+        } else {
+          booking = await getBooking(String(body.booking_reference || ""), String(body.phone || ""));
+        }
+        if (!booking || !booking.confirmed) throw new Error("A confirmed booking is required before recording payment.");
         const amount = Number(body.amount);
-        if (!Number.isFinite(amount) || amount <= 0 || amount > booking.total) throw new Error("Enter a valid NGN payment amount.");
         const relation = booking.type === "room" ? { reservation_id: booking.id } : { event_booking_id: booking.id };
-        const { data, error } = await db.from("payments").insert({ ...relation, amount, currency: "NGN", method: "bank_transfer", provider: "manual", provider_reference: String(body.reference || "MANUAL-" + crypto.randomUUID()).slice(0, 120), status: "pending", payment_mode: "full" }).select("*").single();
+        const { data: previous } = await db.from("payments").select("amount,refunded_amount,status").match(relation).in("status", ["paid", "partially_paid"]);
+        const received = (previous || []).reduce((sum: number, p: any) => sum + Number(p.amount) - Number(p.refunded_amount || 0), 0);
+        const remaining = Math.max(0, booking.total - received);
+        if (!Number.isFinite(amount) || amount <= 0 || amount > remaining) throw new Error("Enter a valid NGN payment amount within the remaining confirmed balance.");
+        const reference = String(body.provider_reference || body.reference || "MANUAL-" + crypto.randomUUID()).trim().slice(0, 120);
+        const method = ["bank_transfer", "cash", "card", "other"].includes(String(body.method)) ? String(body.method) : "bank_transfer";
+        const { data, error } = await db.from("payments").insert({ ...relation, amount, currency: "NGN", method, provider: "manual", provider_reference: reference, status: "pending", payment_mode: amount < remaining ? "deposit" : "full", metadata: { recorded_by_staff: user.id, staff_note: String(body.note || "").slice(0, 300) } }).select("*").single();
         if (error) throw error;
         payment = data;
       }
