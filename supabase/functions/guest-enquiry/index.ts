@@ -39,7 +39,6 @@ Deno.serve(async (req: Request) => {
     const roomType = String(body.room_type || "").trim().slice(0,100) || null;
     const venue = String(body.venue || "").trim().slice(0,100) || null;
     const source = body.source === "ari_assist" ? "ari_assist" : "website";
-    const source = body.source === "ari_assist" ? "ari_assist" : "website";
     const checkIn = body.check_in || null;
     const checkOut = body.check_out || null;
     const guestCount = body.guest_count == null ? null : Number(body.guest_count);
@@ -71,7 +70,7 @@ Deno.serve(async (req: Request) => {
     const { data, error } = await supabase.from("guest_enquiries").insert({
       enquiry_type: enquiryType, contact_name: contactName, email, phone,
       check_in: checkIn, check_out: checkOut, guest_count: guestCount,
-      room_type: roomType, venue, message, source, source
+      room_type: roomType, venue, message, source
     }).select("reference_code").single();
 
     if (error) {
