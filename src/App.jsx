@@ -5,7 +5,7 @@ const GallerySection = lazy(() => import('./components/GallerySection.jsx'));
 const ExploreSection = lazy(() => import('./components/ExploreSection.jsx'));
 const GuestExperienceHub = lazy(() => import('./components/GuestExperienceHub.jsx'));
 const BookingConcierge = lazy(() => import('./components/BookingConcierge.jsx'));
-const BrandedDatePicker = lazy(() => import('./components/BrandedDatePicker.jsx'));
+import BrandedDatePicker from './components/BrandedDatePicker.jsx';
 import ReservationTicket from './components/ReservationTicket.jsx';
 import { useLanguage, languages } from './i18n.js';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Menu, X, Waves, Trees, Utensils, Sparkles, MapPin, Clock3, Users, BedDouble } from 'lucide-react';
