@@ -106,6 +106,53 @@ All require an active staff JWT:
 - `dispatch_ari` — manually retries due Ari deliveries.
 - `dispatch_ari_cron` — scheduled internal action authenticated with `x-aryhills-cron-secret`.
 
+### Admin request examples
+
+The following use the same POST endpoint and an authenticated staff JWT:
+
+```json
+{
+  "action": "save_settings",
+  "payment_mode": "deposit",
+  "deposit_type": "percentage",
+  "deposit_value": 30,
+  "primary_gateway": "paystack",
+  "fallback_enabled": true
+}
+```
+
+```json
+{
+  "action": "reconcile_bank_transfer",
+  "payment_id": "payment-uuid",
+  "bank_reference": "BANK-STATEMENT-REFERENCE",
+  "note": "Matched to the incoming bank credit"
+}
+```
+
+```json
+{
+  "action": "refund",
+  "payment_id": "payment-uuid",
+  "amount": 15000,
+  "reason": "Approved guest cancellation"
+}
+```
+
+```json
+{
+  "action": "record_manual_payment",
+  "reservation_id": "confirmed-reservation-uuid",
+  "amount": 25000,
+  "method": "pos",
+  "provider_reference": "POS-SLIP-REFERENCE"
+}
+```
+
+Use `event_booking_id` instead of `reservation_id` for a confirmed event booking. Exactly one booking ID is accepted. The server checks the current confirmed balance before recording the staff-entered amount.
+
+Receipt actions use `{"action":"admin_receipt_url","receipt_number":"ARY-2026-0000001"}` or `{"action":"resend_receipt","receipt_number":"ARY-2026-0000001"}`. CSV export audit uses `{"action":"log_export","status":"paid","from":"2026-12-01","to":"2026-12-31"}`.
+
 ### Provider webhooks
 
 Register these HTTPS endpoints in the provider dashboards:
