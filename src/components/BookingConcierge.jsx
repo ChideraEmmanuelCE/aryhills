@@ -126,12 +126,8 @@ export default function BookingConcierge({onBook,onEnquire,money:moneyFormatter}
    const totals=(hotelContext.room_types||[]).reduce((a,item)=>({total:a.total+item.physical_rooms,available:a.available+item.available_now}),{total:0,available:0});
    add('The live room register currently shows '+totals.available+' of '+totals.total+' physical rooms marked available. Tell me your preferred room category and dates and I can run a date-specific availability check.');return;
   }
-  if(/\b(what is happening today|today.s operations|arrivals today|departures today|how busy are you today)\b/i.test(text)&&hotelContext){
-   const o=hotelContext.operations||{};add('Here is the latest operations snapshot: '+o.arrivals_today+' arrival(s) today, '+o.departures_today+' departure(s) today, '+o.in_house+' guest(s) currently in-house, '+o.housekeeping_open+' open housekeeping task(s), and '+o.maintenance_open+' open maintenance ticket(s). This snapshot updates about once a minute while our chat is open.');return;
-  }
-  if(/\b(overdue checkouts|checkout overdue|late checkout|departures overdue)\b/i.test(text)&&hotelContext){
-   const o=hotelContext.operations||{};add(o.overdue_checkouts+' checked-in reservation(s) currently have a checkout time that has passed. '+o.checkouts_due_next_24h+' more checkout(s) are due in the next 24 hours. Ari does not check guests out automatically; front desk must complete checkout and housekeeping must mark the room ready before it returns to available inventory.');return;
-  }
+  if(/\b(what is happening today|today.s operations|arrivals today|departures today|how busy are you today)\b/i.test(text)){add('I can help with guest-facing hotel information, but internal occupancy figures, guest movements and staff work orders are private to the hotel team. I can check room availability or help you plan a stay, though.');return;}
+  if(/\b(overdue checkouts|checkout overdue|late checkout|departures overdue)\b/i.test(text)){add('I can’t view individual guest checkout schedules in the public chat. Please contact the front desk for your own checkout arrangements. The standard checkout time is 12:00 PM.');return;}
   if(/\b(upcoming events|events calendar|what events)\b/i.test(text)&&hotelContext){
    const events=hotelContext.upcoming_events||[];add(events.length?'Here are the upcoming events currently listed in the hotel calendar:\n'+events.map(e=>e.name+' · '+new Date(e.start_at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Lagos'})+(e.venue?' · '+e.venue:'')).join('\n'):'There are no upcoming events listed in the hotel calendar right now.');return;
   }
