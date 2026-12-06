@@ -476,7 +476,7 @@ export default function GallerySection() {
         const groupPhotos = photos.filter(photo => photo.category === collection.name);
         const isExpanded = Boolean(expanded[collection.name]);
         const shownPhotos = isExpanded ? groupPhotos : groupPhotos.slice(0, 4);
-        return <section className="gallery-collection" key={collection.name} aria-labelledby={`gallery-title-${groupIndex}`}>
+        return <section id={`gallery-collection-${groupIndex}`} className="gallery-collection" key={collection.name} aria-labelledby={`gallery-title-${groupIndex}`}>
           <motion.div className="gallery-collection-heading" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .35 }} transition={{ duration: .8, ease }}>
             <div className="gallery-collection-title">
               <span className="gallery-collection-number">{collection.number}</span>
