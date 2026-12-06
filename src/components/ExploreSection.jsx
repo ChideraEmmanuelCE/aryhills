@@ -35,8 +35,8 @@ export default function ExploreSection() {
         transition={{duration:1.05,delay:(index%3)*.11,ease}}
       >
         <img src={space.image} alt={`Aryhills ${space.title}`} loading={index<4?'eager':'lazy'} decoding="async"/>
-        <span className="ary-ary-explore-card-shade"/>
-        <span className="ary-ary-explore-card-copy"><small>{space.note}</small><strong>{space.title}</strong></span>
+        <span className="ary-explore-card-shade"/>
+        <span className="ary-explore-card-copy"><small>{space.note}</small><strong>{space.title}</strong></span>
         <span className="ary-ary-explore-card-arrow"><ArrowUpRight size={18}/></span>
       </motion.a>)}
     </div>
