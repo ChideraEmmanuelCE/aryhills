@@ -3211,3 +3211,38 @@ html{scrollbar-width:thin;scrollbar-color:#b9a48a #eee8dd}
 .ary-pay-date{flex:1 1 150px}
 .ary-pay-date .ary-date-trigger{min-height:38px;font-size:11px}
 @media(max-width:640px){.admin-date-time{grid-template-columns:minmax(0,1fr)}.finance-date,.ary-pay-date{min-width:0;width:100%}}
+
+
+/* Guest Hub date pickers: explicitly preserve a seven-column week grid inside every panel. */
+.guest-hub-panel .ary-calendar-grid,
+.guest-hub-panel .ary-calendar-grid.ary-calendar-weekdays {
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  grid-template-rows:none!important;
+  grid-auto-flow:row!important;
+  grid-auto-rows:minmax(36px,auto)!important;
+  width:100%!important;
+  min-width:0!important;
+  gap:4px!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+}
+.guest-hub-panel .ary-calendar-grid.ary-calendar-weekdays {
+  grid-auto-rows:24px!important;
+}
+.guest-hub-panel .ary-calendar-grid > *,
+.guest-hub-panel .ary-calendar-grid button,
+.guest-hub-panel .ary-calendar-grid > span {
+  display:grid!important;
+  grid-column:auto!important;
+  grid-row:auto!important;
+  min-width:0!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-height:36px!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+.guest-hub-panel .ary-calendar-grid.ary-calendar-weekdays > * {
+  min-height:24px!important;
+}
