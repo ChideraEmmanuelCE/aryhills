@@ -3152,3 +3152,9 @@ html{scrollbar-width:thin;scrollbar-color:#b9a48a #eee8dd}
 .ari2-foot{margin-top:4px;padding-top:11px!important;padding-bottom:max(14px,env(safe-area-inset-bottom))!important;border-top:1px solid #eadfd1;line-height:1.65;gap:12px}
 .ari2-foot span:last-child{text-align:right}
 @media(max-width:600px){.ari2-foot{padding-left:13px!important;padding-right:13px!important;font-size:7px!important;letter-spacing:.035em!important}}
+
+
+/* Reservation desk must follow the trust strip in normal document flow, never overlap it. */
+.booking-command{position:relative;z-index:1;margin:32px auto 0!important;transform:none;}
+@media(max-width:900px){.booking-command{margin:28px auto 0!important;}}
+@media(max-width:640px){.booking-command{margin:22px auto 0!important;width:calc(100% - 28px);}}
