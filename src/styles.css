@@ -3158,3 +3158,34 @@ html{scrollbar-width:thin;scrollbar-color:#b9a48a #eee8dd}
 .booking-command{position:relative;z-index:1;margin:32px auto 0!important;transform:none;}
 @media(max-width:900px){.booking-command{margin:28px auto 0!important;}}
 @media(max-width:640px){.booking-command{margin:22px auto 0!important;width:calc(100% - 28px);}}
+
+
+/* Calendar layout: compact, centred modal with dates arranged in a standard seven-day grid. */
+.ary-calendar-backdrop{
+  position:fixed!important;inset:0!important;display:grid!important;
+  place-items:center!important;padding:16px!important;
+  overflow-y:auto;overscroll-behavior:contain;
+}
+.ary-calendar-popover{
+  position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;margin:auto!important;
+  width:min(340px,calc(100vw - 32px))!important;
+  max-height:min(500px,calc(100dvh - 32px))!important;
+  overflow-y:auto;box-sizing:border-box;
+}
+.ary-calendar-grid{
+  display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;grid-auto-rows:minmax(34px,auto);
+  width:100%!important;gap:4px!important;align-items:stretch;
+}
+.ary-calendar-grid button,.ary-calendar-grid>span{
+  display:grid!important;place-items:center!important;
+  width:100%!important;min-width:0!important;min-height:34px!important;
+  margin:0!important;padding:0!important;box-sizing:border-box!important;
+}
+.ary-calendar-weekdays{grid-auto-rows:24px}
+@media(max-width:640px){
+  .ary-calendar-backdrop{padding:12px!important}
+  .ary-calendar-popover{width:min(340px,calc(100vw - 24px))!important}
+  .ary-calendar-grid button,.ary-calendar-grid>span{min-height:38px!important}
+}
