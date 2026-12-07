@@ -3189,3 +3189,25 @@ html{scrollbar-width:thin;scrollbar-color:#b9a48a #eee8dd}
   .ary-calendar-popover{width:min(340px,calc(100vw - 24px))!important}
   .ary-calendar-grid button,.ary-calendar-grid>span{min-height:38px!important}
 }
+
+
+/* All guest and staff date selectors share a strict seven-column calendar grid. */
+.ary-calendar-grid,.ary-calendar-grid.ary-calendar-weekdays {
+ display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+ grid-template-rows:none!important;grid-auto-flow:row!important;
+ grid-auto-rows:minmax(34px,auto)!important;align-items:stretch!important;
+ justify-items:stretch!important;width:100%!important;
+}
+.ary-calendar-grid.ary-calendar-weekdays{grid-auto-rows:24px!important}
+.ary-calendar-grid>*,.ary-calendar-grid button,.ary-calendar-grid>span{
+ min-width:0!important;width:100%!important;max-width:100%!important;
+ margin:0!important;box-sizing:border-box!important;
+}
+.admin-date-time{display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,.7fr);gap:12px;align-items:end;min-width:0}
+.admin-date-time>label{display:grid;gap:8px;min-width:0;color:#897765;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.admin-date-time input[type=time]{width:100%;min-width:0;min-height:43px;box-sizing:border-box;border:1px solid #d7bea0;background:#fffaf3;color:#4b3021;padding:10px 12px;font:12px 'Manrope',sans-serif}
+.finance-date,.ary-pay-date{min-width:150px}
+.finance-date .ary-date-field,.ary-pay-date .ary-date-field{gap:5px}
+.ary-pay-date{flex:1 1 150px}
+.ary-pay-date .ary-date-trigger{min-height:38px;font-size:11px}
+@media(max-width:640px){.admin-date-time{grid-template-columns:minmax(0,1fr)}.finance-date,.ary-pay-date{min-width:0;width:100%}}
