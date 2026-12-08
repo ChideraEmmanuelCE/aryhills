@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import AdminDashboard from './AdminDashboard.jsx';
+import StaffPortal from './StaffPortal.jsx';
 import { clearSession, getSession, getUser, selectRows, signIn, signOut } from '../lib/supabase.js';
 
 export default function AdminAuthGate() {
@@ -76,5 +77,5 @@ export default function AdminAuthGate() {
     <small>Access is restricted to approved accounts. Public registration is disabled.</small><a className="auth-copy" href={adminRoute ? '/staff' : '/admin'}>{adminRoute ? 'Staff sign in' : 'Administrator sign in'}</a>
   </form></div>;
 
-  return <><AdminDashboard profile={profile} onSignOut={handleSignOut}/></>;
+  return adminRoute ? <AdminDashboard profile={profile} onSignOut={handleSignOut}/> : <StaffPortal profile={profile} onSignOut={handleSignOut}/>;
 }
