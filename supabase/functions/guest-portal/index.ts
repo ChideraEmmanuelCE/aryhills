@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-const allowed=new Set(["https://aryhills.com","https://www.aryhills.com"]);
-const preview=/^https:\/\/aryhills-hotel-[a-z0-9-]+\.vercel\.app$/;
+const allowed=new Set(["https://aryhills.com","https://www.aryhills.com","https://aryhills.vercel.app"]);
+const preview=/^https:\/\/aryhills(?:-[a-z0-9-]+)?-lh-8d1a\.vercel\.app$/;
 const originAllowed=(origin:string|null)=>!!origin&&(allowed.has(origin)||preview.test(origin));
 const headers=(origin:string|null)=>({"Access-Control-Allow-Origin":originAllowed(origin)?origin!:"https://aryhills.com","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin","Content-Type":"application/json"});
 const reply=(body:unknown,status:number,origin:string|null)=>new Response(JSON.stringify(body),{status,headers:headers(origin)});
