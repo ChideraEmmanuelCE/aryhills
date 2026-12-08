@@ -3411,3 +3411,41 @@ html{scrollbar-width:thin;scrollbar-color:#b9a48a #eee8dd}
 @media(prefers-reduced-motion:reduce){
   .nav-menu-backdrop,.nav-mobile-panel{animation:none!important;transition:none!important}
 }
+
+
+/* Keep the mobile reservation action visible and distinct from navigation links. */
+@media(max-width:900px){
+  .nav-mobile-panel .mobile-menu-reserve,
+  .nav-mobile-panel > button.mobile-menu-reserve{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    position:relative!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-height:54px!important;
+    height:auto!important;
+    margin:20px 0 0!important;
+    padding:0 18px!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:16px!important;
+    border:1px solid #4b3021!important;
+    border-radius:12px!important;
+    background:#4b3021!important;
+    color:#fffaf3!important;
+    font:600 11px 'Manrope',sans-serif!important;
+    letter-spacing:.04em!important;
+    line-height:1.4!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    z-index:2!important;
+  }
+  .nav-mobile-panel .mobile-menu-reserve svg{
+    display:block!important;
+    flex:0 0 17px!important;
+    width:17px!important;
+    height:17px!important;
+    color:#fffaf3!important;
+  }
+}
