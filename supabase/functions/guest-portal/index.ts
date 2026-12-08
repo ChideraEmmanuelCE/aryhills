@@ -162,8 +162,16 @@ Deno.serve(async req=>{
    }
    const {data:enquiry,error:enquiryError}=await db.from("guest_enquiries").select("reference_code,enquiry_type,phone,check_in,check_out,guest_count,room_type,venue,message,status,created_at").eq("reference_code",ref).maybeSingle();
    if(enquiryError)throw enquiryError;
-   if(!enquiry||canonicalPhone(enquiry.phone||"")!==phone)return reply({error:"We couldn't verify those details. Check the request reference and phone number."},404,origin);
-   if(action==="track_booking"){const requestedRoomMatch=String(enquiry.message||"").match(/Requested physical room numbers:\s*([^\n]+)/i);const requestedRoom=requestedRoomMatch?.[1]?.trim();return reply({booking:{reference:enquiry.reference_code,check_in:enquiry.check_in,check_out:enquiry.check_out,status:"enquiry_"+enquiry.status,room_type:enquiry.room_type||enquiry.venue||"Details pending with the hotel",guest_count:enquiry.guest_count,requested_room_number:requestedRoom&&!/^(not assigned|not supplied)$/i.test(requestedRoom)?requestedRoom:null,is_request:true,created_at:enquiry.created_at,message:"This is a reservation request receipt, not a confirmed booking. The hotel team must confirm availability and assign the physical room."}},200,origin);}
+   if(!enquiry||canonicalPhone(enquiry.phone||"")!==phone)return reply({error:"We couldn't verify those details. Check the reference and phone number."},404,origin);
+   if(action==="track_booking"){
+    if(enquiry.status==="converted"){
+     const {data:converted,error:convertedError}=await db.from("reservations").select("id,confirmation_code,check_in,check_out,status,adults,children,room_type:room_types(name),room:rooms(room_number,floor_label)").eq("source","website_enquiry:"+enquiry.reference_code).maybeSingle();
+     if(convertedError)throw convertedError;
+     if(converted)return reply({booking:{reference:enquiry.reference_code,reservation_reference:converted.confirmation_code,payment_reference:converted.confirmation_code,check_in:converted.check_in,check_out:converted.check_out,status:converted.status,room_type:converted.room_type?.name||enquiry.room_type||"Room to be confirmed",room_number:converted.room?.room_number||null,room_floor:converted.room?.floor_label||null,guest_count:Number(converted.adults||0)+Number(converted.children||0),is_request:false,is_converted_request:true,created_at:enquiry.created_at}},200,origin);
+    }
+    const requestedRoomMatch=String(enquiry.message||"").match(/Requested physical room numbers:\\s*([^\\n]+)/i);const requestedRoom=requestedRoomMatch?.[1]?.trim();
+    return reply({booking:{reference:enquiry.reference_code,check_in:enquiry.check_in,check_out:enquiry.check_out,status:"enquiry_"+enquiry.status,room_type:enquiry.room_type||enquiry.venue||"Details pending with the hotel",guest_count:enquiry.guest_count,requested_room_number:requestedRoom&&!/^(not assigned|not supplied)$/i.test(requestedRoom)?requestedRoom:null,is_request:true,created_at:enquiry.created_at,message:"This is a reservation request receipt, not a confirmed booking. The hotel team must confirm availability and assign the physical room."}},200,origin);
+   }
    return reply({error:"This reference is an enquiry request, not a completed reservation. Reviews can be submitted only after a confirmed stay has been completed and checked out."},409,origin);
   }
   return reply({error:"Unknown guest service action."},400,origin);
