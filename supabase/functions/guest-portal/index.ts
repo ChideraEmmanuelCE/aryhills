@@ -146,7 +146,7 @@ Deno.serve(async req=>{
    return reply({inventory_configured:true,room_types:result,available_rooms:availableRooms},200,origin);
   }
   if(action==="track_booking"||action==="submit_review"){
-   const ref=String(body.reference||"").replace(/\s+/g,"").trim().toUpperCase().slice(0,24),phone=canonicalPhone(String(body.phone||""));
+   const enteredRef=String(body.reference||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,""),ref=(enteredRef.startsWith("ARY")&&enteredRef.length>10?enteredRef.slice(3):enteredRef).slice(0,24),phone=canonicalPhone(String(body.phone||""));
    if(!ref||phone.length<7)return reply({error:"Enter the request or reservation reference and booking phone number."},400,origin);
    const {data:r,error}=await db.from("reservations").select("id,confirmation_code,check_in,check_out,status,adults,children,room_type:room_types(name),room:rooms(room_number,floor_label),guest:guests(first_name,phone)").eq("confirmation_code",ref).maybeSingle();
    if(error)throw error;
