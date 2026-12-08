@@ -48,7 +48,7 @@ Deno.serve(async (req: Request) => {
     if (checkIn && !/^\d{4}-\d{2}-\d{2}$/.test(checkIn)) return json({ error: "Invalid check-in date." }, 400, origin);
     if (checkOut && !/^\d{4}-\d{2}-\d{2}$/.test(checkOut)) return json({ error: "Invalid check-out date." }, 400, origin);
     if (checkIn && checkOut && checkOut <= checkIn) return json({ error: "Check-out must be after check-in." }, 400, origin);
-    if (guestCount !== null && (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 20)) return json({ error: "Guest count must be between 1 and 20." }, 400, origin);
+    if (guestCount !== null && (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 100)) return json({ error: "Guest count must be between 1 and 100." }, 400, origin);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
