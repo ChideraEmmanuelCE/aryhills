@@ -897,8 +897,7 @@ main::after{content:"";position:fixed;inset:0;z-index:120;pointer-events:none;op
  .venue-card-bottom{align-items:flex-start;flex-direction:column;gap:13px;margin-top:18px}
  .venue-card-bottom>span{max-width:none}
 }
-@media(prefers-reduced-motion:reduce){
- .venue-card,.venue-card-image img,.venue-card-bottom button{transition:none!important}
+@media(prefers-reduced-motion:reduce){ .venue-card,.venue-card-image img,.venue-card-bottom button{transition:none!important}
 }
 
 
@@ -1797,8 +1796,7 @@ html[dir="rtl"] .concierge-launcher-icon-only{right:auto;left:28px}
   content:"";position:absolute;top:0;left:5.5%;right:5.5%;height:2px;
   background:linear-gradient(90deg,transparent,#b89b78 18%,#d7c5a7 50%,#b89b78 82%,transparent);
 }
-.booking-command-intro .eyebrow{display:flex;align-items:center;gap:10px}
-.booking-command-intro h2{font-size:clamp(36px,4vw,54px);line-height:.98}
+.booking-command-intro .eyebrow{display:flex;align-items:center;gap:10px}.booking-command-intro h2{font-size:clamp(36px,4vw,54px);line-height:.98}
 .booking-command-intro p{max-width:340px}
 .booking-command .booking-fields label>div{min-height:43px;align-items:center}
 .booking-command .booking-fields input,.booking-command .booking-fields select{min-height:32px}
@@ -2697,8 +2695,7 @@ input,select,textarea { accent-color:#a85f45; }
     margin-bottom: 25px;
     align-items: start;
   }
-  .ary-explore-heading h2 {
-    margin: 15px 0 0;
+  .ary-explore-heading h2 {    margin: 15px 0 0;
     max-width: 100%;
     font-size: clamp(43px, 11.8vw, 55px);
     line-height: .98;
@@ -3638,4 +3635,33 @@ main:has(>.nav-wrap.nav-redesign){padding-top:0!important}
 }
 @media(prefers-reduced-motion:reduce){
   .nav-menu-backdrop,.nav-mobile-panel{animation:none!important;transition:none!important}
+}
+
+/* Desktop density pass: bring related content closer together without changing mobile spacing. */
+@media (min-width:901px){
+  .section-pad{padding-top:88px;padding-bottom:88px}
+  .intro{column-gap:7%;row-gap:12px}
+  .intro-aside{padding-top:30px}
+  .intro-photo{margin-top:34px;height:420px}
+  .section-heading{gap:28px;margin-bottom:38px}
+  .experience-card{padding-top:26px;min-height:205px;margin-right:18px}
+  .experience-icon{margin-bottom:20px}
+  .room-grid{gap:14px}
+  .room-image{height:260px}
+  .room-meta{margin-top:14px}
+  .room-card h3{margin-top:9px}
+  .room-price{margin-top:11px}
+  .rate-note{margin-top:24px}
+  .venue-row{gap:16px;padding:19px 0}
+  .interlude{height:520px}
+  .final-cta{padding-top:88px;padding-bottom:94px}
+  footer{padding-top:52px}
+  .footer-main{gap:26px;padding-bottom:44px}
+  .booking-shell{padding:25px 3.5% 18px;column-gap:25px}
+  .booking-fields{gap:13px}
+  .hero-copy{top:18%}
+}
+@media (min-width:1200px){
+  .section-pad{padding-left:9%;padding-right:9%}
+  .room-image{height:275px}
 }
