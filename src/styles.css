@@ -3789,3 +3789,9 @@ main:has(>.nav-wrap.nav-redesign){padding-top:0!important}
     line-height:1.4!important;
   }
 }
+
+/* Consistent, restrained image treatment across the property site. */
+img{border-radius:14px}
+.room-image,.venue-card-image,.gallery-tile,.explore-card,.room-detail-image,.intro-photo,.guest-hub-side-image,.ari2-room{overflow:hidden;border-radius:16px}
+.hero-image{overflow:hidden}
+@media(max-width:640px){img{border-radius:12px}.room-image,.venue-card-image,.gallery-tile,.explore-card,.room-detail-image,.intro-photo,.guest-hub-side-image{border-radius:13px}}
