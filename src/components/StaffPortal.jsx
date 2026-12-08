@@ -11,7 +11,7 @@ export default function StaffPortal({profile,onSignOut}){
  const date=today();
  async function load(){setLoading(true);setError('');try{const s=await getSession();if(!s)throw new Error('Your session has expired.');const start=date.slice(0,7)+'-01';const [j,a,p]=await Promise.all([selectRows('staff_employment',{select:'department,job_title,shift_type,shift_start,shift_end,grace_minutes,monthly_salary,salary_basis_days,overtime_multiplier,late_deduction_per_minute',staff_id:'eq.'+profile.id,limit:'1'},s.access_token),selectRows('attendance_records',{select:'id,shift_date,shift_type,scheduled_start,scheduled_end,clock_in_at,clock_out_at,late_minutes,overtime_minutes,status',shift_date:'gte.'+start,order:'shift_date.desc,clock_in_at.desc',limit:'100'},s.access_token),selectRows('payroll_adjustments',{select:'id,adjustment_type,amount,reason,status,created_at',created_at:'gte.'+new Date(start+'T00:00:00+01:00').toISOString(),order:'created_at.desc',limit:'100'},s.access_token)]);setJob(j[0]||null);setRows(a);setAdjustments(p);}catch(e){setError(e.message||'Unable to load your profile.');}finally{setLoading(false);}}
  useEffect(()=>{load();},[]);
- const open=rows.find(r=>!r.clock_out_at),todayRow=rows.find(r=>r.shift_date===date),approved=rows.filter(r=>r.status==='approved'&&r.clock_out_at);
+ const open=rows.find(r=>!r.clock_out_at),todayRow=rows.find(r=>r.shift_date===date)||open,approved=rows.filter(r=>r.status==='approved'&&r.clock_out_at);
  const daily=job?Number(job.monthly_salary||0)/Math.max(1,Number(job.salary_basis_days||30)):0;
  const base=approved.length*daily;
  const late=approved.reduce((n,r)=>n+Number(r.late_minutes||0)*Number(job?.late_deduction_per_minute||0),0);
