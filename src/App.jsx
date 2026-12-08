@@ -114,7 +114,9 @@ function Reveal({ children, delay = 0, className = '' }) {
 }
 
 export default function App() {
-  return window.location.pathname.startsWith('/admin')
+  const path = window.location.pathname.replace(/\\/+$/, '') || '/';
+  const isOperationsLogin = path === '/admin' || path.startsWith('/admin/') || path === '/staff' || path.startsWith('/staff/');
+  return isOperationsLogin
     ? <Suspense fallback={<div className="admin-loading" role="status">Loading Aryhills workspace…</div>}><AdminAuthGate /></Suspense>
     : <HotelSite />;
 }
