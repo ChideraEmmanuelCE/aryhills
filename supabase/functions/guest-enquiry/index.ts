@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const allowedOrigins = new Set(["https://aryhills.com","https://www.aryhills.com"]);
-const previewOrigin = /^https:\/\/aryhills-hotel-[a-z0-9-]+\.vercel\.app$/;
+const allowedOrigins = new Set(["https://aryhills.com","https://www.aryhills.com","https://aryhills.vercel.app"]);
+const previewOrigin = /^https:\/\/aryhills(?:-[a-z0-9-]+)?-lh-8d1a\.vercel\.app$/;
 
 function corsHeaders(origin: string | null) {
   const allowed = !!origin && (allowedOrigins.has(origin) || previewOrigin.test(origin));
