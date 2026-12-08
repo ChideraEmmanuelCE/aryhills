@@ -92,7 +92,7 @@ Deno.serve(async (req: Request) => {
       if (!staffId || password.length < 12) return reply({ error: "Choose a new password with at least 12 characters." }, 400, origin);
       const { data: target, error: targetError } = await db.from("staff_profiles").select("role").eq("id", staffId).maybeSingle();
       if (targetError || !target) return reply({ error: "Staff account not found." }, 404, origin);
-      if (target.role === "owner" && actor.role !== "owner") return reply({ error: "Only the owner can reset the owner account." }, 403, origin);
+      if (["owner","admin"].includes(target.role) && actor.role !== "owner") return reply({ error: "Only the owner can reset owner or administrator passwords." }, 403, origin);
       const { error } = await db.auth.admin.updateUserById(staffId, { password });
       if (error) return reply({ error: error.message }, 400, origin);
       return reply({ ok: true }, 200, origin);
