@@ -3723,3 +3723,69 @@ main:has(>.nav-wrap.nav-redesign){padding-top:0!important}
     font-size:8px!important;
   }
 }
+
+
+/* Final navigation correction: size the open panel to its content, not the viewport. */
+@media (min-width:901px){
+  .nav-mobile-panel{
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    align-items:stretch!important;
+    align-content:flex-start!important;
+    gap:0!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:min(72vh,560px)!important;
+    width:min(440px,calc(100vw - 48px))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    padding:22px 26px 20px!important;
+    box-sizing:border-box!important;
+  }
+  .nav-mobile-panel .mobile-menu-heading{
+    display:flex!important;
+    flex:0 0 auto!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    flex-wrap:wrap!important;
+    column-gap:18px!important;
+    row-gap:6px!important;
+    min-height:0!important;
+    margin:0 0 8px!important;
+    padding:0 0 14px!important;
+    line-height:1.4!important;
+  }
+  .nav-mobile-panel>button:not(.mobile-menu-reserve){
+    display:flex!important;
+    flex:0 0 52px!important;
+    height:52px!important;
+    min-height:52px!important;
+    max-height:52px!important;
+    margin:0!important;
+    padding:0 2px!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    line-height:1.25!important;
+  }
+  .nav-mobile-panel .mobile-menu-reserve{
+    display:flex!important;
+    flex:0 0 48px!important;
+    height:48px!important;
+    min-height:48px!important;
+    max-height:48px!important;
+    margin:14px 0 0!important;
+    align-items:center!important;
+  }
+  .nav-mobile-panel .mobile-menu-contact{
+    display:flex!important;
+    flex:0 0 auto!important;
+    min-height:0!important;
+    margin:12px 0 0!important;
+    padding:12px 0 0!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    border-top:1px solid #e8ddcf!important;
+    line-height:1.4!important;
+  }
+}
