@@ -3665,3 +3665,61 @@ main:has(>.nav-wrap.nav-redesign){padding-top:0!important}
   .section-pad{padding-left:9%;padding-right:9%}
   .room-image{height:275px}
 }
+
+
+/* Compact desktop navigation panel: balanced link rhythm and contained scrollbar. */
+@media (min-width:901px){
+  .nav-mobile-panel{
+    box-sizing:border-box!important;
+    width:min(410px,calc(100vw - 48px))!important;
+    max-height:min(68vh,520px)!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    scrollbar-gutter:stable!important;
+    scrollbar-width:thin!important;
+    scrollbar-color:rgba(118,82,56,.42) transparent!important;
+    padding:16px 18px 18px!important;
+    border-radius:20px!important;
+  }
+  .nav-mobile-panel::-webkit-scrollbar{width:6px}
+  .nav-mobile-panel::-webkit-scrollbar-track{background:transparent;border-radius:10px}
+  .nav-mobile-panel::-webkit-scrollbar-thumb{background:rgba(118,82,56,.38);border-radius:10px}
+  .nav-mobile-panel .mobile-menu-heading{
+    padding:2px 0 11px!important;
+    margin-bottom:2px!important;
+    font-size:7px!important;
+    letter-spacing:.14em!important;
+  }
+  .nav-mobile-panel>button:not(.mobile-menu-reserve){
+    box-sizing:border-box!important;
+    min-height:44px!important;
+    height:44px!important;
+    padding:0 2px!important;
+    gap:12px!important;
+    font-size:15px!important;
+    line-height:1.2!important;
+  }
+  .nav-mobile-panel>button:not(.mobile-menu-reserve)>span{
+    display:flex!important;
+    align-items:center!important;
+    min-width:0!important;
+    gap:8px!important;
+  }
+  .nav-mobile-panel>button:not(.mobile-menu-reserve)>svg{
+    width:14px!important;height:14px!important;flex:0 0 14px!important;
+  }
+  .nav-mobile-panel .mobile-menu-reserve{
+    min-height:46px!important;
+    height:46px!important;
+    margin:12px 0 0!important;
+    padding:0 14px!important;
+    border-radius:11px!important;
+    font-size:10px!important;
+  }
+  .nav-mobile-panel .mobile-menu-contact{
+    padding-top:12px!important;
+    margin-top:10px!important;
+    gap:10px!important;
+    font-size:8px!important;
+  }
+}
