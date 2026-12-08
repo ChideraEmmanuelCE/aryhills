@@ -4233,3 +4233,66 @@ h1,h2,h3,h4,h5,h6,
   }
   .guest-picker-overlay .guest-picker-popover>button{min-height:50px!important}
 }
+
+
+/* Keep all three reservation progress steps visible inside the mobile booking card. */
+.booking-command,
+.booking-command-form{
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+.booking-command-foot{
+  width:100%;
+  min-width:0;
+  align-items:center;
+}
+.booking-command-foot span{min-width:0}
+@media(max-width:640px){
+  .booking-command{
+    height:auto!important;
+    min-height:0!important;
+    padding-bottom:34px!important;
+    overflow:visible!important;
+  }
+  .booking-command-form{width:100%;min-height:0!important;align-self:stretch!important}
+  .booking-command-foot{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    align-items:start!important;
+    gap:8px!important;
+    margin-top:20px!important;
+    padding-top:15px!important;
+    padding-bottom:4px!important;
+    font-size:6px!important;
+    line-height:1.5!important;
+  }
+  .booking-command-foot span{
+    min-width:0;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:flex-start!important;
+    gap:6px!important;
+    font-size:6px!important;
+    line-height:1.45!important;
+    letter-spacing:.09em!important;
+    overflow-wrap:anywhere;
+  }
+  .booking-command-foot span b{
+    display:grid;
+    place-items:center;
+    width:28px;
+    height:28px;
+    flex:0 0 28px;
+    border:1px solid rgba(167,123,83,.55);
+    color:#806044;
+    font-size:10px;
+    font-weight:500;
+    letter-spacing:0;
+  }
+}
+@media(max-width:360px){
+  .booking-command-foot{gap:5px!important}
+  .booking-command-foot span{font-size:5.5px!important;letter-spacing:.06em!important}
+  .booking-command-foot span b{width:25px;height:25px;flex-basis:25px}
+}
