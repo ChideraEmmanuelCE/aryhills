@@ -246,7 +246,7 @@ function HotelSite() {
   const heroScale = useTransform(heroProgress, [0, 1], [1, reduceMotion ? 1 : 1.12]);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
-  const [guests, setGuests] = useState('2 guests');
+  const [guests, setGuests] = useState('2');
   const [guestPickerOpen, setGuestPickerOpen] = useState(false);
   const [roomCount, setRoomCount] = useState('1');
   const [enquiryOpen, setEnquiryOpen] = useState(false);
@@ -326,12 +326,14 @@ function HotelSite() {
       if (checkIn < localDate()) { setEnquiryError('Check-in cannot be in the past.'); return; }
       if (checkOut <= checkIn) { setEnquiryError('Check-out must be at least one night after check-in.'); return; }
       if (Number(roomCount) < 1 || Number(roomCount) > 5) { setEnquiryError('Choose between 1 and 5 rooms.'); return; }
+      if (!Number.isInteger(Number(guests)) || Number(guests) < 2 || Number(guests) > 20) { setEnquiryError('Choose between 2 and 20 guests per room.'); return; }
     }
     const requestMessage = enquiryType === 'room'
       ? [
           'RESERVATION REQUEST DETAILS',
           `Rooms requested: ${roomCount}`,
-          `Guests: ${guests}`,
+          `Guests per room: ${guests}`,
+          `Total guests: ${Number(guests) * Number(roomCount)}`, 
           `Length of stay: ${stayNights} night(s)`,
           selectedBookingRoom ? `Room preference: ${selectedBookingRoom.name}` : 'Room preference: Any available room',
           selectedBookingRoom ? `Indicative rate: ${money(selectedRoomRate)} per room / night` : null,
@@ -345,7 +347,7 @@ function HotelSite() {
       const response = await fetch(import.meta.env.VITE_SUPABASE_URL + '/functions/v1/guest-enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
-        body: JSON.stringify({ enquiry_type: enquiryType, contact_name: contactName, phone: contactPhone, email: contactEmail, check_in: enquiryType === 'room' ? checkIn || null : null, check_out: enquiryType === 'room' ? checkOut || null : null, guest_count: enquiryType === 'room' ? Number.parseInt(guests, 10) || 2 : null, room_type: enquiryRoom || null, venue: enquiryVenue || null, message: requestMessage, website: websiteTrap })
+        body: JSON.stringify({ enquiry_type: enquiryType, contact_name: contactName, phone: contactPhone, email: contactEmail, check_in: enquiryType === 'room' ? checkIn || null : null, check_out: enquiryType === 'room' ? checkOut || null : null, guest_count: enquiryType === 'room' ? (Number(guests) || 2) * Number(roomCount) : null, room_type: enquiryRoom || null, venue: enquiryVenue || null, message: requestMessage, website: websiteTrap })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'We could not submit your enquiry. Please try again.');
@@ -441,15 +443,15 @@ function HotelSite() {
           <BrandedDatePicker label="ARRIVAL" min={localDate()} value={checkIn} onChange={value=>{setCheckIn(value);if(checkOut&&value&&checkOut<=value)setCheckOut('');}}/>
           <BrandedDatePicker label="DEPARTURE" min={checkIn || localDate()} value={checkOut} onChange={setCheckOut}/>
           <div className="guest-picker">
-            <span className="guest-picker-label">TRAVELLERS</span>
+            <span className="guest-picker-label">GUESTS PER ROOM</span>
             <button className="guest-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded={guestPickerOpen} onClick={() => setGuestPickerOpen(open => !open)}>
               <Users size={16}/><span>{guests}</span><ChevronDown size={14} className={guestPickerOpen?'is-open':''}/>
             </button>
             <AnimatePresence>
               {guestPickerOpen && <motion.div className="guest-picker-popover" role="listbox" aria-label="Choose number of guests" initial={{opacity:0,y:8,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:6,scale:.98}} transition={{duration:.16}}>
-                <div className="guest-picker-heading"><strong>Make room for everyone</strong><small>How many guests are staying?</small></div>
-                {['1 guest','2 guests','3 guests','4 guests','5+ guests'].map(option=><button key={option} type="button" role="option" aria-selected={guests===option} className={guests===option?'is-selected':''} onClick={()=>{setGuests(option);setGuestPickerOpen(false);}}>
-                  <span className="guest-option-icon"><Users size={15}/></span><span>{option}</span>{guests===option&&<Check size={15}/>}
+                <div className="guest-picker-heading"><strong>Guests per room</strong><small>Choose between 2 and 20 guests for each room.</small></div>
+                {Array.from({length:19},(_,i)=>String(i+2)).map(option=><button key={option} type="button" role="option" aria-selected={Number(guests)===Number(option)} className={Number(guests)===Number(option)?'is-selected':''} onClick={()=>{setGuests(option);setGuestPickerOpen(false);}}>
+                  <span className="guest-option-icon"><Users size={15}/></span><span>{option} {Number(option)===1?'guest':'guests'}</span>{Number(guests)===Number(option)&&<Check size={15}/>}
                 </button>)}
               </motion.div>}
             </AnimatePresence>
@@ -529,7 +531,7 @@ function HotelSite() {
             {enquiryType === 'room' && <>
               <label>Room preference<select value={enquiryRoom} onChange={e=>setEnquiryRoom(e.target.value)}><option value="">Any available room</option>{rooms.map(room=><option key={room.name} value={room.name}>{room.name} · {money(amountFromPrice(room.price))}/night</option>)}</select></label>
               <div className="enquiry-form-row">
-                <label>Guests<select value={guests} onChange={e=>setGuests(e.target.value)}>{['1 guest','2 guests','3 guests','4 guests','5 guests','6 guests','8 guests','10 guests','12 guests','15 guests','20 guests'].map(value=><option key={value}>{value}</option>)}</select></label>
+                <label>Guests per room<select value={guests} onChange={e=>setGuests(e.target.value)}>{Array.from({length:19},(_,i)=>String(i+2)).map(value=><option key={value} value={value}>{value} guests</option>)}</select></label>
                 <label>Rooms<select value={roomCount} onChange={e=>setRoomCount(e.target.value)}>{[1,2,3,4,5].map(value=><option key={value} value={value}>{value} {value===1?'room':'rooms'}</option>)}</select></label>
               </div>
               <div className="enquiry-form-row">
@@ -545,7 +547,7 @@ function HotelSite() {
             {enquiryError && <p className="enquiry-error" role="alert">{enquiryError}</p>}
             <button className="enquiry-submit" type="submit" disabled={enquiryBusy}>{enquiryBusy ? <><span className="ary-inline-spinner" aria-hidden="true"/>{t('sending')}</> : t('send')} <ArrowUpRight size={16}/></button>
           </form>
-        </> : <div className="enquiry-success" role="status" aria-live="polite"><div className="enquiry-success-mark" aria-hidden="true"><Check/></div><div className="eyebrow"><span/> {enquiryType === 'room' ? 'RESERVATION REQUEST RECEIVED' : 'ENQUIRY RECEIVED'}</div><h2 id="enquiry-title">{enquiryType === 'room' ? 'Your stay request is with our team.' : 'Thank you. We’ll be in touch.'}</h2><p>{enquiryResult.message}</p>{enquiryType === 'room' ? <ReservationTicket reference={enquiryResult.reference} booking={{name:contactName,phone:contactPhone,email:contactEmail,room:enquiryRoom||'Any available room',checkIn,checkOut,guests,rooms:roomCount}}/> : <div className="enquiry-reference">REQUEST REFERENCE <strong>{enquiryResult.reference}</strong></div>}<button className="enquiry-submit" onClick={()=>setEnquiryOpen(false)}>Close</button></div>}
+        </> : <div className="enquiry-success" role="status" aria-live="polite"><div className="enquiry-success-mark" aria-hidden="true"><Check/></div><div className="eyebrow"><span/> {enquiryType === 'room' ? 'RESERVATION REQUEST RECEIVED' : 'ENQUIRY RECEIVED'}</div><h2 id="enquiry-title">{enquiryType === 'room' ? 'Your stay request is with our team.' : 'Thank you. We’ll be in touch.'}</h2><p>{enquiryResult.message}</p>{enquiryType === 'room' ? <ReservationTicket reference={enquiryResult.reference} booking={{name:contactName,phone:contactPhone,email:contactEmail,room:enquiryRoom||'Any available room',checkIn,checkOut,guests:`${guests} per room · ${Number(guests)*Number(roomCount)} total`,rooms:roomCount}}/> : <div className="enquiry-reference">REQUEST REFERENCE <strong>{enquiryResult.reference}</strong></div>}<button className="enquiry-submit" onClick={()=>setEnquiryOpen(false)}>Close</button></div>}
       </section>
     </div>}
     <FAQSection />
