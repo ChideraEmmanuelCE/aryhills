@@ -449,8 +449,8 @@ function HotelSite() {
             </button>
             <AnimatePresence>
               {guestPickerOpen && <motion.div className="guest-picker-popover" role="listbox" aria-label="Choose number of guests" initial={{opacity:0,y:8,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:6,scale:.98}} transition={{duration:.16}}>
-                <div className="guest-picker-heading"><strong>Guests per room</strong><small>Choose 2–20 guests per room. Final occupancy is subject to hotel confirmation.</small></div>
-                {Array.from({length:19},(_,i)=>String(i+2)).map(option=><button key={option} type="button" role="option" aria-selected={Number(guests)===Number(option)} className={Number(guests)===Number(option)?'is-selected':''} onClick={()=>{setGuests(option);setGuestPickerOpen(false);}}>
+                <div className="guest-picker-heading"><strong>Guests per room</strong><small>Choose 2–6 guests per room. Final occupancy is subject to hotel confirmation.</small></div>
+                {Array.from({length:5},(_,i)=>String(i+2)).map(option=><button key={option} type="button" role="option" aria-selected={Number(guests)===Number(option)} className={Number(guests)===Number(option)?'is-selected':''} onClick={()=>{setGuests(option);setGuestPickerOpen(false);}}>
                   <span className="guest-option-icon"><Users size={15}/></span><span>{option} {Number(option)===1?'guest':'guests'}</span>{Number(guests)===Number(option)&&<Check size={15}/>}
                 </button>)}
               </motion.div>}
@@ -531,7 +531,7 @@ function HotelSite() {
             {enquiryType === 'room' && <>
               <label>Room preference<select value={enquiryRoom} onChange={e=>setEnquiryRoom(e.target.value)}><option value="">Any available room</option>{rooms.map(room=><option key={room.name} value={room.name}>{room.name} · {money(amountFromPrice(room.price))}/night</option>)}</select></label>
               <div className="enquiry-form-row">
-                <label>Guests per room<select value={guests} onChange={e=>setGuests(e.target.value)}>{Array.from({length:19},(_,i)=>String(i+2)).map(value=><option key={value} value={value}>{value} guests</option>)}</select></label>
+                <label>Guests per room<select value={guests} onChange={e=>setGuests(e.target.value)}>{Array.from({length:5},(_,i)=>String(i+2)).map(value=><option key={value} value={value}>{value} guests</option>)}</select></label>
                 <label>Rooms<select value={roomCount} onChange={e=>setRoomCount(e.target.value)}>{[1,2,3,4,5].map(value=><option key={value} value={value}>{value} {value===1?'room':'rooms'}</option>)}</select></label>
               </div>
               <div className="enquiry-form-row">
