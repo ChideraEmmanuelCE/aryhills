@@ -5,7 +5,7 @@ const originAllowed=(origin:string|null)=>!!origin&&(allowed.has(origin)||previe
 const headers=(origin:string|null)=>({"Access-Control-Allow-Origin":originAllowed(origin)?origin!:"https://aryhills.com","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin","Content-Type":"application/json"});
 const reply=(body:unknown,status:number,origin:string|null)=>new Response(JSON.stringify(body),{status,headers:headers(origin)});
 const digits=(s:string)=>s.replace(/\D/g,"");
-const canonicalPhone=(value:string)=>{let valueDigits=digits(value);if(valueDigits.startsWith("00"))valueDigits=valueDigits.slice(2);if(valueDigits.startsWith("234")&&valueDigits.length===13)return valueDigits.slice(3);if(valueDigits.startsWith("0")&&valueDigits.length===11)return valueDigits.slice(1);return valueDigits;};
+const canonicalPhone=(value:string)=>{let valueDigits=digits(value);if(valueDigits.startsWith("00"))valueDigits=valueDigits.slice(2);if(valueDigits.startsWith("234"))valueDigits=valueDigits.slice(3);if(valueDigits.startsWith("0")&&valueDigits.length===11)valueDigits=valueDigits.slice(1);return valueDigits;};
 const hashIp=async(ip:string,salt:string)=>{const bytes=new TextEncoder().encode(ip+"|"+salt);const digest=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");};
 const validDate=(value:string)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const date=new Date(value+"T00:00:00Z");return !Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===value;};
 Deno.serve(async req=>{
