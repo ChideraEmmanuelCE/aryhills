@@ -5,6 +5,7 @@ const originAllowed=(origin:string|null)=>!!origin&&(allowed.has(origin)||previe
 const headers=(origin:string|null)=>({"Access-Control-Allow-Origin":originAllowed(origin)?origin!:"https://aryhills.com","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin","Content-Type":"application/json"});
 const reply=(body:unknown,status:number,origin:string|null)=>new Response(JSON.stringify(body),{status,headers:headers(origin)});
 const digits=(s:string)=>s.replace(/\D/g,"");
+const canonicalPhone=(value:string)=>{let valueDigits=digits(value);if(valueDigits.startsWith("00"))valueDigits=valueDigits.slice(2);if(valueDigits.startsWith("234")&&valueDigits.length===13)return valueDigits.slice(3);if(valueDigits.startsWith("0")&&valueDigits.length===11)return valueDigits.slice(1);return valueDigits;};
 const hashIp=async(ip:string,salt:string)=>{const bytes=new TextEncoder().encode(ip+"|"+salt);const digest=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");};
 const validDate=(value:string)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const date=new Date(value+"T00:00:00Z");return !Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===value;};
 Deno.serve(async req=>{
@@ -27,7 +28,7 @@ Deno.serve(async req=>{
   if(ipRateError){console.error("guest portal rate limit failed",ipRateError.message);return reply({error:"Guest services are temporarily unavailable."},503,origin);}
   if(!ipAllowed)return reply({error:"Too many requests. Please wait before trying again."},429,origin);
   if(action!=="availability"&&action!=="ari_context"&&action!=="ari_admin_context"&&action!=="ari_log"){
-   const phoneForLimit=digits(String(body.phone||""));
+   const phoneForLimit=canonicalPhone(String(body.phone||""));
    if(phoneForLimit.length>=7){
     const phoneHash=await hashIp(phoneForLimit,key+"|phone|"+action);
     const phoneLimit=action==="track_booking"?5:3;
@@ -145,13 +146,12 @@ Deno.serve(async req=>{
    return reply({inventory_configured:true,room_types:result,available_rooms:availableRooms},200,origin);
   }
   if(action==="track_booking"||action==="submit_review"){
-   const ref=String(body.reference||"").trim().toUpperCase().slice(0,24),phone=digits(String(body.phone||""));
+   const ref=String(body.reference||"").replace(/\s+/g,"").trim().toUpperCase().slice(0,24),phone=canonicalPhone(String(body.phone||""));
    if(!ref||phone.length<7)return reply({error:"Enter the request or reservation reference and booking phone number."},400,origin);
-   const {data:r,error}=await db.from("reservations").select("id,confirmation_code,check_in,check_out,status,room_type:room_types(name),guest:guests(first_name,phone)").eq("confirmation_code",ref).maybeSingle();
+   const {data:r,error}=await db.from("reservations").select("id,confirmation_code,check_in,check_out,status,adults,children,room_type:room_types(name),room:rooms(room_number,floor_label),guest:guests(first_name,phone)").eq("confirmation_code",ref).maybeSingle();
    if(error)throw error;
-   if(r){
-    if(digits(r.guest?.phone||"")!==phone)return reply({error:"We couldn't verify those details. Check the reference and phone number."},404,origin);
-    if(action==="track_booking")return reply({booking:{reference:r.confirmation_code,check_in:r.check_in,check_out:r.check_out,status:r.status,room_type:r.room_type?.name||"Room to be confirmed",is_request:false}},200,origin);
+   if(r&&canonicalPhone(r.guest?.phone||"")===phone){
+    if(action==="track_booking")return reply({booking:{reference:r.confirmation_code,check_in:r.check_in,check_out:r.check_out,status:r.status,room_type:r.room_type?.name||"Room to be confirmed",room_number:r.room?.room_number||null,room_floor:r.room?.floor_label||null,guest_count:Number(r.adults||0)+Number(r.children||0),is_request:false}},200,origin);
     if(r.status!=="checked_out")return reply({error:"A review can be submitted after the stay has been completed and checked out."},409,origin);
     const rating=Number(body.rating),review=String(body.text||body.review||"").trim().slice(0,1200);
     if(!Number.isInteger(rating)||rating<1||rating>5||review.length<12)return reply({error:"Choose a rating and write at least 12 characters."},400,origin);
@@ -160,10 +160,10 @@ Deno.serve(async req=>{
     if(insertError)throw insertError;
     return reply({ok:true},201,origin);
    }
-   const {data:enquiry,error:enquiryError}=await db.from("guest_enquiries").select("reference_code,enquiry_type,phone,check_in,check_out,room_type,venue,status,created_at").eq("reference_code",ref).maybeSingle();
+   const {data:enquiry,error:enquiryError}=await db.from("guest_enquiries").select("reference_code,enquiry_type,phone,check_in,check_out,guest_count,room_type,venue,message,status,created_at").eq("reference_code",ref).maybeSingle();
    if(enquiryError)throw enquiryError;
-   if(!enquiry||digits(enquiry.phone||"")!==phone)return reply({error:"We couldn't verify those details. Check the request reference and phone number."},404,origin);
-   if(action==="track_booking")return reply({booking:{reference:enquiry.reference_code,check_in:enquiry.check_in,check_out:enquiry.check_out,status:"enquiry_"+enquiry.status,room_type:enquiry.room_type||enquiry.venue||"Details pending with the hotel",is_request:true,created_at:enquiry.created_at,message:"This is an enquiry receipt, not a confirmed booking. The hotel team must confirm availability and the reservation details."}},200,origin);
+   if(!enquiry||canonicalPhone(enquiry.phone||"")!==phone)return reply({error:"We couldn't verify those details. Check the request reference and phone number."},404,origin);
+   if(action==="track_booking"){const requestedRoomMatch=String(enquiry.message||"").match(/Requested physical room numbers:\\s*([^\\n]+)/i);const requestedRoom=requestedRoomMatch?.[1]?.trim();return reply({booking:{reference:enquiry.reference_code,check_in:enquiry.check_in,check_out:enquiry.check_out,status:"enquiry_"+enquiry.status,room_type:enquiry.room_type||enquiry.venue||"Details pending with the hotel",guest_count:enquiry.guest_count,requested_room_number:requestedRoom&&!/^(not assigned|not supplied)$/i.test(requestedRoom)?requestedRoom:null,is_request:true,created_at:enquiry.created_at,message:"This is a reservation request receipt, not a confirmed booking. The hotel team must confirm availability and assign the physical room."}},200,origin);}
    return reply({error:"This reference is an enquiry request, not a completed reservation. Reviews can be submitted only after a confirmed stay has been completed and checked out."},409,origin);
   }
   return reply({error:"Unknown guest service action."},400,origin);
