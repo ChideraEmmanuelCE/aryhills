@@ -189,7 +189,7 @@ export default function BookingConcierge({onBook,onEnquire,money:moneyFormatter}
    catch(primaryError){
     const response=await fetch(supabaseBase+'/functions/v1/payment-service',{method:'POST',headers:{'Content-Type':'application/json',apikey:apiKey},body:JSON.stringify({action:'guest_payment_status',booking_reference:trackReference.trim(),phone:trackPhone.trim()})});
     const fallback=await response.json().catch(()=>({}));
-    if(!response.ok)throw primaryError;
+    if(!response.ok||!fallback.booking_reference)throw primaryError;
     data={booking:{reference:fallback.booking_reference,room_type:'Event booking',check_in:'',check_out:'',status:fallback.booking_status||'confirmed',is_request:false}};
    }
    const booking=data.booking||{};
