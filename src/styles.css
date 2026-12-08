@@ -3449,3 +3449,193 @@ html{scrollbar-width:thin;scrollbar-color:#b9a48a #eee8dd}
     color:#fffaf3!important;
   }
 }
+
+
+/* Unified Aryhills interface system: rounded surfaces and a responsive floating navigation. */
+:root{
+  --ary-radius-xs:8px;
+  --ary-radius-sm:12px;
+  --ary-radius-md:18px;
+  --ary-radius-lg:24px;
+  --ary-radius-xl:30px;
+}
+button,
+input,
+select,
+textarea,
+.nav-redesign .nav-locale-button,
+.nav-redesign .nav-book,
+.booking-submit,
+.cta-button,
+.text-link,
+.locale-setup-panel button,
+.ari2-card button,
+.ari2-compose,
+.ari2-compose textarea,
+.ari2-send,
+.ari2-language-trigger,
+.ari2-language-menu,
+.ari2-ticket-inner,
+.ari-map-modal,
+.ari-map-actions button{
+  border-radius:var(--ary-radius-sm);
+}
+.room-image,
+.intro-photo,
+.interlude,
+.booking-shell,
+.experience-card,
+.room-card,
+.venue-row,
+.ari2-panel,
+.ari2-card,
+.ari2-ticket-inner,
+.ari-map-modal,
+.ari2-language-menu,
+.ari2-mark,
+.ari2-avatar,
+.ari2-welcome-mark,
+.ari2-bubble,
+.ari2-room,
+.ari2-room img,
+.ari2-compose-wrap{
+  border-radius:var(--ary-radius-md);
+}
+.booking-shell{overflow:hidden}
+.room-image{overflow:hidden}
+.ari2-panel{border-radius:26px;overflow:hidden}
+.ari2-head{border-radius:25px 25px 0 0}
+.ari2-mark,.ari2-avatar,.ari2-welcome-mark{border-radius:12px}
+.ari2-bubble{border-radius:16px!important}
+.ari2-row.guest .ari2-bubble{border-radius:16px!important}
+.ari2-compose{border-radius:16px}
+.ari2-send{border-radius:11px}
+.ari2-card{border-radius:18px}
+.ari2-card input,.ari2-card select,.ari2-card textarea{border-radius:10px}
+.ari2-card button{border-radius:11px}
+.ari2-room{border-radius:14px;overflow:hidden}
+.ari2-room img{border-radius:10px}
+.ari2-ticket-inner,.ari-map-modal{border-radius:20px}
+.ari2-language-trigger,.ari2-language-menu{border-radius:10px}
+button,a,.room-image img,.experience-card,.room-card,.venue-row,.cta-button{
+  -webkit-tap-highlight-color:transparent;
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid #b8956b!important;
+  outline-offset:3px!important;
+}
+
+/* The desktop and mobile header share the same floating island and menu interaction. */
+.announcement{display:none!important}
+.nav-wrap.nav-redesign{
+  position:fixed!important;
+  top:14px!important;
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%)!important;
+  width:min(1240px,calc(100% - 56px))!important;
+  height:68px!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  padding:0 13px 0 25px!important;
+  gap:16px!important;
+  border:1px solid rgba(255,250,243,.78)!important;
+  border-radius:999px!important;
+  background:rgba(250,246,239,.9)!important;
+  box-shadow:0 14px 42px rgba(38,27,20,.14),inset 0 1px 0 rgba(255,255,255,.88)!important;
+  backdrop-filter:blur(26px) saturate(1.35)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(1.35)!important;
+  z-index:160!important;
+}
+.nav-redesign .wordmark{
+  grid-column:1!important;grid-row:1!important;
+  gap:11px!important;min-width:0!important;
+  font-size:15px!important;letter-spacing:.19em!important;
+}
+.nav-redesign .wordmark-symbol{
+  display:grid!important;width:40px!important;height:40px!important;flex:0 0 40px!important;
+  border-radius:50%!important;
+}
+.nav-redesign .wordmark-copy{display:block!important;font-size:14px!important;white-space:nowrap}
+.nav-redesign .wordmark-copy small{display:block!important;font-size:6px!important;letter-spacing:.27em!important}
+.nav-redesign .primary-nav,
+.nav-redesign .nav-actions{display:none!important}
+.nav-redesign .menu-toggle{
+  display:grid!important;grid-column:2!important;grid-row:1!important;
+  place-items:center!important;width:44px!important;height:44px!important;flex:0 0 44px!important;
+  margin:0!important;padding:0!important;border:1px solid rgba(118,82,56,.16)!important;
+  border-radius:50%!important;background:#4b3021!important;color:#fffaf3!important;
+  transition:transform .2s ease,background .2s ease!important;
+}
+.nav-redesign .menu-toggle:hover{background:#765238!important;transform:scale(1.04)!important}
+.nav-menu-backdrop{
+  position:fixed!important;inset:0!important;z-index:155!important;
+  display:block!important;width:100%!important;height:100%!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:rgba(35,25,19,.32)!important;
+  backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important;
+}
+.nav-mobile-panel{
+  position:fixed!important;display:flex!important;flex-direction:column!important;
+  top:94px!important;left:auto!important;right:max(28px,calc((100vw - 1240px)/2))!important;
+  width:min(560px,calc(100vw - 56px))!important;
+  max-height:calc(100svh - 116px)!important;overflow-y:auto!important;
+  z-index:161!important;padding:24px 26px max(24px,env(safe-area-inset-bottom))!important;
+  border:1px solid rgba(255,255,255,.8)!important;border-radius:26px!important;
+  background:rgba(250,246,239,.97)!important;
+  box-shadow:0 28px 76px rgba(28,19,14,.24)!important;
+  backdrop-filter:blur(26px)!important;-webkit-backdrop-filter:blur(26px)!important;
+}
+.nav-mobile-panel .mobile-menu-heading{padding-bottom:18px}
+.nav-mobile-panel>button:not(.mobile-menu-reserve){min-height:58px!important}
+.nav-mobile-panel .mobile-menu-reserve,
+.nav-mobile-panel>button.mobile-menu-reserve{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;flex:0 0 auto!important;width:100%!important;
+  min-height:54px!important;height:auto!important;margin:20px 0 0!important;padding:0 18px!important;
+  align-items:center!important;justify-content:space-between!important;gap:16px!important;
+  border:1px solid #4b3021!important;border-radius:14px!important;
+  background:#4b3021!important;color:#fffaf3!important;
+  font:600 11px 'Manrope',sans-serif!important;letter-spacing:.04em!important;
+  line-height:1.4!important;white-space:normal!important;overflow:visible!important;
+}
+.nav-mobile-panel .mobile-menu-reserve svg{display:block!important;flex:0 0 17px!important;width:17px!important;height:17px!important}
+.mobile-menu-contact{padding-bottom:2px}
+main:has(>.nav-wrap.nav-redesign){padding-top:0!important}
+.hero{margin-top:0!important}
+
+@media(max-width:900px){
+  .nav-wrap.nav-redesign{
+    top:9px!important;left:10px!important;right:10px!important;width:auto!important;
+    height:56px!important;padding:0 8px 0 18px!important;gap:8px!important;
+    transform:none!important;
+  }
+  .nav-redesign .wordmark{gap:0!important;font-size:14px!important;letter-spacing:.2em!important}
+  .nav-redesign .wordmark-symbol{display:none!important}
+  .nav-redesign .wordmark-copy{font-size:13px!important}
+  .nav-redesign .wordmark-copy small{display:none!important}
+  .nav-redesign .menu-toggle{width:39px!important;height:39px!important;flex-basis:39px!important}
+  .nav-mobile-panel{
+    top:73px!important;left:10px!important;right:10px!important;width:auto!important;
+    max-height:calc(100svh - 85px)!important;padding:19px 19px max(19px,env(safe-area-inset-bottom))!important;
+    border-radius:22px!important;
+  }
+  .nav-mobile-panel .mobile-menu-heading{padding-bottom:15px}
+  .nav-mobile-panel>button:not(.mobile-menu-reserve){min-height:53px!important}
+  .ari2-panel{border-radius:24px 24px 0 0!important}
+  .ari2-head{border-radius:21px 21px 0 0}
+  .room-image{border-radius:14px}
+}
+@media(min-width:901px){
+  .nav-wrap.nav-redesign{left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+  .nav-mobile-panel{animation:none!important}
+  .ari2-panel{right:28px;bottom:28px}
+}
+@media(max-width:480px){
+  .nav-wrap.nav-redesign{top:8px!important;left:9px!important;right:9px!important;height:53px!important;padding-left:17px!important;padding-right:7px!important}
+  .nav-mobile-panel{top:69px!important;left:9px!important;right:9px!important;max-height:calc(100svh - 80px)!important;padding:18px 18px max(18px,env(safe-area-inset-bottom))!important;border-radius:20px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-menu-backdrop,.nav-mobile-panel{animation:none!important;transition:none!important}
+}
