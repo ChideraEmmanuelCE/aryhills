@@ -369,12 +369,17 @@ function HotelSite() {
       </div>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-navigation">{menuOpen ? <X size={19}/> : <Menu size={19}/>}</button>
     </header>
-    {menuOpen && <motion.nav className="mobile-menu nav-mobile-panel" id="mobile-navigation" aria-label="Mobile navigation" initial={{opacity:0,y:-10}} animate={{opacity:1,y:0}} transition={{duration:.24,ease:[.19,1,.22,1]}}>
-      <div className="mobile-menu-heading"><span>EXPLORE ARYHILLS</span><span>ILESA · NIGERIA</span></div>
-      {nav.map(([label,id],index) => <button key={id} onClick={() => scrollTo(id)}><span><small>0{index+1}</small>{label}</span><ArrowUpRight size={17}/></button>)}
-      <button className="mobile-menu-reserve" onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={17}/></button>
-      <div className="mobile-menu-contact"><span>Need assistance?</span><a href="tel:+2348050303270">+234 805 030 3270</a></div>
-    </motion.nav>}
+    <AnimatePresence>
+      {menuOpen && <motion.button type="button" className="nav-menu-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.2}} />}
+    </AnimatePresence>
+    <AnimatePresence>
+      {menuOpen && <motion.nav className="mobile-menu nav-mobile-panel" id="mobile-navigation" aria-label="Mobile navigation" initial={{opacity:0,y:-12,scale:.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:-8,scale:.98}} transition={{duration:.24,ease:[.19,1,.22,1]}}>
+        <div className="mobile-menu-heading"><span>EXPLORE ARYHILLS</span><span>ILESA · NIGERIA</span></div>
+        {nav.map(([label,id],index) => <button key={id} onClick={() => scrollTo(id)}><span><small>0{index+1}</small>{label}</span><ArrowUpRight size={17}/></button>)}
+        <button className="mobile-menu-reserve" onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={17}/></button>
+        <div className="mobile-menu-contact"><span>Need assistance?</span><a href="tel:+2348050303270">+234 805 030 3270</a></div>
+      </motion.nav>}
+    </AnimatePresence>
 
     <section className="hero hero-redesign" id="main-content" tabIndex="-1" ref={heroRef}>
       <AnimatePresence mode="wait" initial={false}>
