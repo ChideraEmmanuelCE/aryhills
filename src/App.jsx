@@ -247,6 +247,7 @@ function HotelSite() {
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState('2 guests');
+  const [guestPickerOpen, setGuestPickerOpen] = useState(false);
   const [roomCount, setRoomCount] = useState('1');
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryType, setEnquiryType] = useState('room');
@@ -262,6 +263,21 @@ function HotelSite() {
   const [enquiryResult, setEnquiryResult] = useState(null);
   const [enquiryError, setEnquiryError] = useState('');
   const [websiteTrap, setWebsiteTrap] = useState('');
+  useEffect(() => {
+    if (!guestPickerOpen) return;
+    const closeOnOutside = (event) => {
+      if (!event.target.closest('.guest-picker')) setGuestPickerOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setGuestPickerOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutside);
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutside);
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [guestPickerOpen]);
   const stayNights = countNights(checkIn, checkOut);
   const selectedBookingRoom = rooms.find(room => room.name === enquiryRoom) || null;
   const selectedRoomRate = selectedBookingRoom ? Number(selectedBookingRoom.price.replace(/[^\d]/g, '')) : 0;
@@ -424,7 +440,20 @@ function HotelSite() {
         <div className="booking-fields">
           <BrandedDatePicker label="ARRIVAL" min={localDate()} value={checkIn} onChange={value=>{setCheckIn(value);if(checkOut&&value&&checkOut<=value)setCheckOut('');}}/>
           <BrandedDatePicker label="DEPARTURE" min={checkIn || localDate()} value={checkOut} onChange={setCheckOut}/>
-          <label><span>TRAVELLERS</span><div><Users size={16}/><select value={guests} onChange={e => setGuests(e.target.value)}><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select><ChevronDown size={14}/></div></label>
+          <div className="guest-picker">
+            <span className="guest-picker-label">TRAVELLERS</span>
+            <button className="guest-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded={guestPickerOpen} onClick={() => setGuestPickerOpen(open => !open)}>
+              <Users size={16}/><span>{guests}</span><ChevronDown size={14} className={guestPickerOpen?'is-open':''}/>
+            </button>
+            <AnimatePresence>
+              {guestPickerOpen && <motion.div className="guest-picker-popover" role="listbox" aria-label="Choose number of guests" initial={{opacity:0,y:8,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:6,scale:.98}} transition={{duration:.16}}>
+                <div className="guest-picker-heading"><strong>Make room for everyone</strong><small>How many guests are staying?</small></div>
+                {['1 guest','2 guests','3 guests','4 guests','5+ guests'].map(option=><button key={option} type="button" role="option" aria-selected={guests===option} className={guests===option?'is-selected':''} onClick={()=>{setGuests(option);setGuestPickerOpen(false);}}>
+                  <span className="guest-option-icon"><Users size={15}/></span><span>{option}</span>{guests===option&&<Check size={15}/>}
+                </button>)}
+              </motion.div>}
+            </AnimatePresence>
+          </div>
           <div className="booking-actions"><button className="booking-submit" onClick={() => scrollTo('#guest-services')}>Explore availability <ArrowUpRight size={16}/></button><a className="booking-track-link" href="#track-request">Track your request <ArrowUpRight size={14}/></a></div>
         </div>
         <p className="booking-response-note">Response time varies by enquiry. Our team will review your request and contact you directly with availability and next steps. A request is not a confirmed reservation.</p><div className="booking-command-foot" aria-label="Reservation steps"><span><b>01</b> REQUEST</span><span><b>02</b> HOTEL CONFIRMATION</span><span><b>03</b> SECURE PAYMENT</span></div>
