@@ -361,7 +361,7 @@ function HotelSite() {
         <span className="wordmark-copy">ARYHILLS<small>HOTEL & TOWERS</small></span>
       </a>
       <nav className="primary-nav" aria-label="Main navigation">
-        {nav.map(([label, id], index) => <button key={id} onClick={() => scrollTo(id)}><span className="primary-nav-index">0{index + 1}</span>{label}</button>)}
+        {nav.map(([label, id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}
       </nav>
       <div className="nav-actions">
         <button className="nav-locale-button" type="button" onClick={() => setShowLocaleSetup(true)} aria-label="Change country and language"><MapPin size={14}/><span>{currentLanguage.code.toUpperCase()}</span><ChevronDown size={13}/></button>
@@ -375,7 +375,7 @@ function HotelSite() {
     <AnimatePresence>
       {menuOpen && <motion.nav className="mobile-menu nav-mobile-panel" id="mobile-navigation" aria-label="Mobile navigation" initial={{opacity:0,y:-12,scale:.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:-8,scale:.98}} transition={{duration:.24,ease:[.19,1,.22,1]}}>
         <div className="mobile-menu-heading"><span>EXPLORE ARYHILLS</span><span>ILESA · NIGERIA</span></div>
-        {nav.map(([label,id],index) => <button key={id} onClick={() => scrollTo(id)}><span><small>0{index+1}</small>{label}</span><ArrowUpRight size={17}/></button>)}
+        {nav.map(([label,id]) => <button key={id} onClick={() => scrollTo(id)}><span>{label}</span><ArrowUpRight size={15}/></button>)}
         <button className="mobile-menu-reserve" onClick={() => scrollTo('#booking')}>Reserve a stay <ArrowUpRight size={17}/></button>
         <div className="mobile-menu-contact"><span>Need assistance?</span><a href="tel:+2348050303270">+234 805 030 3270</a></div>
       </motion.nav>}
