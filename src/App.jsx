@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 const AdminAuthGate = lazy(() => import('./components/AdminAuthGate.jsx'));
 const GallerySection = lazy(() => import('./components/GallerySection.jsx'));
@@ -447,14 +448,17 @@ function HotelSite() {
             <button className="guest-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded={guestPickerOpen} onClick={() => setGuestPickerOpen(open => !open)}>
               <Users size={16}/><span>{guests} guests</span><ChevronDown size={14} className={guestPickerOpen?'is-open':''}/>
             </button>
-            <AnimatePresence>
-              {guestPickerOpen && <motion.div className="guest-picker-popover" role="listbox" aria-label="Choose number of guests" initial={{opacity:0,y:8,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:6,scale:.98}} transition={{duration:.16}}>
-                <div className="guest-picker-heading"><strong>Guests per room</strong><small>Choose 2–6 guests per room. Final occupancy is subject to hotel confirmation.</small></div>
-                {Array.from({length:5},(_,i)=>String(i+2)).map(option=><button key={option} type="button" role="option" aria-selected={Number(guests)===Number(option)} className={Number(guests)===Number(option)?'is-selected':''} onClick={()=>{setGuests(option);setGuestPickerOpen(false);}}>
-                  <span className="guest-option-icon"><Users size={15}/></span><span>{option} {Number(option)===1?'guest':'guests'}</span>{Number(guests)===Number(option)&&<Check size={15}/>}
-                </button>)}
-              </motion.div>}
-            </AnimatePresence>
+            {guestPickerOpen && createPortal(
+              <motion.div className="guest-picker-overlay" role="presentation" onClick={()=>setGuestPickerOpen(false)} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.16}}>
+                <motion.div className="guest-picker-popover" role="listbox" aria-label="Choose number of guests" onClick={event=>event.stopPropagation()} initial={{opacity:0,y:12,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:8,scale:.98}} transition={{duration:.18}}>
+                  <div className="guest-picker-heading"><strong>Guests per room</strong><small>Choose 2–6 guests per room. Final occupancy is subject to hotel confirmation.</small></div>
+                  {Array.from({length:5},(_,i)=>String(i+2)).map(option=><button key={option} type="button" role="option" aria-selected={Number(guests)===Number(option)} className={Number(guests)===Number(option)?'is-selected':''} onClick={()=>{setGuests(option);setGuestPickerOpen(false);}}>
+                    <span className="guest-option-icon"><Users size={15}/></span><span>{option} {Number(option)===1?'guest':'guests'}</span>{Number(guests)===Number(option)&&<Check size={15}/>}
+                  </button>)}
+                </motion.div>
+              </motion.div>,
+              document.body
+            )}
           </div>
           <div className="booking-actions"><button className="booking-submit" onClick={() => scrollTo('#guest-services')}>Explore availability <ArrowUpRight size={16}/></button><a className="booking-track-link" href="#track-request">Track your request <ArrowUpRight size={14}/></a></div>
         </div>
