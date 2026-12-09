@@ -95,11 +95,11 @@ export default function AdminAuthGate() {
     <a href="/" className="auth-mark">A</a><p>ARYHILLS HOTEL OPERATIONS</p><h1>{forgotMode ? 'Reset your password' : (adminRoute ? 'Admin sign in' : 'Staff sign in')}</h1><span className="auth-copy">{forgotMode ? 'Enter the email address registered to your Aryhills account. We will send a secure password reset link if it is eligible.' : (adminRoute ? 'Sign in with an authorised Aryhills management account.' : 'Sign in with the staff account issued by your hotel administrator.')}</span>
     {resetSent ? <div className="auth-copy" role="status">If this email belongs to an Aryhills account, a password reset email has been requested. Check your inbox and spam folder, then open the newest link.</div> : <>
       <label htmlFor="staff-email">Email address</label><input id="staff-email" type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required/>
-      {!forgotMode && <><label htmlFor="staff-password">Password</label><input id="staff-password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required/></>}
+      {!forgotMode && <><label htmlFor="staff-password">Password</label><input id="staff-password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required/>{adminRoute && <div style={{display:'flex',justifyContent:'flex-end',marginTop:'-8px',marginBottom:'12px'}}><button type="button" onClick={()=>{setForgotMode(true);setError('');setResetSent(false);}} style={{appearance:'none',border:0,background:'transparent',padding:'6px 0',color:'#a47b35',fontSize:'14px',fontWeight:800,textDecoration:'underline',textUnderlineOffset:'3px',cursor:'pointer'}}>Forgot password?</button></div>}</>}
       {error && <div className="auth-error" role="alert">{error}</div>}
       <button className="auth-submit" disabled={busy}>{busy ? (forgotMode ? 'Requesting link…' : 'Signing in…') : (forgotMode ? 'Send reset link' : 'Sign in securely')}</button>
     </>}
-    {!forgotMode && adminRoute && !resetSent && <button type="button" className="auth-copy" onClick={()=>{setForgotMode(true);setError('');}}>Forgot password?</button>}
+
     {forgotMode && <button type="button" className="auth-copy" onClick={()=>{setForgotMode(false);setResetSent(false);setError('');}}>Back to admin sign in</button>}
     <small>Access is restricted to approved accounts. Public registration is disabled.</small><a className="auth-copy" href={adminRoute ? '/staff' : '/admin'}>{adminRoute ? 'Staff sign in' : 'Administrator sign in'}</a>
   </form></div>;
