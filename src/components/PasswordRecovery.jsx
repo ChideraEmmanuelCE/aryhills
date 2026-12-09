@@ -1,23 +1,49 @@
 import { useMemo, useState } from 'react';
 
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\\/+$/, '');
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
+function readRecoveryParams() {
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const query = new URLSearchParams(window.location.search);
+  return {
+    accessToken: hash.get('access_token') || query.get('access_token') || '',
+    refreshToken: hash.get('refresh_token') || query.get('refresh_token') || '',
+    type: hash.get('type') || query.get('type') || '',
+    error: hash.get('error_description') || query.get('error_description') || '',
+  };
+}
+
 export default function PasswordRecovery() {
-  const params = useMemo(() => {
-    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    const query = new URLSearchParams(window.location.search);
-    return {
-      accessToken: hash.get('access_token') || query.get('access_token') || '',
-      type: hash.get('type') || query.get('type') || '',
-      error: hash.get('error_description') || query.get('error_description') || '',
-    };
-  }, []);
+  const params = useMemo(readRecoveryParams, []);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(params.error ? decodeURIComponent(params.error.replace(/\+/g, ' ')) : '');
+  const [message, setMessage] = useState(params.error ? params.error.replace(/\\+/g, ' ') : '');
   const [complete, setComplete] = useState(false);
+
+  async function authRequest(path, options = {}, token = '') {
+    if (!SUPABASE_URL || !SUPABASE_KEY) {
+      throw new Error('The Supabase connection is missing from this deployment. Please contact the site administrator.');
+    }
+    const response = await fetch(SUPABASE_URL + path, {
+      ...options,
+      headers: {
+        apikey: SUPABASE_KEY,
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
+        'Content-Type': 'application/json',
+        ...(options.headers || {}),
+      },
+    });
+    const raw = await response.text();
+    let data = {};
+    try { data = raw ? JSON.parse(raw) : {}; } catch { data = { message: raw }; }
+    if (!response.ok) {
+      const detail = data.msg || data.message || data.error_description || data.error || data.code || 'No error details were returned by Supabase.';
+      throw new Error('Supabase rejected the password update (' + response.status + '): ' + detail);
+    }
+    return data;
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -36,21 +62,28 @@ export default function PasswordRecovery() {
     }
     setBusy(true);
     try {
-      const response = await fetch(SUPABASE_URL + '/auth/v1/user', {
-        method: 'PUT',
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: 'Bearer ' + params.accessToken,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ password }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.msg || data.message || data.error_description || data.error || 'Password could not be updated. Request a fresh recovery email and try again.');
+      try {
+        await authRequest('/auth/v1/user', {
+          method: 'PUT',
+          body: JSON.stringify({ password }),
+        }, params.accessToken);
+      } catch (firstError) {
+        // Recovery links occasionally arrive with an access token close to expiry.
+        // Refresh only with the one-time refresh token supplied by this same recovery session.
+        if (!params.refreshToken || !String(firstError.message).includes('(401)')) throw firstError;
+        const refreshed = await authRequest('/auth/v1/token?grant_type=refresh_token', {
+          method: 'POST',
+          body: JSON.stringify({ refresh_token: params.refreshToken }),
+        });
+        await authRequest('/auth/v1/user', {
+          method: 'PUT',
+          body: JSON.stringify({ password }),
+        }, refreshed.access_token);
+      }
       window.history.replaceState({}, document.title, window.location.pathname);
       setComplete(true);
     } catch (error) {
-      setMessage(error.message || 'Password could not be updated. Please try again.');
+      setMessage(error.message || 'Password update failed. Please request a fresh recovery email.');
     } finally {
       setBusy(false);
     }
@@ -73,7 +106,7 @@ export default function PasswordRecovery() {
           {message && <p role="alert" style={{margin:0,padding:12,background:'#fbefeb',color:'#994b3d',fontSize:12,lineHeight:1.6}}>{message}</p>}
           <button type="submit" disabled={busy || !params.accessToken || params.type !== 'recovery'} style={{marginTop:8,padding:15,border:0,background:'#20392b',color:'#fff',fontSize:13,cursor:'pointer',opacity:busy || !params.accessToken || params.type !== 'recovery' ? .55 : 1}}>{busy ? 'Updating password…' : 'Save new password'}</button>
         </form>
-        {(!params.accessToken || params.type !== 'recovery') && <p style={{fontSize:12,color:'#687168',lineHeight:1.7,marginTop:18}}>This page needs a valid recovery session. Request a new password recovery email from Supabase and open its latest link.</p>}
+        {(!params.accessToken || params.type !== 'recovery') && <p style={{fontSize:12,color:'#687168',lineHeight:1.7,marginTop:18}}>This page needs a valid recovery session. Request a new password recovery email and open its latest link.</p>}
       </>}
     </section>
   </main>;
