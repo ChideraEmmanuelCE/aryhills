@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\\/+$/, '');
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
 export default function PasswordRecovery() {
@@ -16,7 +16,7 @@ export default function PasswordRecovery() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(params.error ? decodeURIComponent(params.error.replace(/\\+/g, ' ')) : '');
+  const [message, setMessage] = useState(params.error ? decodeURIComponent(params.error.replace(/\+/g, ' ')) : '');
   const [complete, setComplete] = useState(false);
 
   async function handleSubmit(event) {
