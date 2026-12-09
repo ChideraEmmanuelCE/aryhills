@@ -123,3 +123,66 @@
  .staff-portal .sp-head .sp-outline{padding:9px 10px!important}
  .staff-portal .sp-row{align-items:flex-start!important;flex-wrap:wrap!important}
 }
+
+
+/* Admin workspace navigation + theme system */
+.admin-sidebar{
+  height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(214,198,166,.42) transparent;
+  display:flex!important;flex-direction:column!important;
+}
+.admin-sidebar::-webkit-scrollbar{width:6px}
+.admin-sidebar::-webkit-scrollbar-thumb{background:rgba(214,198,166,.38);border-radius:20px}
+.admin-sidebar .admin-nav{flex:1 0 auto!important;padding-bottom:18px!important}
+.admin-sidebar-bottom{margin-top:auto!important;position:sticky;bottom:0;background:#182820;padding-top:12px!important}
+.admin-nav button{position:relative!important;display:flex!important;align-items:center!important;gap:12px!important;text-align:left!important;min-height:46px!important;border:1px solid transparent!important;letter-spacing:.005em}
+.admin-nav button svg{flex:0 0 18px!important;opacity:.82;transition:transform .2s ease,opacity .2s ease}
+.admin-nav button span{flex:1!important}
+.admin-nav button:hover svg{transform:translateX(2px);opacity:1}
+.admin-nav button.active{background:linear-gradient(100deg,#e2cfaa,#d2b98e)!important;border-color:#e8d9bd!important;box-shadow:0 7px 18px rgba(0,0,0,.16)!important}
+.admin-nav button.active:before{content:"";position:absolute;left:-13px;top:9px;bottom:9px;width:3px;border-radius:0 5px 5px 0;background:#f4dfb8}
+.admin-topbar{position:sticky!important;top:0!important;z-index:40!important;display:flex!important;gap:14px!important}
+.admin-top-actions{gap:12px!important}
+.admin-theme-toggle{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:36px!important;padding:0 11px!important;border:1px solid #e2e7df!important;border-radius:999px!important;background:#fff!important;color:#415546!important;font:700 11px 'Manrope',sans-serif!important;cursor:pointer!important;transition:all .2s ease!important}
+.admin-theme-toggle:hover{border-color:#b8c8b8!important;background:#f3f7f1!important;transform:translateY(-1px)}
+.admin-breadcrumb{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.admin-content{width:100%!important}
+.admin-heading h1{letter-spacing:-.05em!important}
+.admin-heading,.panel-card,.metric-card,.metric{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.admin-shell.admin-theme-dark{background:#111a15!important;color:#e7eee7!important;color-scheme:dark}
+.admin-theme-dark .admin-main{background:#111a15!important}
+.admin-theme-dark .admin-topbar{background:rgba(24,36,28,.94)!important;border-bottom-color:#2b3a30!important}
+.admin-theme-dark .admin-breadcrumb{color:#b7c5b8!important}
+.admin-theme-dark .admin-breadcrumb span{color:#657568!important}
+.admin-theme-dark .admin-heading h1,.admin-theme-dark .panel-head h2,.admin-theme-dark .reservation-table td b,.admin-theme-dark .metric-grid h3,.admin-theme-dark .metric-grid strong{color:#edf3ec!important}
+.admin-theme-dark .admin-subtitle,.admin-theme-dark .panel-head p,.admin-theme-dark .table-footer{color:#9aa99c!important}
+.admin-theme-dark .admin-kicker{color:#d2b98e!important}
+.admin-theme-dark .admin-theme-toggle{background:#26372c!important;border-color:#3a4b3e!important;color:#f0e5d1!important}
+.admin-theme-dark .admin-theme-toggle:hover{background:#314638!important}
+.admin-theme-dark .demo-notice{background:#1d3023!important;border-color:#35513b!important;color:#c1d5c2!important}
+.admin-theme-dark .panel-card,.admin-theme-dark .metric-card,.admin-theme-dark .metric{background:#1a281f!important;border-color:#2c3b30!important;box-shadow:0 8px 24px rgba(0,0,0,.14)!important}
+.admin-theme-dark .reservation-table th{background:#223127!important;color:#aebdaf!important;border-bottom-color:#344438!important}
+.admin-theme-dark .reservation-table td{color:#c5d0c6!important;border-bottom-color:#2b3a30!important}
+.admin-theme-dark .table-wrap{border-color:#2b3a30!important}
+.admin-theme-dark .text-action,.admin-theme-dark .outline-action,.admin-theme-dark .quick-action{background:#223127!important;border-color:#35483a!important;color:#d5e2d5!important}
+.admin-theme-dark .quick-action:hover{background:#2b3d30!important}
+.admin-theme-dark .occupancy-track{background:#344438!important}
+.admin-theme-dark .empty-state{color:#9eaea0!important}
+.admin-theme-dark input,.admin-theme-dark select,.admin-theme-dark textarea{background:#17231b!important;border-color:#3a4a3d!important;color:#e7eee7!important}
+.admin-theme-dark .record-count{background:#26382b!important;color:#c7d7c8!important}
+.admin-theme-dark .staff-admin .sm-card{background:#1a281f!important;border-color:#2c3b30!important}
+.admin-theme-dark .staff-admin .sm-head h2,.admin-theme-dark .staff-admin .sm-table td{color:#e1eae1!important}
+.admin-theme-dark .staff-admin .sm-muted,.admin-theme-dark .staff-admin .sm-field{color:#aab9ac!important}
+.admin-theme-dark .staff-admin .sm-field input,.admin-theme-dark .staff-admin .sm-field select,.admin-theme-dark .staff-admin .sm-subform input{background:#17231b!important;border-color:#3a4a3d!important;color:#e7eee7!important}
+.admin-theme-dark .staff-admin .sm-table th{background:#223127!important;color:#afbdaf!important}
+.admin-theme-dark .staff-admin .sm-table td{border-bottom-color:#2b3a30!important}
+.admin-theme-dark .staff-admin .sm-subform{background:#202f24!important;border-color:#344639!important}
+.admin-theme-dark .staff-admin .sm-plain{background:#223127!important;border-color:#3a4b3e!important;color:#d6e2d6!important}
+@media(max-width:760px){
+ .admin-sidebar{width:min(86vw,320px)!important;max-width:320px!important}
+ .admin-sidebar-bottom{position:sticky!important;bottom:0!important}
+ .admin-top-actions{gap:7px!important}
+ .admin-theme-toggle{width:36px!important;min-width:36px!important;padding:0!important}
+ .admin-theme-toggle span{display:none!important}
+ .admin-topbar{padding-inline:12px!important}
+}
