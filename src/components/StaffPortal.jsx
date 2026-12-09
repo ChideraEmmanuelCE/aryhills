@@ -1,3 +1,4 @@
+import '../admin-staff-polish.css';
 import {useEffect,useState} from 'react';
 import {Clock3,MapPin,LogOut,ShieldCheck,RefreshCw} from 'lucide-react';
 import {getSession,selectRows,rpc} from '../lib/supabase.js';
