@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 const AdminAuthGate = lazy(() => import('./components/AdminAuthGate.jsx'));
+const PasswordRecovery = lazy(() => import('./components/PasswordRecovery.jsx'));
 const GallerySection = lazy(() => import('./components/GallerySection.jsx'));
 const ExploreSection = lazy(() => import('./components/ExploreSection.jsx'));
 const GuestExperienceHub = lazy(() => import('./components/GuestExperienceHub.jsx'));
@@ -115,7 +116,11 @@ function Reveal({ children, delay = 0, className = '' }) {
 
 export default function App() {
   const path = window.location.pathname;
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const queryParams = new URLSearchParams(window.location.search);
+  const isPasswordRecovery = hashParams.get('type') === 'recovery' || queryParams.get('type') === 'recovery' || queryParams.get('auth') === 'recovery';
   const isOperationsLogin = path.startsWith('/admin') || path.startsWith('/staff');
+  if (isPasswordRecovery) return <Suspense fallback={<div className="admin-loading" role="status">Preparing secure password reset…</div>}><PasswordRecovery /></Suspense>;
   return isOperationsLogin
     ? <Suspense fallback={<div className="admin-loading" role="status">Loading Aryhills workspace…</div>}><AdminAuthGate /></Suspense>
     : <HotelSite />;
