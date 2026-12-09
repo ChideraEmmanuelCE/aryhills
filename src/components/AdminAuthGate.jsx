@@ -47,6 +47,21 @@ export default function AdminAuthGate() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    if (state !== 'ready' || !profile) return;
+    const timer = window.setInterval(async () => {
+      try {
+        const session = await getSession();
+        if (!session) { clearSession(); setProfile(null); setState('signed-out'); return; }
+        const rows = await selectRows('staff_profiles', {select:'id,is_active',id:'eq.'+profile.id,limit:'1'}, session.access_token);
+        if (!rows[0]?.is_active) {
+          clearSession(); setProfile(null); setState('unauthorised');
+        }
+      } catch {}
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, [state, profile?.id]);
+
   async function handleSubmit(event) {
     event.preventDefault();
     if (signInBusy.current) return;
