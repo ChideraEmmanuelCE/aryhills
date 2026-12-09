@@ -18,7 +18,7 @@ export default function AdminAuthGate() {
   async function validateSession(session) {
     const user = await getUser(session.access_token);
     const profiles = await selectRows('staff_profiles', {
-      select: 'id,full_name,email,role,is_active',
+      select: 'id,full_name,email,phone,role,is_active',
       id: `eq.${user.id}`,
       limit: '1',
     }, session.access_token);
