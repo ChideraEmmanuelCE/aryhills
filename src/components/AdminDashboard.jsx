@@ -1,3 +1,4 @@
+import '../admin-staff-polish.css';
 import {useEffect,useMemo,useState} from 'react';
 import {getSession,selectRows,updateRow,rpc,insertRow} from '../lib/supabase.js';
 import {LanguageSwitcher} from '../i18n.js';
