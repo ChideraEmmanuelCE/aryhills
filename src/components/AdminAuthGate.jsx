@@ -64,7 +64,7 @@ export default function AdminAuthGate() {
     event.preventDefault();
     setBusy(true); setError('');
     try {
-      const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\\/+$/, '');
+      const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
       const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
       if (!supabaseUrl || !supabaseKey) throw new Error('The password recovery service is not configured. Please contact the site administrator.');
       const redirectTo = window.location.origin + '/?auth=recovery';
